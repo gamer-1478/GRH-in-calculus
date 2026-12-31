@@ -42,6 +42,8 @@ A file is listed here if 35% or more of its code lines also occur in the origina
 | Lib/General/LinearAlgebra/TensorChains | 37% | 3 of 14 | **Statements, forced**; three short proofs kept. |
 | Lib/Adelic/QuotientMeasure/IwasawaUnfolding | 38% | 1 | **Statements**; one 4-line measurability lemma kept. The Iwasawa formula itself follows the original's argument, rewritten. |
 | Lib/Adelic/QuotientMeasure/UnfoldingInStages | 36% | 1 | **Statements**; one proof is forced setup. |
+| Lib/GLn/SchurModule/Basic | 42% | 0 | **Statements**: definitions and lemma statements kept so that 387 later files still fit. The two flagged items are definitions. |
+| Lib/GLn/SchurModule/TensorModel | 40% | 0 | **Statements**; no proof is the original's. |
 | Lib/General/Algebra/SeriesCongruences | 36% | 2 of 20 | **Statements.** Already redone once (was 68%). |
 | Lib/General/LinearAlgebra/IdempotentRadical | 35% | 0 of 13 | **Statements.** |
 | Lib/General/LinearAlgebra/PartnerAlgebra | 35% | 1 of 18 | **Statements.** |

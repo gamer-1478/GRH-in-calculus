@@ -33,10 +33,9 @@ lemma det_mul_eq_sum_increasing {N h : ℕ}
     { toFun := fun I ↦ Set.powersetCard.ofFinEmbEquiv (OrderEmbedding.ofStrictMono I.1 I.2)
       invFun := fun S ↦ ⟨Set.powersetCard.ofFinEmbEquiv.symm S,
         (Set.powersetCard.ofFinEmbEquiv.symm S).strictMono⟩
-      left_inv := fun I ↦ Subtype.ext (by
-        change ⇑(Set.powersetCard.ofFinEmbEquiv.symm (Set.powersetCard.ofFinEmbEquiv _)) = I.1
-        rw [Equiv.symm_apply_apply]
-        rfl)
+      left_inv := fun I ↦ Subtype.ext <|
+        (congrArg DFunLike.coe (Set.powersetCard.ofFinEmbEquiv.symm_apply_apply
+          (OrderEmbedding.ofStrictMono I.1 I.2))).trans rfl
       right_inv := fun S ↦ by
         refine (congrArg Set.powersetCard.ofFinEmbEquiv ?_).trans
           (Set.powersetCard.ofFinEmbEquiv.apply_symm_apply S)
@@ -122,16 +121,34 @@ lemma rowSubst_minor_comp_sigmaMk (z : ∀ τ : Φ, Matrix (n τ) (n τ) R) (τ 
   rw [h_mat]
   exact det_sum_smul_X τ ((z τ).submatrix J id)
 
+/-- Multilinearity of a product: expand every factor, then choose one term in each. -/
+private lemma prod_eq_sum_of_expansion {ι A : Type*} [Fintype ι] [DecidableEq ι] [CommRing A]
+    [Algebra R A] {J : ι → Type*} [∀ i, Fintype (J i)] (f : ι → A) (c : ∀ i, J i → R)
+    (g : ∀ i, J i → A) (h : ∀ i, f i = ∑ a, c i a • g i a) :
+    ∏ i, f i = ∑ x : ∀ i, J i, (∏ i, c i (x i)) • ∏ i, g i (x i) := by
+  rw [Finset.prod_congr rfl fun i _ ↦ h i, Fintype.prod_sum]
+  exact Finset.sum_congr rfl fun x _ ↦ Finset.prod_smul _ _ _
+
 /-- The substitution `y ↦ z y` in a product of minors, expanded in the column fillings. -/
 lemma rowSubst_prod_tableauPoly (z : ∀ τ : Φ, Matrix (n τ) (n τ) R)
     (U : ∀ τ : Φ, Tableau (n τ) (rankAt n τ) (κ τ)) :
     rowSubst z (∏ τ : Φ, tableauPoly R (Sigma.mk τ) (U τ)) =
       ∑ T : ColumnFilling n κ, (∏ τ : Φ, ∏ h : Fin (rankAt n τ), ∏ j : Fin (κ τ h),
         ((z τ).submatrix (U τ h j) (fillingRows T τ h j)).det) • fillingPoly R T := by
-  -- one column at a time, then the product of the sums is the sum over all choices
-  simp only [fillingPoly, tableauPoly, map_prod, rowSubst_minor_comp_sigmaMk, Fintype.prod_sum,
-    Finset.prod_smul]
-  rfl
+  simp only [tableauPoly, map_prod]
+  -- multilinearity place by place, then height by height, then column by column
+  refine prod_eq_sum_of_expansion
+    (J := fun τ : Φ ↦ ∀ h : Fin (rankAt n τ), Fin (κ τ h) → IncreasingMap (rankAt n τ) h) _
+    (fun τ x ↦ ∏ h, ∏ j, ((z τ).submatrix (U τ h j) ((rowEquivFin n τ).symm ∘ (x h j).1)).det)
+    (fun τ x ↦ ∏ h, ∏ j, minor R (Sigma.mk τ ∘ (rowEquivFin n τ).symm ∘ (x h j).1)) fun τ ↦ ?_
+  refine prod_eq_sum_of_expansion
+    (J := fun h : Fin (rankAt n τ) ↦ Fin (κ τ h) → IncreasingMap (rankAt n τ) h) _
+    (fun h x ↦ ∏ j, ((z τ).submatrix (U τ h j) ((rowEquivFin n τ).symm ∘ (x j).1)).det)
+    (fun h x ↦ ∏ j, minor R (Sigma.mk τ ∘ (rowEquivFin n τ).symm ∘ (x j).1)) fun h ↦ ?_
+  exact prod_eq_sum_of_expansion _
+    (fun j I ↦ ((z τ).submatrix (U τ h j) ((rowEquivFin n τ).symm ∘ I.1)).det)
+    (fun _ I ↦ minor R (Sigma.mk τ ∘ (rowEquivFin n τ).symm ∘ I.1))
+    fun j ↦ rowSubst_minor_comp_sigmaMk z τ (U τ h j)
 
 lemma rowSubst_fillingPoly (z : ∀ τ : Φ, Matrix (n τ) (n τ) R) (T : ColumnFilling n κ) :
     rowSubst z (fillingPoly R T) =
@@ -171,7 +188,7 @@ lemma nablaCombination_fillingMatrixOver (T : ColumnFilling n κ) :
       Finset.prod_congr rfl fun j _ ↦ congrArg det (Matrix.ext fun a b ↦ map_X _ _)
   rw [Fintype.linearCombination_apply, ← h_poly, ← h_int, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by
-    rw [map_zsmul, map_nablaBasis, map_apply, Int.cast_smul_eq_zsmul]
+    rw [map_zsmul, map_nablaBasis, Matrix.map_apply, Int.cast_smul_eq_zsmul]
 
 /-- The embedding takes the evaluation vector at `y` to the tensor of `y`. -/
 lemma fillingMatrixOver_mulVec_weylEval (y : (Σ τ : Φ, n τ) × ℕ → R) (T : ColumnFilling n κ) :
@@ -209,7 +226,7 @@ lemma fillingMatrixOver_mul_schur (z : ∀ τ : Φ, Matrix (n τ) (n τ) R) :
       rfl
     rw [h, map_sum]
     exact Finset.sum_congr rfl fun a _ ↦ map_smul _ _ _
-  refine funext fun T : ColumnFilling n κ ↦ nablaCombination_injective κ ?_
+  refine funext fun T : ColumnFilling n κ ↦ nablaCombination_injective ?_
   have h_left : ∑ i, fillingMatrixOver R n κ T i • nablaCombination κ (schur κ z i) =
       rowSubst z (fillingPoly R T) := by
     rw [← nablaCombination_fillingMatrixOver T, Fintype.linearCombination_apply, map_sum]
@@ -245,7 +262,7 @@ lemma exists_fillingMatrix_leftInverse :
   let Q : Matrix (WeylIndexFamily n κ) (ColumnFilling n κ) ℤ :=
     of fun i T ↦ ∏ τ : Φ, ∏ h : Fin (rankAt n τ), ∏ j : Fin (κ τ h),
       ((1 : Matrix (n τ) (n τ) ℤ).submatrix ((i τ).val h j) (fillingRows T τ h j)).det
-  refine ⟨Q, funext fun i : WeylIndexFamily n κ ↦ nablaCombination_injective κ ?_⟩
+  refine ⟨Q, funext fun i : WeylIndexFamily n κ ↦ nablaCombination_injective ?_⟩
   have h_row : (Q * fillingMatrix n κ) i = (fillingMatrixOver ℤ n κ)ᵀ *ᵥ Q i := by
     rw [fillingMatrixOver_int]
     funext j
@@ -257,8 +274,8 @@ lemma exists_fillingMatrix_leftInverse :
     · intro j _ hj
       rw [one_apply_ne hj.symm, zero_smul]
     · exact fun h ↦ absurd (Finset.mem_univ i) h
-  rw [h_row, nablaCombination_transpose_mulVec, h_one, nablaBasis_eq_sum_fillingPoly]
-  rfl
+  rw [h_row, nablaCombination_transpose_mulVec, h_one]
+  exact (nablaBasis_eq_sum_fillingPoly i).symm
 
 variable (n κ) in
 /-- Over an infinite field, the image of the Weyl module in tensors is the span of the tensors of
@@ -279,7 +296,7 @@ lemma range_fillingMatrixOver_eq_span (K : Type) [Field K] [Infinite K] :
       exact Finset.sum_congr rfl fun i _ ↦ by
         rw [smul_eval]
         rfl
-    have h_c : c = 0 := nablaCombination_injective κ (h_poly.trans (map_zero _).symm)
+    have h_c : c = 0 := nablaCombination_injective (h_poly.trans (map_zero _).symm)
     exact hφ (by rw [h_c, map_zero])
   have h_comp : (fun (y : (Σ τ : Φ, n τ) × ℕ → K) (T : ColumnFilling n κ) ↦
         eval y (fillingPoly K T)) =
@@ -299,7 +316,7 @@ lemma exists_fillingMatrix_mulVec_eq_iff_mem_span (v : ColumnFilling n κ → �
       (fillingMatrixOver ℚ n κ *ᵥ fun i ↦ (ξ i : ℚ)) =
         fun T ↦ ((fillingMatrix n κ *ᵥ ξ) T : ℚ) :=
     funext fun T ↦ by
-      simp only [mulVec, dotProduct, map_apply, Int.cast_sum, Int.cast_mul]
+      simp only [mulVec, dotProduct, fillingMatrixOver, Matrix.map_apply, Int.cast_sum, Int.cast_mul]
   constructor
   · rintro ⟨ξ, rfl⟩
     exact ⟨fun i ↦ ξ i, h_cast ξ⟩
@@ -313,7 +330,7 @@ lemma exists_fillingMatrix_mulVec_eq_iff_mem_span (v : ColumnFilling n κ → �
     have h_η : η = fun i ↦ ((Q *ᵥ v) i : ℚ) := by
       rw [← one_mulVec η, ← h_left, ← mulVec_mulVec, hη]
       funext i
-      simp only [mulVec, dotProduct, map_apply, eq_intCast, Int.cast_sum, Int.cast_mul]
+      simp only [mulVec, dotProduct, Matrix.map_apply, eq_intCast, Int.cast_sum, Int.cast_mul]
     refine ⟨Q *ᵥ v, funext fun T ↦ Int.cast_injective (α := ℚ) ?_⟩
     rw [h_η, h_cast] at hη
     exact congrFun hη T
