@@ -988,3 +988,10 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** exact functor on classes = dimension shifting along the coinduced sequence (restriction also has its cochain formula).
 - **Literature:** Stacks 010P; Martsinkovsky–Russell arXiv 1701.00268 (both seen as search summaries only).
 - **Sorries:** Basic 52 (was 62), BijectiveComparisons 14 (was 16), DenseSubfunctors 12 (was 12). New: `H.deltaSource_eq` (sign formula, derived by hand in degree 0), `H.delta_delta_anticomm`.
+
+### src/Lib/Adelic/Adeles/Basic.lean  (chunk Q002)
+- **Original exports:** 𝔸f, Ô, FinPlace, LocField, LocInt, ResField, toAdele, adeleMap, idem, density, StarRing instances, adeleCombination, adeleBasis, mem_range_finAdeleIncl_iff and their lemmas.
+- **New exports:** all original names with the same statements; new helpers v_natCast_le_one, v_q_le, exists_exp_neg_subset, exists_natCast_mul_mem_of_mem_nhds, hasBasis_nhds_zero_finAdele, subset_of_forall_coords, exists_natCast_mul_coord_mem_Ô, sum_adeleMap_mem_range.
+- **Model:** adeles as coordinate vectors (Mathlib types kept); basis N·Ô of neighbourhoods of 0; base change as change of coordinates with bounded inverse; descent by trace averaging.
+- **Literature:** Sutherland 18.785 lecture 25; Cassels "Global fields"; Weil, Basic Number Theory ch. IV.
+- **Sorries:** 0 (not compiled).

@@ -17,6 +17,7 @@ A file is listed here if 35% or more of its code lines also occur in the origina
 | New/Reduction/Data/FieldsAndPlaces | 49% | 8 of 14 | **Copied** for the elementary congruence lemmas (divisibility, `placeOfInt`). The field and place models are new. Redo those 8 proofs when its sorries are filled. |
 | New/Reduction/MainInequality | 48% | 1 of 1 | **Copied** in one place: the proof of `star_inequality` keeps the original's steps. The Gram determinant lemmas around it are new. |
 | Lib/General/NumberTheory/GaussValuation | 44% | 7 of 24 | **Copied / same argument** for the closed residue field, generic points and root sums, as its agent reported. The Newton polygon part is new. |
+| Lib/Adelic/Adeles/Basic | 45% | 12 of 52 | **Copied**, all short (3 to 7 lines): `locMap_algebraMap`, `isCompact_Ô`, `isOpen_Ô`, `valuation_star`, `algebraMap_mem_Ô`, `FinPlace.exists_gal_comap_eq` and similar. The agent calls them forced. The rest is **statements**, and Mathlib's adele types are kept on purpose because 680 files use them. Low priority. |
 
 ## Checked, no redo needed
 | File | Identical lines | Copied proofs | Why |

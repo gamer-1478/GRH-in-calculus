@@ -6,12 +6,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 
 # To do and running
 
-## [~] Q002: Lib/Adelic/Adeles + Lib/Adelic/Hecke (3 files, 2461 lines, below 680 files) — needs Q001 — running
-- src/Lib/Adelic/Hecke/Basic.lean
-- src/Lib/Adelic/Hecke/ClassSums.lean
-- src/Lib/Adelic/Adeles/Basic.lean
-
-## [ ] Q003: Lib/Adelic/Adeles + Lib/Adelic/Unitary (3 files, 1854 lines, below 668 files) — needs Q001, Q002
+## [~] Q003: Lib/Adelic/Adeles + Lib/Adelic/Unitary (3 files, 1854 lines, below 668 files) — needs Q001, Q002 — running
 - src/Lib/Adelic/Adeles/AdditiveCharacter.lean
 - src/Lib/Adelic/Unitary/Defs.lean
 - src/Lib/Adelic/Adeles/StrongApproximation.lean
@@ -1140,6 +1135,11 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q002: Lib/Adelic/Adeles + Lib/Adelic/Hecke (3 files, 2461 lines, below 680 files) — needs Q001
+- src/Lib/Adelic/Hecke/Basic.lean
+- src/Lib/Adelic/Hecke/ClassSums.lean
+- src/Lib/Adelic/Adeles/Basic.lean
 
 ## [x] Q010b: Lib/Cohomology/Etale interface repair (same 3 files as Q010: restore missing exports) — needs Q010
 - src/Lib/Cohomology/Etale/Basic.lean
