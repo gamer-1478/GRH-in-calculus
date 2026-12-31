@@ -6,12 +6,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 
 # To do and running
 
-## [~] Q003: Lib/Adelic/Adeles + Lib/Adelic/Unitary (3 files, 1854 lines, below 668 files) — needs Q001, Q002 — running
-- src/Lib/Adelic/Adeles/AdditiveCharacter.lean
-- src/Lib/Adelic/Unitary/Defs.lean
-- src/Lib/Adelic/Adeles/StrongApproximation.lean
-
-## [ ] Q004: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (6 files, 2717 lines, below 660 files) — needs Q002, Q003
+## [~] Q004: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (6 files, 2717 lines, below 660 files) — needs Q002, Q003 — running
 - src/Lib/ClassField/Places/GaloisDefs.lean
 - src/Lib/ClassField/Places/Ideles.lean
 - src/Lib/ClassField/GaloisCohomology/ContinuousCocycles.lean
@@ -19,7 +14,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/ClassField/Places/DecompositionCyclotomic.lean
 - src/Lib/ClassField/Places/ValuationSubrings.lean
 
-## [ ] Q005: Lib/GaloisRep/BaseChange + Lib/GaloisRep/Hilbert90 (3 files, 1472 lines, below 595 files) — needs Q003
+## [~] Q005: Lib/GaloisRep/BaseChange + Lib/GaloisRep/Hilbert90 (3 files, 1472 lines, below 595 files) — needs Q003 — running
 - src/Lib/GaloisRep/BaseChange/Defs.lean
 - src/Lib/GaloisRep/Hilbert90/TameActions.lean
 - src/Lib/GaloisRep/Hilbert90/UnitaryGroups.lean
@@ -1128,6 +1123,11 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q003: Lib/Adelic/Adeles + Lib/Adelic/Unitary (3 files, 1854 lines, below 668 files) — needs Q001, Q002
+- src/Lib/Adelic/Adeles/AdditiveCharacter.lean
+- src/Lib/Adelic/Unitary/Defs.lean
+- src/Lib/Adelic/Adeles/StrongApproximation.lean
 
 ## [x] Q080: New/Spanning/MainTerm (1 files, 331 lines, below 105 files) — needs nothing
 - src/New/Spanning/MainTerm/SieveSystem.lean
