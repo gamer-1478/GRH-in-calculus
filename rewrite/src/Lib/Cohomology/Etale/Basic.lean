@@ -563,11 +563,50 @@ def H.push (N : C ⥤ AddCommGrpCat.{w}) (β : F ⟶ F') (n : ℕ) : H N F n →
 
 @[simp]
 lemma H.map_id (n : ℕ) (x : H N F n) : H.map F (𝟙 N) n x = x := by
-  sorry -- `resPre F (𝟙 N)` is the identity: `RedFree.map_id` on points
+  have h₁ : redFreeMap (𝟙 N) = 𝟙 (redFree N) := by
+    ext A : 2
+    exact AddCommGrpCat.hom_ext (RedFree.map_id _)
+  have h₂ : relMap (𝟙 N) = 𝟙 (relAb N) := by
+    ext A : 2
+    refine AddCommGrpCat.hom_ext (DFunLike.ext _ _ fun t ↦ Subtype.ext ?_)
+    exact DFunLike.congr_fun (RedFree.map_id _) t.1
+  obtain ⟨z, rfl⟩ := (resCx N F).cls_surjective n x
+  refine congrArg ((resCx N F).cls n) (Subtype.ext ?_)
+  cases n with
+  | zero =>
+    change (cochPre (redFreeMap (𝟙 N))).f 0 z.1 = z.1
+    rw [h₁]
+    rfl
+  | succ n =>
+    change Prod.map ((cochPre (redFreeMap (𝟙 N))).f (n + 1)) ((cochPre (relMap (𝟙 N))).f n) z.1 =
+      z.1
+    rw [h₁, h₂]
+    rfl
 
 lemma H.map_comp (α' : N'' ⟶ N') (α : N' ⟶ N) (n : ℕ) (x : H N F n) :
     H.map F (α' ≫ α) n x = H.map F α' n (H.map F α n x) := by
-  sorry -- `RedFree.map_comp` on points
+  have h₁ : redFreeMap (α' ≫ α) = redFreeMap α' ≫ redFreeMap α := by
+    ext A : 2
+    exact AddCommGrpCat.hom_ext (RedFree.map_comp (α'.app A).hom (α.app A).hom)
+  have h₂ : relMap (α' ≫ α) = relMap α' ≫ relMap α := by
+    ext A : 2
+    refine AddCommGrpCat.hom_ext (DFunLike.ext _ _ fun t ↦ Subtype.ext ?_)
+    exact DFunLike.congr_fun (RedFree.map_comp (α'.app A).hom (α.app A).hom) t.1
+  obtain ⟨z, rfl⟩ := (resCx N F).cls_surjective n x
+  refine congrArg ((resCx N'' F).cls n) (Subtype.ext ?_)
+  cases n with
+  | zero =>
+    change (cochPre (redFreeMap (α' ≫ α))).f 0 z.1 =
+      (cochPre (redFreeMap α')).f 0 ((cochPre (redFreeMap α)).f 0 z.1)
+    rw [h₁]
+    rfl
+  | succ n =>
+    change Prod.map ((cochPre (redFreeMap (α' ≫ α))).f (n + 1))
+        ((cochPre (relMap (α' ≫ α))).f n) z.1 =
+      Prod.map ((cochPre (redFreeMap α')).f (n + 1)) ((cochPre (relMap α')).f n)
+        (Prod.map ((cochPre (redFreeMap α)).f (n + 1)) ((cochPre (relMap α)).f n) z.1)
+    rw [h₁, h₂]
+    rfl
 
 @[simp]
 lemma H.push_id (n : ℕ) (x : H N F n) : H.push N (𝟙 F) n x = x := by
@@ -591,7 +630,12 @@ variable (N) in
 /-- `β ↦ push β` is additive. -/
 def H.pushHom (G : C ⥤ AddCommGrpCat.{w}) (n : ℕ) : (F ⟶ G) →+ H N F n →+ H N G n :=
   AddMonoidHom.mk' (fun β ↦ H.push N β n) fun β β' ↦ by
-    sorry -- cochain values add
+    ext x
+    obtain ⟨z, rfl⟩ := (resCx N F).cls_surjective n x
+    change (resCx N G).cls n _ = (resCx N G).cls n _ + (resCx N G).cls n _
+    rw [← map_add]
+    refine congrArg ((resCx N G).cls n) (Subtype.ext ?_)
+    cases n <;> rfl
 
 /-- `α ↦ pull α` is additive (on cohomology, not on the chosen presentation). -/
 def H.mapHom (F M N : C ⥤ AddCommGrpCat.{w}) (n : ℕ) : (M ⟶ N) →+ H N F n →+ H M F n :=
@@ -629,11 +673,12 @@ lemma H.mk₀_bijective : Function.Bijective (H.mk₀ : (N ⟶ F) → H N F 0) :
 def H.homEquiv₀ : H N F 0 ≃+ (N ⟶ F) :=
   (AddEquiv.ofBijective H.mk₀ H.mk₀_bijective).symm
 
-lemma H.push_mk₀ (f : N ⟶ F) (β : F ⟶ F') : H.push N β 0 (H.mk₀ f) = H.mk₀ (f ≫ β) := by
-  sorry -- both are `β ∘ f ∘ eval`
+lemma H.push_mk₀ (f : N ⟶ F) (β : F ⟶ F') : H.push N β 0 (H.mk₀ f) = H.mk₀ (f ≫ β) :=
+  congrArg ((resCx N F').cls 0) (Subtype.ext rfl)
 
-lemma H.map_mk₀ (f : N ⟶ F) (α : N' ⟶ N) : H.map F α 0 (H.mk₀ f) = H.mk₀ (α ≫ f) := by
-  sorry -- `eval` commutes with `RedFree.map`
+lemma H.map_mk₀ (f : N ⟶ F) (α : N' ⟶ N) : H.map F α 0 (H.mk₀ f) = H.mk₀ (α ≫ f) :=
+  congrArg ((resCx N' F).cls 0) (Subtype.ext (funext fun s ↦ DFunLike.ext _ _ fun t ↦
+    congrArg (f.app (s.obj (Fin.last 0))) (RedFree.eval_map (α.app (s.obj 0)).hom t)))
 
 /-! ### Short exact sequences of rules of groups -/
 
@@ -1113,10 +1158,27 @@ class CoeffAction (R : Type*) [Ring R] (F : AbFunctor C) where
 instance (R : Type*) [Ring R] (N F : AbFunctor C) [CoeffAction R F] (n : ℕ) : Module R (H N F n) :=
   Module.compHom (H N F n)
     ({ toFun := fun r ↦ H.push N (CoeffAction.act (F := F) r).asHom n
-       map_one' := by sorry -- `push_id`
-       map_mul' := fun a b ↦ by sorry -- `push_comp`
-       map_zero' := by sorry -- `pushHom` is additive
-       map_add' := fun a b ↦ by sorry } : R →+* AddMonoid.End (H N F n))
+       map_one' := AddMonoidHom.ext fun x ↦ by
+         change H.push N (CoeffAction.act (F := F) (1 : R)).asHom n x = x
+         rw [map_one]
+         exact H.push_id n x
+       map_mul' := fun a b ↦ AddMonoidHom.ext fun x ↦ by
+         change H.push N (CoeffAction.act (F := F) (a * b)).asHom n x =
+           H.push N (CoeffAction.act (F := F) a).asHom n
+             (H.push N (CoeffAction.act (F := F) b).asHom n x)
+         rw [map_mul]
+         exact H.push_comp (CoeffAction.act (F := F) b).asHom (CoeffAction.act (F := F) a).asHom n x
+       map_zero' := AddMonoidHom.ext fun x ↦ by
+         change H.push N (CoeffAction.act (F := F) (0 : R)).asHom n x = 0
+         rw [map_zero]
+         exact DFunLike.congr_fun (map_zero (H.pushHom N F n)) x
+       map_add' := fun a b ↦ AddMonoidHom.ext fun x ↦ by
+         change H.push N (CoeffAction.act (F := F) (a + b)).asHom n x =
+           H.push N (CoeffAction.act (F := F) a).asHom n x +
+             H.push N (CoeffAction.act (F := F) b).asHom n x
+         rw [map_add]
+         exact DFunLike.congr_fun (map_add (H.pushHom N F n) _ _) x } :
+      R →+* AddMonoid.End (H N F n))
 
 lemma H.smul_eq_push {R : Type*} [Ring R] {N F : AbFunctor C} [CoeffAction R F] {n : ℕ} (r : R)
     (x : H N F n) : r • x = H.push N (CoeffAction.act (F := F) r).asHom n x := rfl
@@ -2377,8 +2439,10 @@ private lemma H.mapExact_add_push (n : ℕ) :
     · obtain ⟨f, rfl⟩ := (H.mk₀_bijective (N := N) (F := F)).surjective x
       rw [H.push_mk₀, H.mapExactFunctor_mk₀, H.mapExactFunctor_mk₀, H.push_mk₀, Φ.map_comp]
   | succ n ih =>
-    have hd := fun {F₁ F₂ F₃ : D ⥤ AddCommGrpCat.{1}} {α : F₁ ⟶ F₂} {β : F₂ ⟶ F₃}
-      (h : IsShortExact α β) (x : H N F₃ n) ↦ H.mapExact_delta_step Φ n ih.1 ih.2 h x
+    have hd : ∀ {F₁ F₂ F₃ : D ⥤ AddCommGrpCat.{1}} {α : F₁ ⟶ F₂} {β : F₂ ⟶ F₃}
+        (h : IsShortExact α β) (x : H N F₃ n), (H.delta h N n x).mapExactFunctor Φ =
+          H.delta (h.map_of_exact Φ) (Φ.obj N) n (x.mapExactFunctor Φ) :=
+      fun h x ↦ H.mapExact_delta_step Φ n ih.1 ih.2 h x
     refine ⟨fun F x y ↦ ?_, fun F G β x ↦ ?_⟩
     · obtain ⟨a, rfl⟩ := H.delta_coind_surjective N F n x
       obtain ⟨b, rfl⟩ := H.delta_coind_surjective N F n y

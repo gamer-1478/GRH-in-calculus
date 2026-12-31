@@ -41,7 +41,39 @@ lemma Comparison.pull_hom_contravariant {F' : AbFunctor C'} (c : Comparison F F'
   comm_f n x := (c.map_pull_eq_pull_map h₂ n x).symm
   comm_g n x := (c.map_pull_eq_pull_map h₁ n x).symm
   comm_delta n x := by
-    sorry -- naturality of `IsShortExact.δ` and of `resToKer` under restriction, push and pull
+    change H.map F' a₃ (n + 1) (H.push _ c.coeffHom (n + 1)
+        (H.restrict c.functor (n + 1) (H.deltaSource h F n x))) =
+      H.deltaSource h' F' n (H.map F' a₁ n (H.push _ c.coeffHom n (H.restrict c.functor n x)))
+    simp only [← H.mapExactFunctor_restrictAlong]
+    rw [H.mapExactFunctor_deltaSource, H.push_deltaSource,
+      H.deltaSource_natural (h.map_of_exact (restrictAlong c.functor)) h' a₁ a₂ a₃ h₁ h₂]
+    rfl
+
+/-- The comparison map along the coefficient maps and `α` is restriction, push, pull. -/
+lemma Comparison.pull_apply {F' : AbFunctor C'} (c : Comparison F F') {N' : AbFunctor C'}
+    (α : N' ⟶ c.functor ⋙ N) (n : ℕ) (x : H N F n) :
+    c.pull α n x = H.map F' α n (H.push _ c.coeffHom n
+      (x.mapExactFunctor (restrictAlong c.functor))) := by
+  rw [H.mapExactFunctor_restrictAlong]
+  rfl
+
+/-- A comparison maps the coefficient sequence to the coefficient sequence. -/
+lemma Comparison.pull_hom_covariant {G₁' G₂' G₃' N' : AbFunctor C'} {γ : G₁ ⟶ G₂} {δ : G₂ ⟶ G₃}
+    {γ' : G₁' ⟶ G₂'} {δ' : G₂' ⟶ G₃'} (h : IsShortExact γ δ) (h' : IsShortExact γ' δ')
+    {φ : C' ⥤ C} (a₁ : φ ⋙ G₁ ⟶ G₁') (a₂ : φ ⋙ G₂ ⟶ G₂') (a₃ : φ ⋙ G₃ ⟶ G₃')
+    (h₁ : φ.whiskerLeft γ ≫ a₂ = a₁ ≫ γ') (h₂ : φ.whiskerLeft δ ≫ a₃ = a₂ ≫ δ')
+    (α : N' ⟶ φ ⋙ N) :
+    (LongExactSeq.covariant h N).Hom (LongExactSeq.covariant h' N')
+      ((Comparison.of φ a₁).pull α) ((Comparison.of φ a₂).pull α)
+      ((Comparison.of φ a₃).pull α) where
+  comm_f n x := (Comparison.of φ a₁).pull_push a₂ γ γ' h₁ α x
+  comm_g n x := (Comparison.of φ a₂).pull_push a₃ δ δ' h₂ α x
+  comm_delta n x := by
+    change H.map G₁' α (n + 1) (H.push _ a₁ (n + 1) (H.restrict φ (n + 1) (H.delta h N n x))) =
+      H.delta h' N' n (H.map G₃' α n (H.push _ a₃ n (H.restrict φ n x)))
+    rw [H.restrict_delta φ h (h.map_of_exact (restrictAlong φ)),
+      H.push_delta (h.map_of_exact (restrictAlong φ)) h' a₁ a₂ a₃ h₁ h₂, H.map_delta]
+
 
 /-- The pull-back along the inclusion of a short exact sequence is bijective iff the quotient has
 no cohomology. -/
@@ -106,6 +138,50 @@ lemma H.subsingleton_of_subsingleton (hN : ∀ A : C, Subsingleton (N.obj A)) (F
   obtain ⟨z, rfl⟩ := (resCx N F).cls_surjective n x
   obtain ⟨w, rfl⟩ := (resCx N F).cls_surjective n y
   exact congrArg _ (Subtype.ext (hT.elim _ _))
+
+/-- A zero rule has no cohomology. -/
+lemma H.subsingleton_of_id_eq_zero (hN : 𝟙 N = 0) (F : AbFunctor C) (n : ℕ) :
+    Subsingleton (H N F n) := by
+  refine H.subsingleton_of_subsingleton (fun A ↦ ⟨fun x y ↦ ?_⟩) F n
+  have h0 (z : N.obj A) : z = 0 := congrArg (fun f : N ⟶ N ↦ f.app A z) hN
+  rw [h0 x, h0 y]
+
+/-- A map into the middle term that dies in the quotient lifts to the first term. -/
+lemma IsShortExact.exists_lift (h : IsShortExact α β) (k : N ⟶ M₂) (hk : k ≫ β = 0) :
+    ∃ l : N ⟶ M₁, l ≫ α = k := by
+  have hex (A : C) (z : N.obj A) : ∃ w : M₁.obj A, α.app A w = k.app A z :=
+    (h.exact A _).1 (ConcreteCategory.congr_hom (NatTrans.congr_app hk A) z)
+  choose l hl using hex
+  refine ⟨{ app := fun A ↦ AddCommGrpCat.ofHom (AddMonoidHom.mk' (l A) fun z z' ↦ h.inj A ?_)
+            naturality := fun A B f ↦ ?_ }, ?_⟩
+  · rw [map_add, hl, hl, hl, map_add]
+  · refine AddCommGrpCat.hom_ext (DFunLike.ext _ _ fun z ↦ h.inj B ?_)
+    change α.app B (l B (N.map f z)) = α.app B (M₁.map f (l A z))
+    rw [hl, NatTrans.naturality_apply α, hl, NatTrans.naturality_apply k]
+  · ext A z
+    exact hl A z
+
+/-- Let `(γ, y)` map the quotient part of `0 → S₁ → S₂ → S₃ → 0` to that of
+`0 → T₁ → T₂ → T₃ → 0`. Then `y_*x · β_*[T] = z_*(x · [S])`, where `z` is `β` on the induced map
+`S₁ → T₁`. -/
+lemma exists_map_extClass_comp {S₁ S₂ S₃ T₁ T₂ T₃ F : AbFunctor C} {f : S₁ ⟶ S₂} {g : S₂ ⟶ S₃}
+    {f' : T₁ ⟶ T₂} {g' : T₂ ⟶ T₃} (hS : IsShortExact f g) (hT : IsShortExact f' g')
+    (β : T₁ ⟶ F) {N : AbFunctor C} {n : ℕ} (x : H N S₃ n) (γ : S₂ ⟶ T₂) (y : S₃ ⟶ T₃)
+    (h_comm : g ≫ y = γ ≫ g') :
+    ∃ z : S₁ ⟶ F,
+      (∀ (A : C) (s : S₁.obj A) (w : F.obj A),
+        (∃ t : T₁.obj A, f'.app A t = γ.app A (f.app A s) ∧ β.app A t = w) → w = z.app A s) ∧
+      H.yoneda (H.push N y n x) (H.push T₃ β 1 hT.extClass) rfl =
+        H.push N z (n + 1) (H.delta hS N n x) := by
+  obtain ⟨z₁, hz₁⟩ := hT.exists_lift (f ≫ γ) (by
+    rw [Category.assoc, ← h_comm, ← Category.assoc, hS.comp_eq_zero, Limits.zero_comp])
+  refine ⟨z₁ ≫ β, fun A s w ⟨t, ht, hw⟩ ↦ ?_, ?_⟩
+  · have : t = z₁.app A s := hT.inj A
+      (ht.trans (ConcreteCategory.congr_hom (NatTrans.congr_app hz₁ A) s).symm)
+    rw [← hw, this]
+    rfl
+  · rw [← H.yoneda_push, ← H.delta_eq_yoneda, ← H.push_delta hS hT z₁ γ y hz₁.symm h_comm,
+      ← H.push_comp]
 
 /-- Cochains on a disjoint union are families of cochains. -/
 lemma H.sigma_bijective {J : Type 1} (X : J → C ⥤ Type 1) (F : AbFunctor C) (n : ℕ) :
@@ -221,6 +297,64 @@ def cocycleClass : (abCoker (boundary R n) ⟶ F) →+ H (relFreeAb U) F n :=
 lemma cocycleClass_apply (y : abCoker (boundary R n) ⟶ F) :
     cocycleClass hU y = H.push (relFreeAb U) y n (universalClass hU n) := rfl
 
+/-- An exact functor `Φ` carries classes of cocycles to classes of cocycles, given maps `q m` of
+tuples with `m` witnesses compatible with reindexing and, in degree `0`, with `α`. -/
+lemma map_cocycleClass {C' : Type 1} [Category.{0, 1} C'] {F' : AbFunctor C'}
+    {V' L' : C' ⥤ Type 1} {R' : Subfunctor (V' ⊗ L')} {U' : Subfunctor V'}
+    (hU' : ∀ A : C', ∀ x ∈ U'.obj A, ∃ l : L'.obj A, (x, l) ∈ R'.obj A)
+    (Φ : AbFunctor C ⥤ AbFunctor C') [IsExactFunctor Φ] (β : Φ.obj F ⟶ F')
+    {α : relFreeAb U' ⟶ Φ.obj (relFreeAb U)}
+    (q : ∀ m : ℕ, freeAb.obj (witnessed R' m) ⟶ Φ.obj (freeAb.obj (witnessed R m)))
+    (h_deg_zero : ∀ (A : C') (x : V'.obj A),
+      (α ≫ Φ.map (fromRel hU)).app A (relFreeAb.mk U' x) =
+        (q 0 ≫ Φ.map (abCoker.π (boundary R 0))).app A
+          (FreeAbelianGroup.of ((noWitness R').inv.app A x)))
+    (h_reindex : ∀ (m n : ℕ) (g : Fin m → Fin n),
+      freeAb.map (reindexWitness R' g) ≫ q m = q n ≫ Φ.map (freeAb.map (reindexWitness R g)))
+    (y : abCoker (boundary R n) ⟶ F) :
+    ∃ y' : abCoker (boundary R' n) ⟶ F',
+      abCoker.π (boundary R' n) ≫ y' = q n ≫ Φ.map (abCoker.π (boundary R n) ≫ y) ≫ β ∧
+      H.map F' α n (H.push (Φ.obj (relFreeAb U)) β n ((cocycleClass hU y).mapExactFunctor Φ)) =
+        cocycleClass hU' y' := by
+  have : Φ.Additive := IsExactFunctor.additive Φ
+  -- the maps `q m` commute with `∂`, hence descend to the quotients by boundaries
+  have h_bd (m : ℕ) : boundary R' m ≫ q m = q (m + 1) ≫ Φ.map (boundary R m) := by
+    rw [boundary, boundary, Φ.map_sum, Preadditive.sum_comp, Preadditive.comp_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [Φ.map_zsmul, Preadditive.zsmul_comp, Preadditive.comp_zsmul, h_reindex]
+  have h0 (m : ℕ) : boundary R' m ≫ q m ≫ Φ.map (abCoker.π (boundary R m)) = 0 := by
+    have hπ : boundary R m ≫ abCoker.π (boundary R m) = 0 := by
+      ext A x
+      exact (QuotientAddGroup.eq_zero_iff _).2 ⟨x, rfl⟩
+    rw [← Category.assoc, h_bd, Category.assoc, ← Φ.map_comp, hπ, Φ.map_zero, Limits.comp_zero]
+  let k (m : ℕ) : abCoker (boundary R' m) ⟶ Φ.obj (abCoker (boundary R m)) :=
+    abCoker.desc (q m ≫ Φ.map (abCoker.π (boundary R m))) (h0 m)
+  have hk (m : ℕ) : abCoker.π (boundary R' m) ≫ k m = q m ≫ Φ.map (abCoker.π (boundary R m)) := by
+    ext A x
+    rfl
+  -- the universal class is carried to the universal class, one connecting map at a time
+  have h_cl (n : ℕ) : H.map (Φ.obj (abCoker (boundary R n))) α n
+        ((universalClass hU n).mapExactFunctor Φ) =
+      H.push (relFreeAb U') (k n) n (universalClass hU' n) := by
+    induction n with
+    | zero =>
+      rw [universalClass_zero, universalClass_zero, H.mapExactFunctor_mk₀, H.map_mk₀, H.push_mk₀]
+      exact congrArg H.mk₀ (relFreeAb.hom_ext fun A x ↦ h_deg_zero A x)
+    | succ n ih =>
+      have hS := shortExact_boundaryFromCoker (R := R) n
+      have hS' := shortExact_boundaryFromCoker (R := R') n
+      have h₁ : boundaryFromCoker R' n ≫ q n = k (n + 1) ≫ Φ.map (boundaryFromCoker R n) := by
+        refine (cancel_epi (abCoker.π (boundary R' (n + 1)))).1 ?_
+        rw [← Category.assoc, ← Category.assoc, hk, proj_comp_boundaryFromCoker, Category.assoc,
+          ← Φ.map_comp, proj_comp_boundaryFromCoker]
+        exact h_bd n
+      rw [universalClass_succ, universalClass_succ, H.mapExactFunctor_delta, H.map_delta, ih]
+      exact (H.push_delta hS' (hS.map_of_exact Φ) (k (n + 1)) (q n) (k n) h₁ (hk n) _ n _).symm
+  refine ⟨k n ≫ Φ.map y ≫ β, ?_, ?_⟩
+  · rw [← Category.assoc, hk, Category.assoc, Φ.map_comp, Category.assoc]
+  · rw [cocycleClass_apply, cocycleClass_apply, H.mapExactFunctor_push, ← H.push_comp, H.map_push,
+      h_cl, ← H.push_comp]
+
 /-- Pulling back the class of a cocycle: read the cocycle through maps of points `u` and of
 witnesses `v`. -/
 lemma pull_cocycleClass {C' : Type 1} [Category.{0, 1} C'] {F' : AbFunctor C'}
@@ -238,7 +372,30 @@ lemma pull_cocycleClass {C' : Type 1} [Category.{0, 1} C'] {F' : AbFunctor C'}
     (hα : ∀ (A : C') (x : V'.obj A),
       α.app A (relFreeAb.mk U' x) = relFreeAb.mk U (u.app A x)) :
     c.pull α n (cocycleClass hU y) = cocycleClass hU' y' := by
-  sorry -- `(u, v)` is a map of the two witness resolutions; `δ` is natural, induct on `n`
+  -- `(u, v)` sends points with witnesses for `R'` to points with witnesses for `R`
+  let q (m : ℕ) : witnessed R' m ⟶ c.functor ⋙ witnessed R m :=
+    { app := fun A ↦ ↾fun t ↦
+        ⟨(u.app A t.1.1, fun i ↦ v.app A (t.1.1, t.1.2 i)), fun i ↦ hR A _ (t.2 i)⟩
+      naturality := fun A B f ↦ by
+        ext t
+        exact Subtype.ext (Prod.ext (NatTrans.naturality_apply u f t.1.1)
+          (funext fun i ↦ NatTrans.naturality_apply v f (t.1.1, t.1.2 i))) }
+  have h_zero (A : C') (x : V'.obj A) :
+      (α ≫ (restrictAlong c.functor).map (fromRel hU)).app A (relFreeAb.mk U' x) =
+        (freeAbMap (q 0) ≫ (restrictAlong c.functor).map (abCoker.π (boundary R 0))).app A
+          (FreeAbelianGroup.of ((noWitness R').inv.app A x)) := by
+    change (fromRel hU).app _ (α.app A (relFreeAb.mk U' x)) = _
+    rw [hα]
+    exact congrArg (fun t ↦ (abCoker.π (boundary R 0)).app _ (FreeAbelianGroup.of t))
+      (Subtype.ext (Prod.ext rfl (funext fun i ↦ i.elim0)))
+  obtain ⟨z, hz, h_coc⟩ := map_cocycleClass hU hU' (restrictAlong c.functor) c.coeffHom
+    (α := α) (fun m ↦ freeAbMap (q m)) h_zero
+    (fun _ _ _ ↦ freeAb.hom_ext fun _ _ ↦ rfl) y
+  have e : z = y' := by
+    refine (cancel_epi (abCoker.π (boundary R' n))).1 ?_
+    rw [hz]
+    exact freeAb.hom_ext fun A t ↦ hy A t
+  rw [← e, ← h_coc, c.pull_apply]
 
 end witnessed
 
@@ -251,22 +408,6 @@ section CechDescent
 variable {C C' D : Type 1} [Category.{0, 1} C] [Category.{0, 1} C'] [Category.{0, 1} D]
   {Y E : D ⥤ Type 1} (p : E ⟶ Y) {A B : (D ⥤ AddCommGrpCat.{1}) → ℕ → Type*}
   (f : ∀ (N : D ⥤ AddCommGrpCat.{1}) (n : ℕ), A N n → B N n)
-
-/-- Exact operations on rules of groups: preserve zero and short exact sequences. -/
-class IsExactFunctor (Φ : (D ⥤ AddCommGrpCat.{1}) ⥤ (C ⥤ AddCommGrpCat.{1})) : Prop where
-  zero (N : D ⥤ AddCommGrpCat.{1}) :
-    (∀ a, Subsingleton (N.obj a)) → ∀ b, Subsingleton ((Φ.obj N).obj b)
-  short {N₁ N₂ N₃ : D ⥤ AddCommGrpCat.{1}} (α : N₁ ⟶ N₂) (β : N₂ ⟶ N₃) :
-    IsShortExact α β → IsShortExact (Φ.map α) (Φ.map β)
-
-/-- Restriction along `φ`. -/
-abbrev restrictAlong (φ : C' ⥤ C) :
-    (C ⥤ AddCommGrpCat.{1}) ⥤ (C' ⥤ AddCommGrpCat.{1}) :=
-  (Functor.whiskeringLeft C' C AddCommGrpCat.{1}).obj φ
-
-instance (φ : C' ⥤ C) : IsExactFunctor (restrictAlong φ) where
-  zero _ h b := h (φ.obj b)
-  short _ _ h := ⟨fun a ↦ h.inj (φ.obj a), fun a ↦ h.exact (φ.obj a), fun a ↦ h.surj (φ.obj a)⟩
 
 /-- A class of rules of groups containing zero such that, in a short exact sequence whose first
 term belongs, the middle belongs iff the last does. -/
@@ -451,6 +592,23 @@ lemma H.push_bijective_of_isIso {γ : F ⟶ G} (hγ : IsIso γ) (n : ℕ) :
 lemma pointMap_comp (y : E.obj A) (p : E ⟶ Y) : pointMap y ≫ p = pointMap (p.app A y) := by
   ext D f
   exact NatTrans.naturality_apply p f.down y
+
+/-- For `ψ` fully faithful, `c` represents `d ↦ Hom(ψ c, ψ d)`, universal point `𝟙`. -/
+lemma pointMap_id_bijective_of_fullyFaithful {C C' : Type 1} [Category.{0, 1} C]
+    [Category.{0, 1} C'] (ψ : C ⥤ C') [ψ.Full] [ψ.Faithful] (c : C) :
+    AllBijective fun d : C ↦ fun x ↦
+      (pointMap (Y := ψ ⋙ reprBy (ψ.obj c)) (A := c) (ULift.up (𝟙 (ψ.obj c)))).app d x := by
+  intro d
+  have e (x : (reprBy c).obj d) :
+      (pointMap (Y := ψ ⋙ reprBy (ψ.obj c)) (A := c) (ULift.up (𝟙 (ψ.obj c)))).app d x =
+        ULift.up (ψ.map x.down) := by
+    change ULift.up (𝟙 (ψ.obj c) ≫ ψ.map x.down) = _
+    rw [Category.id_comp]
+  refine ⟨fun x y h ↦ ?_, fun w ↦ ⟨ULift.up (ψ.preimage w.down), ?_⟩⟩
+  · rw [e, e] at h
+    exact ULift.down_injective (ψ.map_injective (congrArg ULift.down h))
+  · refine (e _).trans (ULift.down_injective ?_)
+    exact ψ.map_preimage w.down
 
 /-- `Y` represented by `B` with universal point `z`: maps `ℤ[Y] → F` are values at `z`, and there
 is no higher cohomology. -/

@@ -18,7 +18,7 @@ Cut a space into pieces: a part $U\subseteq Y$ (closed under all test maps) is *
 | Original | Rewrite |
 |---|---|
 | Ext of $\mathbb Z[Y]$ | cochains on points (`Basic`) |
-| biproduct, short complex | pairs `prodAb`, `IsShortExact` |
+| biproduct, short complex | pairs `prodAb` (now in `Basic`), `IsShortExact` |
 | locally constant functions | `StepFn`, idempotents in $A[\Lambda]$ |
 | projectives for the two pieces | represented rules $h_{A/e}$, $h_{A/(1-e)}$ |
 

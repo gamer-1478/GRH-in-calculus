@@ -20,12 +20,12 @@ Given a map of spaces and coefficients between two test settings, decide when $H
 | `IsPullback` | pull-back of point sets |
 | Ext long exact sequences | `H.sourceSeq`, `H.coeffSeq` |
 | composing extension classes | iterated "lift and apply d" |
-| $\mathrm{End}$/exact functor transport of classes | restriction of strings only |
+| exact functor transport of classes | `H.mapExactFunctor` (dimension shifting) |
 
-Removed: `witnessed.map_cocycleClass`, `exists_map_extClass_comp` (general exact functors).
+**Exact functors and extension classes.** `map_cocycleClass`: maps $q_m$ of witness tuples into $\Phi$ of the old ones commute with $\partial$, so they induce maps $k_m$ of the quotients; by induction on $n$, $\alpha^*\Phi(u_n)=(k_n)_*u_n'$ for the universal classes. `pull_cocycleClass` is the case where $\Phi$ is restriction of tests. `exists_map_extClass_comp`: for a map $(\gamma,y)$ on the quotient parts of two sequences, $y_*x\cdot\beta_*e_T=z_*\delta_Sx$, where $z=\beta\circ z_1$ and $z_1:S_1\to T_1$ is the induced map; all proved. Also restored: the coefficient ladder `Comparison.pull_hom_covariant`, vanishing for a zero source, and representability $h_c\cong\mathrm{Hom}(\psi c,\psi-)$ for fully faithful $\psi$.
 
-**Open (sorries).** $\partial\partial=0$, the contraction giving injectivity, one face computation; naturality of the source connecting map; `cech_descent_step`, `bijectiveUpTo_of_cech_pred`, `isBijective_of_fibres`; Yoneda transport for represented spaces; disjoint unions, products, acyclic covers; `pull_cocycleClass`; one naturality step in the adjunction case.
+**Open (sorries).** $\partial\partial=0$, the contraction giving injectivity, one face computation; `cech_descent_step`, `bijectiveUpTo_of_cech_pred`, `isBijective_of_fibres`; Yoneda transport for represented spaces; disjoint unions, products, acyclic covers; one naturality step in the adjunction case.
 
 ## Sources
 
-Cited from memory: R. Godement, *Topologie algébrique et théorie des faisceaux* (Čech complexes); Stacks Project, Čech cohomology and hypercoverings, https://stacks.math.columbia.edu/tag/01ED ; C. Weibel, *Homological Algebra*, ch. 1.
+Cited from memory: R. Godement, *Topologie algébrique et théorie des faisceaux* (Čech complexes); Stacks Project, Čech cohomology and hypercoverings, https://stacks.math.columbia.edu/tag/01ED (a search did not confirm that this tag number is the right one; the related Čech-to-cohomology spectral sequence is tag 01ES, https://stacks.math.columbia.edu/tag/01ES ) ; C. Weibel, *Homological Algebra*, ch. 1.

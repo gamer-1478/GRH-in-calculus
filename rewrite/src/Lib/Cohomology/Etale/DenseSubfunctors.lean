@@ -26,20 +26,6 @@ lemma mono_of_app_injective (h : ∀ A : C, Injective fun x ↦ g.app A x) : Mon
   have (A : C) : Mono (g.app A) := (mono_iff_injective _).2 (h A)
   exact NatTrans.mono_of_mono_app g
 
-/-- Pairs, object by object. -/
-def prodAb (M N : C ⥤ AddCommGrpCat.{1}) : C ⥤ AddCommGrpCat.{1} where
-  obj A := AddCommGrpCat.of (M.obj A × N.obj A)
-  map f := AddCommGrpCat.ofHom ((M.map f).hom.prodMap (N.map f).hom)
-  map_id A := by
-    refine AddCommGrpCat.hom_ext (DFunLike.ext _ _ fun x ↦ ?_)
-    change (M.map (𝟙 A) x.1, N.map (𝟙 A) x.2) = x
-    simp
-  map_comp f g := by
-    refine AddCommGrpCat.hom_ext (DFunLike.ext _ _ fun x ↦ ?_)
-    change (M.map (f ≫ g) x.1, N.map (f ≫ g) x.2) =
-      (M.map g (M.map f x.1), N.map g (N.map f x.2))
-    simp
-
 variable (U V)
 
 /-- `x ↦ (x, -x)`. -/
