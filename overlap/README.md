@@ -45,6 +45,7 @@ A file is listed here if 35% or more of its code lines also occur in the origina
 | Lib/Adelic/QuotientMeasure/UnfoldingInStages | 36% | 1 | **Statements**; one proof is forced setup. |
 | Lib/GLn/SchurModule/Basic | 42% | 0 | **Statements**: definitions and lemma statements kept so that 387 later files still fit. The two flagged items are definitions. |
 | Lib/GLn/SchurModule/TensorModel | 40% | 0 | **Statements**; no proof is the original's. |
+| New/Spanning/MainTerm/SieveSystem | 36% | 1 | **Statements** and the long structure definition; one short induction (`posSemidef_prod_mul`) and two one-step packaging proofs kept. |
 | Lib/General/Algebra/SeriesCongruences | 36% | 2 of 20 | **Statements.** Already redone once (was 68%). |
 | Lib/General/LinearAlgebra/IdempotentRadical | 35% | 0 of 13 | **Statements.** |
 | Lib/General/LinearAlgebra/PartnerAlgebra | 35% | 1 of 18 | **Statements.** |

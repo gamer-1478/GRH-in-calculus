@@ -361,9 +361,6 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/UpperBound/Objects/LabelsAndIndexTypes.lean
 - src/New/UpperBound/Objects/LiftLawsModuloN.lean
 
-## [~] Q080: New/Spanning/MainTerm (1 files, 331 lines, below 105 files) — needs nothing — running
-- src/New/Spanning/MainTerm/SieveSystem.lean
-
 ## [ ] Q081: Lib/GLn + Lib/GLn/Branching (2 files, 1866 lines, below 105 files) — needs Q036, Q053
 - src/Lib/GLn/Dual.lean
 - src/Lib/GLn/Branching/NormBound.lean
@@ -1131,6 +1128,9 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q080: New/Spanning/MainTerm (1 files, 331 lines, below 105 files) — needs nothing
+- src/New/Spanning/MainTerm/SieveSystem.lean
 
 ## [x] Q032: Lib/DiscreteSeries/FlenstedJensen + Lib/DiscreteSeries/Holomorphic (2 files, 1573 lines, below 281 files) — needs nothing
 - src/Lib/DiscreteSeries/Holomorphic/HighestVectorExtension.lean

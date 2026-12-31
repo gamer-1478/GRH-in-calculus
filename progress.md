@@ -1023,3 +1023,17 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** frames times triangular matrices; explicit Jacobian matrix in entry coordinates ordered by distance from the diagonal; change of variables in ℝ^(n²) through the Cayley chart; Fubini on U(p)×U(q)
 - **Literature:** Knapp 1986 (from memory); Barchini–Gindikin–Wong (search result only)
 - **Sorries:** 0
+
+### src/New/Spanning/MainTerm/SieveSystem.lean  (chunk Q080)
+- **Original exports:** `dampedPower`, `headWeight`, `headWeight_nonneg`, `SieveSystem` (fields psi_zero, integrable_and_integral_update, posSemidef, continuous, norm_bot_le, norm_le_of_isUnit_sub), `norm_prod_mul_le_prod_mul`, `posSemidef_prod_mul`, `headAt`, `SieveSystem.{integrable_mul_update, integrable_update, integral_update, norm_integral_mul_update_le, pi, integrable_sum_update, integral_sum_update, norm_integral_mul_sum_update_le, integrable_and_integral_sum_update, sum_nonneg, lowerSemicontinuousAt_sum, sum_nonneg_and_lowerSemicontinuousAt}`
+- **New exports:** all kept with the same definitions and statements. New: `dampedPower_nonneg`, `dampedPower_le_pow`, `headWeight_succ`, `posSemidef_mul_entrywise`, `integrable_and_integral_prod_mul_snd`, `headAt_update`, `continuous_headAt`, `sum_entries_nonneg_of_posSemidef`, `lowerSemicontinuousAt_lintegral_of_aemeasurable`
+- **Model:** chain of kernels = iterated integrals; products = product integrals (Fubini); entrywise product of kernels = square-root Gram expansion; positivity = quadratic form at (1,…,1); lower semicontinuity = Fatou along sequences
+- **Literature:** Schur product theorem, https://en.wikipedia.org/wiki/Schur_product_theorem (search result only); Fubini, Fatou (from memory)
+- **Sorries:** 0 (not compiled)
+
+### src/Lib/Adelic/Adeles/StrongApproximation.lean  (chunk Q003)
+- **Original exports:** `Space.discreteTopology_Gamma`, `Space.coe_embFin`, `forall_ψf_mul_eq_one_iff`, `trace_eq_sum_Φ`, `stdAddChar_toAdele`, `isDualFamily_ratAdeles/ratMatrices`, `strong_approximation`, `denseRange_Φ`, `Exchange.denseRange_rat_matrix_add`, `IsDualFamily.sum_le_of_fourier`, `selfAdjointCodifferent` (+ volume) and their lemmas
+- **New exports:** all same names and statements; new `exists_toAdele_eq_add_single` (nonzero λ ∈ E small except at w)
+- **Model:** dual lattice; dual basis; pigeonhole in the box for strong approximation; Fourier series on 𝔸/E and tiling
+- **Literature:** Cassels ch. II §15, Tate thesis (memory); Sutherland lecture 25
+- **Sorries:** 0 (not compiled)
