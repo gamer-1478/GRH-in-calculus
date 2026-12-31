@@ -1,0 +1,24 @@
+GRH in calculus
+Copyright (c) 2026 Aayush Garg and contributors. MIT License (see LICENSE), except as stated below.
+
+1. original/
+   Copyright 2026 Anthropic, PBC. Apache License, Version 2.0 (see original/LICENSE).
+   Source: https://github.com/lsernau/grh-lean, commit 72fead102f663d5c7a407964a13dc0cf9d977207.
+   The folder original/grh is included unchanged. The compact edition, original/grh-compact, which
+   original/README.md mentions, is left out here. See original/grh/NOTICE and original/grh/ATTRIBUTION.md.
+
+2. rewrite/
+   The files in rewrite/ are modified versions of the files at the same paths in original/grh/. All of
+   them have been changed, except for those that are kept as they were on purpose: src/Statements.lean,
+   which states the final theorems, and a few short files marked "verbatim" or "copied" in progress.md.
+   Material that comes from the original stays under the Apache License, Version 2.0. The changes and
+   new material are under the MIT License.
+   The Lake files in rewrite/ (lakefile.toml, lake-manifest.json, lean-toolchain) are adapted from the
+   original.
+
+3. Mathlib
+   This project depends on Mathlib (https://github.com/leanprover-community/mathlib4, Apache License,
+   Version 2.0) but does not include it. Some declarations in original/, and so possibly in rewrite/,
+   are adapted from Mathlib; see original/grh/ATTRIBUTION.md.
+
+This project is not affiliated with or endorsed by Anthropic or the authors of the original proof.

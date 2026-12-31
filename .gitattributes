@@ -1,0 +1,6 @@
+# Many people append to these at once; keep both sides when merging
+progress.md merge=union
+DICTIONARY.md merge=union
+DEFINITIONS.md merge=union
+
+original/** linguist-vendored

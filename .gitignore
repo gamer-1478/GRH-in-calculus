@@ -1,0 +1,18 @@
+# Lean build output
+.lake/
+build/
+__pycache__/
+.DS_Store
+
+# Local copy of Mathlib, for looking up names (see CONTRIBUTING.md)
+/reference/
+
+# Not needed for the rewrite
+/original/grh-compact/
+/calculus/
+/codex/*
+!/codex/check_copies.py
+/QUEUE_v1.md
+/QUEUE_new.md
+/limit_watch.sh
+/limit_watch.log
