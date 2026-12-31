@@ -48,8 +48,6 @@ Append one line per shared definition you change (`cat >> DEFINITIONS.md <<'EOF_
 - **`New.cosetIntegral K φ`** (Lib/Adelic/Hecke/Basic) — new: `∑ᶠ q : G ⧸ K, φ q.out`; `heckeFun`, `levelSpace`, `classSum`, `classAut` keep their definitions. To use: `heckeFun_apply` (operator applied to v = cosetIntegral of `f g • π g v`), `cosetIntegral_eq_sum`, `cosetIntegral_translate`, `cosetIntegral_comp`. (Q002)
 - **`New.nabla`** (Lib/GLn/SchurModule/Basic) — was: equaliser of two maps into polynomials in a generic triangular matrix; now: the submodule of `f` with `f(yb) = ∏ b_ii^{l} f(y)` over every `R`-algebra; to use it: `mem_nabla` (now `Iff.rfl`), unchanged statement. (Q019)
 - **`New.jet`** (same) — was: basis `constr`; now: the explicit sum `∑ f_d d! F_d`; to use it: `jet_eq_sum` (`rfl`), `jet_monomial`, `jet_mul_X`, unchanged. (Q019)
-- **`New.nabla`** (Lib/GLn/SchurModule/Basic) — was: equaliser of two maps into polynomials in a generic triangular matrix; now: the submodule of `f` with `f(yb) = ∏ b_ii^{l} f(y)` over every `R`-algebra; to use it: `mem_nabla` (now `Iff.rfl`), unchanged statement. (Q019)
-- **`New.jet`** (same) — was: basis `constr`; now: the explicit sum `∑ f_d d! F_d`; to use it: `jet_eq_sum` (`rfl`), `jet_monomial`, `jet_mul_X`, unchanged. (Q019)
 
 ## Cohomology of rules of points (Lib/Cohomology/Etale, chunk Q010)
 Open rewrite/src/Lib/Cohomology/Etale/Basic.lean for the exact Lean. A space is still a rule `Y : C ⥤ Type 1`, coefficients `F : AbFunctor C`.
@@ -63,3 +61,16 @@ Open rewrite/src/Lib/Cohomology/Etale/Basic.lean for the exact Lean. A space is 
 - **`IsTangentPoly`** — tangent space is `kᵈ` and the operator a `d × d` matrix.
 - **`IsClosedClass`, `IsExactFunctor`, `Devissage`** — stated with `IsShortExact` and pointwise zero. **`IsPullback`** in this folder is `IsPointPullback v q p u` (names `isPullback_iff`, `isPullback_fibreProd`, `isPullback_cech` kept).
 - **`New.compactMean ρ H`** (Lib/Adelic/Hecke/ClassSums) — was: class integral of `ρ (a⁻¹ b) x` over H × H; now: average of `ρ g x` over the cosets of `meanLevel ρ H x` (`cosetMean`). Still `irreducible`. To use: `compactMean_eq_cosetMean` (any finite-index level fixing x), `apply_compactMean`, `compactMean_apply`, `compactMean_eq_self`, `map_compactMean_of_const`, `map_compactMean` (the old H × H integral). (Q002)
+
+Restored in chunk Q010b (Lib/Cohomology/Etale; `open New.Variety`):
+- **`Ext.mapExactFunctor Φ`** — now `x.mapExactFunctor Φ` (`H.mapExactFunctor`), as a map `H.mapExactFunctorHom Φ N F n` (was `Φ.mapExtAddHom`); `[IsExactFunctor Φ]` (now in Basic with `restrictAlong`). To use it: `H.mapExactFunctor_{mk₀,delta,deltaSource,comp,map,push,extClass,naturality,id,mapExactFunctor,add,zsmul,restrictAlong,restrictAlong_id}`; `IsShortExact.map_of_exact`, `IsExactFunctor.additive`.
+- **`x.comp y h`** — now `H.yoneda x y h` (equals `H.comp x q G y`). Laws: `H.{mk₀_yoneda,yoneda_mk₀,add_yoneda,yoneda_add,yonedaHom,zsmul_yoneda,yoneda_zsmul,map_yoneda,push_yoneda,yoneda_push,yoneda_assoc,yoneda_delta}`.
+- **`hS.extClass`** — now `h.extClass` for `h : IsShortExact α β`; `H.delta_eq_yoneda` (`δx = x·e`), `H.extClass_natural`, `H.push_delta`.
+- **SIGN:** `H.deltaSource h F n x` is `(-1)^(n+1) • (h.extClass · x)`, not `h.extClass · x`: use `H.deltaSource_eq` (also `H.delta_yoneda`, `H.deltaSource_yoneda`, `H.delta_deltaSource`, `H.delta_delta_anticomm`).
+- **`Ext.comp_mk₀_id` etc.** — `H.yoneda_mk₀` with `H.push_id`. **`homEquiv₀`** lemmas: `H.homEquiv₀_mk₀`, `H.mk₀_homEquiv₀`.
+- **`witnessed.map_cocycleClass`, `exists_map_extClass_comp`** — same names; product written `H.yoneda (H.push N y n x) (H.push _ β 1 hT.extClass) rfl`, short exact sequences as separate maps.
+- **`Comparison.pull_hom_covariant`** — same name, maps `a₁ a₂ a₃` and two squares instead of a morphism of complexes; also `Comparison.pull_apply`. **`Comparison.pull_push`, `id_pull`** were already in Basic.
+- **`H.subsingleton_of_id_eq_zero`, `pointMap_id_bijective_of_fullyFaithful`, `freeAb.homEquiv`, `toArrowFunctor`, `fst_surjective_and_kerIdeal_sq_eq_bot`** — same names and statements.
+- **`locallyConstant_mem_of_indicator`** — same statement for `LocallyConstant`; for the coefficients `locConstCoeff` use `StepFn.mem_of_indicator`.
+- **`pointsToBase Z`** — `Z.hom`, for `Z : SpaceOver R` (not for a Mathlib `Scheme`). **`specAlg k R`** — `CommAlg k ⥤ (SpaceOver R)ᵒᵖ`; `algPointsEquiv k R Z A` identifies maps `Spec A → Z` with points.
+- **`Cogen M`** — was the double character group (not injective, so `H.subsingleton_coind` was false); now `CharacterModule M → AddCircle 1`.

@@ -951,3 +951,40 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** class sum = orbit count weighted by 1/#stabiliser (mass formula); compactMean = average over cosets of a finite-index level (NEW definition)
 - **Literature:** Shimura 1971, Gross 1999, Serre Trees (from memory); Greenberg–Voight arXiv 1209.2460 (search result)
 - **Sorries:** 0
+
+### src/Lib/GLn/SchurModule/Basic.lean  (chunk Q019)
+- **Original exports:** `nabla`, `jet`, `fockPairing`, `minor`, `tableauPoly`, `IsTableauBasis`, `nablaBasis`, `rowSubst`, `linSubst`, `schur`, `weylKernel`, `weylGram`, `weylEval`, `toPoly`, ... — objects of the Schur module theory and their basic lemmas
+- **New exports:** same names and statements; `nabla` is now a `Submodule` with an explicit carrier (`mem_nabla` is `Iff.rfl`), `jet` is `LinearMap.mk₂` of the coefficient sum (`jet_eq_sum` is `rfl`)
+- **Model:** shear/stretch identity over all algebras; coefficient inner product with adjoint = transpose (chain rule)
+- **Literature:** arXiv 2403.10400, 2403.10584 (search results only)
+- **Sorries:** 0
+
+### src/Lib/GLn/SchurModule/MinorBasis.lean  (chunk Q019)
+- **Original exports:** `HasLeadingTerm` API, `rowExpansion`, `interlacing`, `exists_bordering`, `alternant_succ`, `IsStdMinorFamily`, `exists_isStdMinorFamily`, ... — the basis by products of minors, one row at a time
+- **New exports:** same names and statements
+- **Model:** leading terms in one row; interlacing bound = degree in one column shear; triangular independence
+- **Literature:** De Concini–Eisenbud–Procesi 1980, Doubilet–Rota–Stein (from memory); arXiv math/0506088, 1210.8206 (search results only)
+- **Sorries:** 0
+
+### src/Lib/GLn/SchurModule/SchurMatrix.lean  (chunk Q019)
+- **Original exports:** `linearIndependent_nablaBasis`, `range_nablaCombination`, `schur_*`, `weyl_character`, `weylRep`, `isRegular_detPow`, `continuous_schur`, ... — the Schur matrix and its properties
+- **New exports:** same names and statements
+- **Model:** matrix of f(y) -> f(zy); diagonal case by eigenvalues and trace; integer left inverse for integrality
+- **Literature:** Green LNM 830 (from memory); Akin–Buchsbaum–Weyman 1982 (search result only)
+- **Sorries:** 0
+
+### src/Lib/GLn/SchurModule/TensorModel.lean  (chunk Q019)
+- **Original exports:** `ColumnFilling`, `fillingPoly`, `minorsMatrix`, `fillingMatrix`, `fillingMatrixOver_mul_schur`, `exists_fillingMatrix_leftInverse`, `range_fillingMatrixOver_eq_span`, ... — the Weyl module inside tensors
+- **New exports:** same names and statements
+- **Model:** one integer matrix with explicit left inverse (minors of the identity); Cauchy–Binet per column
+- **Literature:** Cauchy–Binet (from memory); Akin–Buchsbaum–Weyman 1982 (search result only)
+- **Sorries:** 0
+
+### src/Lib/Cohomology/Etale/{Basic, BijectiveComparisons, DenseSubfunctors}.lean  (chunk Q010b, interface repair)
+- **Original exports restored:** `mapExactFunctor` for all exact functors (with `mk₀`, `δ`, product, naturality, identity, composition), laws of the Yoneda product, `extClass`, `map_cocycleClass`, `exists_map_extClass_comp`, `pull_hom_covariant`, `subsingleton_of_id_eq_zero`, `pointMap_id_bijective_of_fullyFaithful`, `freeAb.homEquiv`, `toArrowFunctor`, `pointsToBase`, `specAlg`, `fst_surjective_and_kerIdeal_sq_eq_bot`, `locallyConstant_mem_of_indicator`. See the Q010b list in DEFINITIONS.md.
+- **New exports:** `H.yoneda`, `H.push_delta`, `H.restrict_delta`, `H.deltaSource_eq`, `coindMap`, `algPointsEquiv`. `IsExactFunctor`, `restrictAlong`, `prodAb` moved to Basic.
+- **Fix:** `Cogen` was not injective (double character group), which made `H.subsingleton_coind` false and `H.comp` rest on a false surjectivity; redefined as maps `CharacterModule M → ℚ/ℤ`. Correction to the Q010 entry: `hS.extClass.comp x` (source) is `(-1)^(n+1) • H.deltaSource hS F n x`.
+- **Also proved:** `pull_cocycleClass`, `pull_hom_contravariant.comm_delta`, `H.map_id`, `H.map_comp`, `H.push_mk₀`, `H.map_mk₀`, additivity of `pushHom`, the module axioms, three facts on `coindUnit`.
+- **Model:** exact functor on classes = dimension shifting along the coinduced sequence (restriction also has its cochain formula).
+- **Literature:** Stacks 010P; Martsinkovsky–Russell arXiv 1701.00268 (both seen as search summaries only).
+- **Sorries:** Basic 52 (was 62), BijectiveComparisons 14 (was 16), DenseSubfunctors 12 (was 12). New: `H.deltaSource_eq` (sign formula, derived by hand in degree 0), `H.delta_delta_anticomm`.

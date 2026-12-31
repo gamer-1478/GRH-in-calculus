@@ -43,11 +43,6 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/ClassField/GaloisCohomology/ShapiroCorestriction.lean
 - src/Lib/ClassField/GaloisCohomology/KummerCyclicClasses.lean
 
-## [~] Q010b: Lib/Cohomology/Etale interface repair (same 3 files as Q010: restore missing exports) — needs Q010 — running
-- src/Lib/Cohomology/Etale/Basic.lean
-- src/Lib/Cohomology/Etale/BijectiveComparisons.lean
-- src/Lib/Cohomology/Etale/DenseSubfunctors.lean
-
 ## [ ] Q011: Lib/Adelic/Reduction + Lib/Adelic/Unitary (5 files, 2105 lines, below 474 files) — needs Q007
 - src/Lib/Adelic/Unitary/GramMatrix.lean
 - src/Lib/Adelic/Unitary/CongruenceLevels.lean
@@ -91,12 +86,6 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/DiscreteSeries/Rigidity/RepresentationsAndCasimirs.lean
 - src/Lib/DiscreteSeries/FlenstedJensen/RightDerivatives.lean
 - src/Lib/DiscreteSeries/Holomorphic/MaximalCompactMinors.lean
-
-## [~] Q019: Lib/GLn/SchurModule (4 files, 3016 lines, below 387 files) — needs nothing — running
-- src/Lib/GLn/SchurModule/Basic.lean
-- src/Lib/GLn/SchurModule/MinorBasis.lean
-- src/Lib/GLn/SchurModule/SchurMatrix.lean
-- src/Lib/GLn/SchurModule/TensorModel.lean
 
 ## [ ] Q020: Lib/ClassField/Local + Lib/ClassField/LocalDuality + Lib/ClassField/Places (3 files, 1587 lines, below 373 files) — needs Q009, Q012, Q017
 - src/Lib/ClassField/Places/DecompositionCompletion.lean
@@ -154,7 +143,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Cohomology/Etale/EllAdicCohomology.lean
 - src/Lib/Cohomology/ProperBaseChange/PlaceSpace.lean
 
-## [ ] Q032: Lib/DiscreteSeries/FlenstedJensen + Lib/DiscreteSeries/Holomorphic (2 files, 1573 lines, below 281 files) — needs nothing
+## [~] Q032: Lib/DiscreteSeries/FlenstedJensen + Lib/DiscreteSeries/Holomorphic (2 files, 1573 lines, below 281 files) — needs nothing — running
 - src/Lib/DiscreteSeries/Holomorphic/HighestVectorExtension.lean
 - src/Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean
 
@@ -436,7 +425,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/SiegelWeil/Tower/LineTerms.lean
 - src/Lib/SiegelWeil/UnramifiedSeries/VacuumCoefficients.lean
 
-## [ ] Q092: Lib/Cohomology + Lib/Cohomology/Etale + Lib/Cohomology/Hodge (4 files, 1815 lines, below 69 files) — needs Q010b
+## [~] Q092: Lib/Cohomology + Lib/Cohomology/Etale + Lib/Cohomology/Hodge (4 files, 1815 lines, below 69 files) — needs Q010b — running
 - src/Lib/Cohomology/Hodge/CupProduct.lean
 - src/Lib/Cohomology/Hodge/Site.lean
 - src/Lib/Cohomology/Etale/RelativeChains.lean
@@ -1151,6 +1140,17 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q010b: Lib/Cohomology/Etale interface repair (same 3 files as Q010: restore missing exports) — needs Q010
+- src/Lib/Cohomology/Etale/Basic.lean
+- src/Lib/Cohomology/Etale/BijectiveComparisons.lean
+- src/Lib/Cohomology/Etale/DenseSubfunctors.lean
+
+## [x] Q019: Lib/GLn/SchurModule (4 files, 3016 lines, below 387 files) — needs nothing
+- src/Lib/GLn/SchurModule/Basic.lean
+- src/Lib/GLn/SchurModule/MinorBasis.lean
+- src/Lib/GLn/SchurModule/SchurMatrix.lean
+- src/Lib/GLn/SchurModule/TensorModel.lean
 
 ## [x] Q010: Lib/Cohomology/Etale (3 files, 2777 lines, below 484 files) — needs nothing
 - src/Lib/Cohomology/Etale/Basic.lean

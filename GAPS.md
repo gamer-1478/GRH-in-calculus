@@ -41,3 +41,9 @@ Kept by the orchestrator; agents read it but do not edit it. Details for each fi
 - The hard ones: `CochainCx` long exact sequence (`exact_i_p`, `exact_p_δ`, `exact_δ_i`), `H.map_id`, `H.map_comp`, `bijective_resToKer`, `H.sourceSeq`, `H.subsingleton_repr`, `H.subsingleton_coind`, `cech_descent_step`, `bijectiveUpTo_of_cech_pred`, `isBijective_of_fibres`, `pull_cocycleClass`, `mayer_vietoris_shortExact`, `IsCohomDense.isCohomEquiv`, `HasPartitions.hasZariskiDescent`.
 - `IsTangentPoly` with a `d × d` matrix on `k^d` is not weaker: the original works over a field with a space of dimension `d`.
 - Missing exports go to chunk Q010b: `mapExactFunctor` beyond restriction, `map_cocycleClass`, `exists_map_extClass_comp`, `pointsToBase`, `specAlg`, `freeAb.homEquiv`, `pull_hom_covariant`, `pull_push`, `id_pull`, `subsingleton_of_id_eq_zero`, `pointMap_id_bijective_of_fullyFaithful`, `fst_surjective_and_kerIdeal_sq_eq_bot`, `locallyConstant_mem_of_indicator`, laws of the Yoneda product `H.comp`.
+
+## Q010b (repair of Lib/Cohomology/Etale), checked
+- The missing exports listed under Q010 are restored (forms in DEFINITIONS.md). Still absent, with no users outside the folder: `HasAbFunctorExt`, `homReprEquiv_comp`, `reprBy_map_down`, `H.mapHom_apply`, `boundaryFromCoker_comp_π`, `shortExact_boundaryFromCoker_π`.
+- `Cogen` was wrong in Q010 (the double character group is not injective, e.g. for ℤ/2) and is now all maps `CharacterModule M → ℚ/ℤ`. `H.subsingleton_coind`, still a sorry, is now a true statement.
+- **Fill first:** `H.deltaSource_eq` (`deltaSource x = (-1)^(n+1) • extClass · x`; the sign was derived by hand in degree 0 only) and `H.delta_delta_anticomm`. All source-side connecting map lemmas rest on the first. If the sign turns out wrong, every user of it must change.
+- Sorries now: Basic 52, BijectiveComparisons 14, DenseSubfunctors 12.
