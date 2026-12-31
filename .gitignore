@@ -14,5 +14,3 @@ __pycache__/
 !/codex/check_copies.py
 /QUEUE_v1.md
 /QUEUE_new.md
-/limit_watch.sh
-/limit_watch.log
