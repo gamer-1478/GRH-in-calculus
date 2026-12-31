@@ -231,7 +231,7 @@ lemma exists_int_approx (w : FinPlace K) (x : LocInt w) (n : ℤ) :
     ∃ a : 𝓞 K, v (algebraMap K (adicCompletion K w) a - x.val) < exp n := by
   -- first an element `y` of `K` in a ball of radius at most `1`; it is then integral at `w`
   have h_open : IsOpen {z : LocField w | v (z - x.val) < exp (min n 0)} :=
-    (isOpen_v_lt w _).preimage (continuous_sub_right _)
+    (isOpen_v_lt w (exp (min n 0))).preimage (continuous_sub_right x.val)
   obtain ⟨y, hy⟩ : ∃ y : K, v (algebraMap K (LocField w) y - x.val) < exp (min n 0) :=
     (w.denseRange_algebraMap K).exists_mem_open h_open ⟨x.val, by simp [exp_pos]⟩
   have h_one : exp (min n 0) ≤ (1 : ℤᵐ⁰) := by
@@ -703,7 +703,7 @@ lemma exists_natCast_mul_mem_of_mem_nhds {U : Set (𝔸f E)} (hU : U ∈ 𝓝 0)
   obtain ⟨I, hI, t, ht, h_sub⟩ := hV
   have h_local (w : FinPlace E) :
       ∃ n : ℕ, ∀ y : LocInt w, v (y : LocField w) ≤ exp (-(n : ℤ)) → y ∈ t w := by
-    obtain ⟨u, hu, hut⟩ := mem_nhds_subtype _ _ _ |>.1 (ht w)
+    obtain ⟨u, hu, hut⟩ := (mem_nhds_induced Subtype.val _ _).1 (ht w)
     obtain ⟨n, hn⟩ := exists_exp_neg_subset w hu
     exact ⟨n, fun y hy ↦ hut (hn _ hy)⟩
   choose n hn using h_local
@@ -738,7 +738,7 @@ lemma mem_nhds_zero_finAdele_iff {U : Set (𝔸f E)} :
   refine ⟨exists_natCast_mul_mem_of_mem_nhds, fun ⟨N, hN, hU⟩ ↦ ?_⟩
   obtain ⟨u, hu⟩ := isUnit_natCast_finAdele (E := E) hN
   have h_nhds : {x : 𝔸f E | ↑u⁻¹ * x ∈ Ô E} ∈ 𝓝 0 :=
-    (isOpen_Ô.preimage (continuous_const_mul _)).mem_nhds (by simp)
+    (isOpen_Ô.preimage (continuous_const_mul (↑u⁻¹ : 𝔸f E))).mem_nhds (by simp)
   filter_upwards [h_nhds] with x hx
   have h := hU _ hx
   rwa [← hu, Units.mul_inv_cancel_left] at h
@@ -774,7 +774,8 @@ lemma exists_mem_nhds_isIntegral_sub_div {E : Type*} [Field E] [NumberField E] (
       IsIntegral ℤ ((x - x') / c) := by
   obtain ⟨u, hu⟩ := isUnit_natCast_finAdele (E := E) hc
   refine ⟨{y | ↑u⁻¹ * (y - y₀) ∈ Ô E},
-    (isOpen_Ô.preimage (by fun_prop)).mem_nhds (by simp), fun x x' hx hx' ↦ ?_⟩
+    (isOpen_Ô.preimage (by fun_prop : Continuous fun y : 𝔸f E ↦ ↑u⁻¹ * (y - y₀))).mem_nhds
+      (by simp), fun x x' hx hx' ↦ ?_⟩
   refine algebraMap_mem_Ô.1 ?_
   have h_eq : algebraMap E (𝔸f E) ((x - x') / c) =
       ↑u⁻¹ * (algebraMap E (𝔸f E) x - y₀) - ↑u⁻¹ * (algebraMap E (𝔸f E) x' - y₀) := by
@@ -797,7 +798,7 @@ lemma exists_eq_mul_iff_v_le {x c : 𝔸f E} :
   have h_int (w : FinPlace E) : x w / c w ∈ LocInt w := by
     rw [mem_LocInt, map_div₀]
     exact div_le_one_of_le₀ (h w) (by simp)
-  refine ⟨structureMap LocField (fun w ↦ LocInt w) .cofinite fun w ↦ ⟨x w / c w, h_int w⟩,
+  refine ⟨(structureMap LocField (fun w ↦ LocInt w) .cofinite fun w ↦ ⟨x w / c w, h_int w⟩ : 𝔸f E),
     mem_Ô.2 fun w ↦ h_int w, RestrictedProduct.ext _ _ fun w ↦ ?_⟩
   change x w = c w * (x w / c w)
   by_cases hc : c w = 0
@@ -868,7 +869,7 @@ lemma exists_dvd_algebraMap_sub {a : 𝓞 E} (ha : a ≠ 0) (x : Ô E) :
 lemma denseRange_algebraMap_Ô : DenseRange (algebraMap (𝓞 E) (Ô E)) := by
   intro x
   refine mem_closure_iff_nhds.2 fun U hU ↦ ?_
-  obtain ⟨W, hW, hWU⟩ := mem_nhds_subtype _ _ _ |>.1 hU
+  obtain ⟨W, hW, hWU⟩ := (mem_nhds_induced Subtype.val _ _).1 hU
   have h_zero : (fun z ↦ (x : 𝔸f E) + z) ⁻¹' W ∈ 𝓝 0 :=
     (continuous_const_add (x : 𝔸f E)).tendsto' 0 _ (add_zero _) hW
   obtain ⟨N, hN, h_sub⟩ := mem_nhds_zero_finAdele_iff.1 h_zero
@@ -902,7 +903,9 @@ lemma denseRange_algebraMap_finAdele : DenseRange ((↑) : E → 𝔸f E) := by
 
 /-- Every finite adele is the sum of an element of `E` and an integral finite adele. -/
 lemma exists_sub_mem_Ô (x : 𝔸f E) : ∃ a : E, x - a ∈ Ô E :=
-  denseRange_algebraMap_finAdele.exists_mem_open (isOpen_Ô.preimage (by fun_prop)) ⟨x, by simp⟩
+  denseRange_algebraMap_finAdele.exists_mem_open
+    (isOpen_Ô.preimage (continuous_const.sub continuous_id : Continuous fun z : 𝔸f E ↦ x - z))
+    ⟨x, by simp⟩
 
 /-- The congruence sets `N · Ô E` form a countable basis of neighbourhoods of `0`. -/
 lemma hasBasis_nhds_zero_finAdele :
@@ -1165,12 +1168,12 @@ lemma exists_idele_eq_uniformizer_zpow (d : FinPlace E → ℤ) (hd : d.HasFinit
   have hyz : y * z = 1 := RestrictedProduct.ext _ _ fun w ↦ (t w).mul_inv
   exact ⟨⟨y, z, hyz, (mul_comm z y).trans hyz⟩, fun _ ↦ rfl⟩
 
+variable {S x w}
+
 /-- The product `idem S * x` is integral if and only if `x` is integral at every place in `S`. -/
 lemma idem_mul_mem_Ô : idem S * x ∈ Ô E ↔ ∀ w ∈ S, v (x w) ≤ 1 := by
   refine mem_Ô.trans (forall_congr' fun w ↦ ?_)
   by_cases hw : w ∈ S <;> simp [hw]
-
-variable {S x w}
 
 /-- The reduction at `w` of an integral finite adele vanishes if and only if its component at `w`
 has valuation less than 1. -/
@@ -1327,8 +1330,8 @@ lemma apply_mem_of_adeleCombination_mul_traceDual_mem_Ô [DecidableEq ι] {U : S
   change adeleCombination b _ * _ ∈ Ô L at hx
   rw [adeleCombination_repr, ← map_mul, algebraMap_mem_Ô] at hx
   have h_coord : b.repr x i = trace K L (x * b.traceDual i) := by
-    rw [← traceForm_apply]
-    simp [← Basis.traceDual_repr_apply]
+    have h := b.traceDual.traceDual_repr_apply x i
+    rwa [b.traceDual_traceDual, traceForm_apply] at h
   have h_scale : x * (b.traceDual i / N) = (N : K)⁻¹ • (x * b.traceDual i) := by
     rw [Algebra.smul_def, map_inv₀, map_natCast]
     ring
@@ -1355,12 +1358,13 @@ lemma exists_natCast_mul_coord_mem_Ô :
     exact isClosed_iInter fun i ↦
       isCompact_Ô.isClosed.preimage (continuous_const.mul (continuous_apply i))
   refine subset_of_forall_coords b (isOpen_Ô.preimage (continuous_adeleCombination b)) h_closed
-    (fun x hx i ↦ ?_) ha
+    (fun x hx ↦ ?_) ha
+  intro i
   change adeleCombination b _ ∈ Ô L at hx
   rw [adeleCombination_repr, algebraMap_mem_Ô] at hx
   have h_coord : b.repr x i = trace K L (x * b.traceDual i) := by
-    rw [← traceForm_apply]
-    simp [← Basis.traceDual_repr_apply]
+    have h := b.traceDual.traceDual_repr_apply x i
+    rwa [b.traceDual_traceDual, traceForm_apply] at h
   have h_trace : (N : K) * b.repr x i = trace K L (x * ((N : L) * b.traceDual i)) := by
     rw [h_coord, mul_left_comm, ← nsmul_eq_mul (N : ℕ) (x * _), map_nsmul, nsmul_eq_mul]
   change (N : 𝔸f K) * algebraMap K (𝔸f K) (b.repr x i) ∈ Ô K
@@ -1377,8 +1381,9 @@ lemma isInducing_adeleCombination : Topology.IsInducing (adeleCombination b) := 
   intro i U hU
   obtain ⟨M, hM, hMU⟩ := mem_nhds_zero_finAdele_iff.1 hU
   obtain ⟨c, hc⟩ := isUnit_natCast_finAdele (E := K) (mul_ne_zero hM hN)
-  refine Filter.mem_comap.2 ⟨{z | finAdeleIncl K L ↑c⁻¹ * z ∈ Ô L},
-    (isOpen_Ô.preimage (continuous_const_mul _)).mem_nhds (by simp), fun a ha ↦ ?_⟩
+  refine Filter.mem_map.2 (Filter.mem_comap.2 ⟨{z | finAdeleIncl K L ↑c⁻¹ * z ∈ Ô L},
+    (isOpen_Ô.preimage (continuous_const_mul (finAdeleIncl K L ↑c⁻¹))).mem_nhds (by simp),
+    fun a ha ↦ ?_⟩)
   have h_int : adeleCombination b ((↑c⁻¹ : 𝔸f K) • a) ∈ Ô L := by
     rw [map_smul, Algebra.smul_def]
     exact ha
@@ -1416,7 +1421,7 @@ lemma isHomeomorph_adeleCombination : IsHomeomorph (adeleCombination b) := by
       have h_back : box (fun i ↦ ⟨_, h_int i⟩) = a := funext fun i ↦ by
         change ↑u⁻¹ * ((N : 𝔸f K) * a i) = a i
         rw [← hu, Units.inv_mul_cancel_left]
-      exact ⟨fun i ↦ ⟨_, h_int i⟩, by rw [h_back, h_comb]; rfl⟩
+      exact ⟨fun i ↦ ⟨_, h_int i⟩, (congrArg (adeleCombination b) h_back).trans h_comb⟩
     have h := map_mem_closure continuous_subtype_val (denseRange_algebraMap_Ô ⟨z, hz⟩) h_maps
     rw [h_closed.closure_eq] at h
     exact h_sub h
@@ -1447,15 +1452,16 @@ lemma sum_adeleMap_mem_range [IsGalois K L] (z : 𝔸f L) :
       ∑ i, finAdeleIncl K L (a i) * ((σ (e i) : L) : 𝔸f L) := by
     rw [← h_z, map_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [map_mul, adeleMap_adeleMap, h_fix, adeleMap_algebraMap]
-    rfl
+    rw [map_mul, adeleMap_adeleMap, h_fix]
+    exact congrArg (_ * ·) (adeleMap_algebraMap (σ : L →+* L) (e i))
   have h_tr (i : Fin (finrank K L)) :
       finAdeleIncl K L (algebraMap K (𝔸f K) (trace K L (e i))) =
         ∑ σ : Gal(L/K), ((σ (e i) : L) : 𝔸f L) := by
     rw [← map_sum (algebraMap L (𝔸f L)), ← trace_eq_sum_automorphisms]
     exact adeleMap_algebraMap (algebraMap K L) _
   refine ⟨∑ i, a i * algebraMap K (𝔸f K) (trace K L (e i)), ?_⟩
-  rw [Finset.sum_congr rfl fun σ _ ↦ h_conj σ, Finset.sum_comm, map_sum]
+  simp only [h_conj]
+  rw [Finset.sum_comm, map_sum]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [map_mul, h_tr, Finset.mul_sum]
 
 /-- For `L / K` Galois, a finite adele of `L` comes from one of `K` if and only if it is fixed by
@@ -1470,9 +1476,10 @@ lemma mem_range_finAdeleIncl_iff [IsGalois K L] {y : 𝔸f L} :
   have h_avg : ∑ σ : Gal(L/K), adeleMap (σ : L →+* L) (y * (c : 𝔸f L)) = y := by
     have h_term (σ : Gal(L/K)) :
         adeleMap (σ : L →+* L) (y * (c : 𝔸f L)) = y * ((σ c : L) : 𝔸f L) := by
-      rw [map_mul, hy σ, adeleMap_algebraMap]
-      rfl
-    rw [Finset.sum_congr rfl fun σ _ ↦ h_term σ, ← Finset.mul_sum,
+      rw [map_mul, hy σ]
+      exact congrArg (y * ·) (adeleMap_algebraMap (σ : L →+* L) c)
+    simp only [h_term]
+    rw [← Finset.mul_sum,
       ← map_sum (algebraMap L (𝔸f L)), ← trace_eq_sum_automorphisms, hc, map_one, map_one, mul_one]
   rw [← h_avg]
   exact sum_adeleMap_mem_range _
