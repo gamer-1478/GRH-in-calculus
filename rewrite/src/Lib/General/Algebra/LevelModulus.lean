@@ -112,15 +112,15 @@ instance (v : FinPlace P s) : Fact v.ℓ.Prime := ⟨v.prime⟩
 
 open Classical in
 /-- `f` of the reductions on integral matrices, `0` elsewhere. -/
-noncomputable def residueDatum (f : (∀ i, Matrix n' n (ZMod (w i).ℓ)) → ℂ)
+noncomputable def padicResidueDatum (f : (∀ i, Matrix n' n (ZMod (w i).ℓ)) → ℂ)
     (x : ∀ i, Matrix n' n ℚ_[(w i).ℓ]) : ℂ :=
   if h : ∀ i a b, ‖x i a b‖ ≤ 1 then
     f fun i ↦ Matrix.of fun a b ↦ PadicInt.toZMod (⟨x i a b, h i a b⟩ : ℤ_[(w i).ℓ])
   else 0
 
 /-- Locally constant with compact support: it depends only on residues and vanishes off `ℤ_ℓ`. -/
-lemma isSchwartzBruhat_residueDatum (f : (∀ i, Matrix n' n (ZMod (w i).ℓ)) → ℂ) :
-    IsLocallyConstant (residueDatum w f) ∧ HasCompactSupport (residueDatum w f) := by
+lemma isSchwartzBruhat_padicResidueDatum (f : (∀ i, Matrix n' n (ZMod (w i).ℓ)) → ℂ) :
+    IsLocallyConstant (padicResidueDatum w f) ∧ HasCompactSupport (padicResidueDatum w f) := by
   sorry -- constant on cosets of the open compact ∏ ℓ·ℤ_ℓ; supported on ∏ ℤ_ℓ
 
 /-- Translate of the vacuum by `x/N`: its character `y ↦ e(x·y/N)` is the combination of the

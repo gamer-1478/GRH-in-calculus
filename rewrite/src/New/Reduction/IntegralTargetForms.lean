@@ -101,7 +101,7 @@ end Coordinates
 /-- Gram determinant of the images of a basis: for a linear map `f` between finite-dimensional
 hermitian spaces, `det Gram(f b) = det Gram(b) · det (f* f)`. The matrix `(⟨f b_j, f b_k⟩)` is the
 product of `Gram(b)` and the matrix of `f* f` in the basis `b`. -/
-lemma det_gram_comp {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℂ X]
+lemma det_gram_basis_comp {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℂ X]
     [NormedAddCommGroup Y] [InnerProductSpace ℂ Y] [FiniteDimensional ℂ X] [FiniteDimensional ℂ Y]
     {n : ℕ} (b : Module.Basis (Fin n) ℂ X) (f : X →ₗ[ℂ] Y) :
     (Matrix.of fun j k ↦ inner ℂ (f (b j)) (f (b k))).det =
@@ -332,7 +332,7 @@ lemma volume_targetLattice (ϑ : D.MFoldTwist) :
   have h1 : D.targetLattice.volume ϑ =
       (formGram (D.targetLattice.G ϑ) (D.targetLattice.lift ϑ ∘ D.targetBasis)).det := by
     rw [formGram_eq_cols, hcols]; rfl
-  rw [h1, D.formGram_lift_eq_inner, det_gram_comp D.targetBasis (D.Θ ϑ),
+  rw [h1, D.formGram_lift_eq_inner, det_gram_basis_comp D.targetBasis (D.Θ ϑ),
     D.chainDeterminant_eq_det_adjoint_comp] <;> rfl
 
 variable {D} in
@@ -370,7 +370,7 @@ lemma volume_targetLattice_eq_det_gram (ϑ : D.MFoldTwist) {n : ℕ} (y : Fin n 
     basisOfLinearIndependentOfCardEqFinrank hy (by simp)
   have hbb : ∀ i, bb i = y i := fun i ↦ by simp [bb]
   rw [D.formGram_lift_eq_inner]
-  have := det_gram_comp bb (D.Θ ϑ)
+  have := det_gram_basis_comp bb (D.Θ ϑ)
   simp only [hbb] at this
   rw [this, D.chainDeterminant_eq_det_adjoint_comp, mul_comm]
 

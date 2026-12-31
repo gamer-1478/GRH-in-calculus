@@ -473,13 +473,13 @@ lemma exists_shift_isUnit [IsLocalRing A] (v : Fin d → A) :
 
 /-- A property of finite unions `⋃ D(h)` is closed if it passes to a union from the two parts and
 their intersection. -/
-def IsClosedClass {R : Type*} [Mul R] [DecidableEq R] (P : Finset R → Prop) : Prop :=
+def IsClosedUnionClass {R : Type*} [Mul R] [DecidableEq R] (P : Finset R → Prop) : Prop :=
   ∀ U V, P U → P V → P (Finset.image₂ (· * ·) U V) → P (U ∪ V)
 
 /-- A closed property that holds on every basic open set of a multiplicative family holds on every
 finite union of its members. -/
-theorem IsClosedClass.of_singletons {R : Type*} [CommMonoid R] [DecidableEq R]
-    {P : Finset R → Prop} (hP : IsClosedClass P) (M : Submonoid R) (h0 : P ∅)
+theorem IsClosedUnionClass.of_singletons {R : Type*} [CommMonoid R] [DecidableEq R]
+    {P : Finset R → Prop} (hP : IsClosedUnionClass P) (M : Submonoid R) (h0 : P ∅)
     (h1 : ∀ h ∈ M, P {h}) (U : Finset R) (hU : ∀ h ∈ U, h ∈ M) : P U := by
   induction hn : U.card using Nat.strong_induction_on generalizing U with
   | _ n ih =>
@@ -501,7 +501,7 @@ theorem HasAtlas.exists_isCharting [DecidableEq (MvPolynomial (Fin n) k)]
     {F : AffSys k (Fin n)} (h : HasAtlas d F) :
     ∃ U : Finset (MvPolynomial (Fin n) k),
       Ideal.span ((F.eqns : Set _) ∪ (U : Set _)) = ⊤ ∧
-      ∀ P : Finset (MvPolynomial (Fin n) k) → Prop, IsClosedClass P → P ∅ →
+      ∀ P : Finset (MvPolynomial (Fin n) k) → Prop, IsClosedUnionClass P → P ∅ →
         (∀ g ∈ Submonoid.closure (U : Set (MvPolynomial (Fin n) k)), P {g}) → P U := by
   obtain ⟨N, a, ha⟩ := h
   refine ⟨Finset.univ.image fun i ↦ (a i).locusPoly, by simpa using ha, fun P hP h0 h1 ↦ ?_⟩
