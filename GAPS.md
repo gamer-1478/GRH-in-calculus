@@ -47,3 +47,6 @@ Kept by the orchestrator; agents read it but do not edit it. Details for each fi
 - `Cogen` was wrong in Q010 (the double character group is not injective, e.g. for ℤ/2) and is now all maps `CharacterModule M → ℚ/ℤ`. `H.subsingleton_coind`, still a sorry, is now a true statement.
 - **Fill first:** `H.deltaSource_eq` (`deltaSource x = (-1)^(n+1) • extClass · x`; the sign was derived by hand in degree 0 only) and `H.delta_delta_anticomm`. All source-side connecting map lemmas rest on the first. If the sign turns out wrong, every user of it must change.
 - Sorries now: Basic 52, BijectiveComparisons 14, DenseSubfunctors 12.
+
+## Q032 (Lib/DiscreteSeries: HighestVectorExtension, FlagDensities), checked
+- No sorries, nothing weakened. Written against the **original** versions of `Lib/DiscreteSeries/FlenstedJensen/Defs` (`expU`, `maxCompactU`, `IsBorelMatrix`, `diagChar`, `IsHolOfWeight`, …), `Haar/CayleyChart` and `GlModule`, which were not rewritten yet. Q015 and Q018 must keep those names and types, or adapt these two files.

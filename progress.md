@@ -995,3 +995,31 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** adeles as coordinate vectors (Mathlib types kept); basis N·Ô of neighbourhoods of 0; base change as change of coordinates with bounded inverse; descent by trace averaging.
 - **Literature:** Sutherland 18.785 lecture 25; Cassels "Global fields"; Weil, Basic Number Theory ch. IV.
 - **Sorries:** 0 (not compiled).
+
+### src/Lib/Adelic/Adeles/AdditiveCharacter.lean  (chunk Q003)
+- **Original exports:** `exists_fundDomain_prod`, `fourierChar_eq_one_iff`, `volÔ`, `ψf`, `stdAddChar`, `volume` on LocField/𝔸f, `ratAdeles`, `ratVectors`, `ratMatrices`, `HasFundDomain`, `IsCovolOneLattice` and their lemmas
+- **New exports:** all same names and statements. `ψf` is now `𝐞 (tr (ratPart x))`; `stdAddChar` a product of two AddChars (`infPhase`). New: `ratPart`, `sub_ratPart_mem`, `ψf_eq_of_sub_mem`, `fourierChar_trace_eq_of_sub_mem`, `infPhase`, `compactÔ`, `HasFundDomain.injective`, `HasFundDomain.finite_setOf_mem`
+- **Model:** rational-plus-integral decomposition; half-open parallelepiped times Ô; packing count
+- **Literature:** Sutherland 18.785 lecture 25; Tate thesis (memory)
+- **Sorries:** 0 (not compiled)
+
+### src/Lib/Adelic/Unitary/Defs.lean  (chunk Q003)
+- **Original exports:** `singleGL`, `Gf`, `stdLevel`, `GInf`, `G`, `stdForm`, `localLevel`, `ofSplitPlace`, `IsLevel`, `mkAdelicGL`, `G.toUnitary`, `adeleMatrix`, `Space` (+ `ratEmbed`, `embFin`, `Γ`, `Γf`, `baseLattice`), `stdSpace`, `mass`, topology of `intGL`/`congruenceGL`
+- **New exports:** all same names and statements. New: `placeMatrix` (+ component lemmas), `commute_singleGL_star_singleGL`, `mem_U_one_iff_star_mul`, `stdForm_map_evalInf`, `stdForm_map_snd`, `stdForm_one`
+- **Model:** matrices determined by components; Gram-matrix conditions; entry conditions
+- **Literature:** Platonov–Rapinchuk ch. 5, Gross 1999 (both from memory)
+- **Sorries:** 0 (not compiled)
+
+### src/Lib/DiscreteSeries/Holomorphic/HighestVectorExtension.lean  (chunk Q032)
+- **Original exports:** `New.exists_expU_eq_maxCompactU`, `exists_eq_expU_mul_expU`, `lowerMask`, `lowerLiePart(_mem_unitaryLie)`, `exists_borel_chart`, `hasFDerivAt_of_rays`, `exists_analytic_path`, `IsHolOfWeight.continuous/apply_mul_diagTorus/circle_mean_weightMinors/integral_mul_conj_weightMinors`, `isHolOfWeight_weightMinors`, `IsBorelMatrix.exists_eq_diagonal_exp`, `HCParam.IsKHighest.*`, `IsCircleFactorization`, `eventually_exists_isCircleFactorization`, `circle_mean_of_isCircleFactorization`, `kTypeNormSq_pos`
+- **New exports:** all same names and statements; no definition changed. Only additions are private helpers.
+- **Model:** frames with Gram matrix diag ε; logarithm via Cayley transform and orthonormal eigenbasis; triangular elements of the group by column orthogonality; circle means by Cauchy's formula
+- **Literature:** Koranyi, A simplified approach to the holomorphic discrete series, https://arxiv.org/abs/2312.16350 (search result only)
+- **Sorries:** 0
+
+### src/Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean  (chunk Q032)
+- **Original exports:** `New.openOrbit`, `IsFlagDensity`, `lintegral_openOrbit_le`, `abs_det_lowerLiePart`, `integral_*_of_density`, `signBlocks*`, `PosIndex`, `NegIndex`, `twoRho_subtype` and helpers
+- **New exports:** all same names and statements; no definition changed. Only additions are private helpers.
+- **Model:** frames times triangular matrices; explicit Jacobian matrix in entry coordinates ordered by distance from the diagonal; change of variables in ℝ^(n²) through the Cayley chart; Fubini on U(p)×U(q)
+- **Literature:** Knapp 1986 (from memory); Barchini–Gindikin–Wong (search result only)
+- **Sorries:** 0
