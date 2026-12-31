@@ -2,7 +2,7 @@
 
 Orchestrator-owned. Status: [ ] todo, [~] running, [x] done.
 Definitions used by the most files come first, and files of one topic stay together.
-A chunk may start when every chunk after "needs" is [x]. "below n files" = how many files rest on it. `requeue.py` rebuilds the order.
+A chunk may start when every chunk after "needs" is [x]. "below n files" = how many files rest on it. `requeue.py` rebuilds the order; `check_needs.py` checks the "needs" lists, also through files that are already written.
 
 # To do and running
 
@@ -38,24 +38,24 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/ClassField/GaloisCohomology/ShapiroCorestriction.lean
 - src/Lib/ClassField/GaloisCohomology/KummerCyclicClasses.lean
 
-## [ ] Q011: Lib/Adelic/Reduction + Lib/Adelic/Unitary (5 files, 2105 lines, below 474 files) — needs Q007
+## [ ] Q011: Lib/Adelic/Unitary (4 files, 1367 lines, below 474 files) — needs Q007
 - src/Lib/Adelic/Unitary/GramMatrix.lean
 - src/Lib/Adelic/Unitary/CongruenceLevels.lean
 - src/Lib/Adelic/Unitary/WeakApproximation.lean
 - src/Lib/Adelic/Unitary/RationalPoints.lean
-- src/Lib/Adelic/Reduction/MinkowskiTheorems.lean
 
 ## [ ] Q012: Lib/ClassField/GaloisCohomology + Lib/ClassField/HeckeCharacter + Lib/ClassField/HeckeL (3 files, 1917 lines, below 468 files) — needs Q004, Q005, Q009
 - src/Lib/ClassField/HeckeCharacter/Basic.lean
 - src/Lib/ClassField/HeckeL/EulerProduct.lean
 - src/Lib/ClassField/GaloisCohomology/TateIndexFormula.lean
 
-## [ ] Q013: Lib/Weil/Construction + Lib/Weil/Fock (3 files, 1736 lines, below 467 files) — needs Q006, Q011, Q012
+## [ ] Q013: Lib/Adelic/Reduction + Lib/Weil/Construction + Lib/Weil/Fock (4 files, 2474 lines, below 467 files) — needs Q006, Q011, Q012, Q018
 - src/Lib/Weil/Construction/WeilData.lean
 - src/Lib/Weil/Fock/Basic.lean
 - src/Lib/Weil/Fock/WeightedNorms.lean
+- src/Lib/Adelic/Reduction/MinkowskiTheorems.lean
 
-## [ ] Q014: Lib/CM/Sigma (2 files, 1911 lines, below 463 files) — needs Q008
+## [ ] Q014: Lib/CM/Sigma (2 files, 1911 lines, below 463 files) — needs Q004, Q008
 - src/Lib/CM/Sigma/Basic.lean
 - src/Lib/CM/Sigma/ThetaSections.lean
 
@@ -65,7 +65,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/DiscreteSeries/Haar/GramPolar.lean
 - src/Lib/DiscreteSeries/Haar/TotalMass.lean
 
-## [ ] Q016: Lib/Adelic/Adeles + Lib/Adelic/Reduction (3 files, 2207 lines, below 432 files) — needs Q011, Q013
+## [ ] Q016: Lib/Adelic/Adeles + Lib/Adelic/Reduction (3 files, 2207 lines, below 432 files) — needs Q011, Q013, Q014
 - src/Lib/Adelic/Adeles/LocalFactors.lean
 - src/Lib/Adelic/Reduction/FirstMinimumShortBases.lean
 - src/Lib/Adelic/Reduction/FiniteVolume.lean
@@ -96,7 +96,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/ClassField/LocalDuality/DualityInequality.lean
 - src/Lib/ClassField/Local/ArtinMap.lean
 
-## [ ] Q023: Lib/LocalGL/Green + Lib/LocalGL/Iwahori (2 files, 1933 lines, below 368 files) — needs Q002
+## [ ] Q023: Lib/LocalGL/Green + Lib/LocalGL/Iwahori (2 files, 1933 lines, below 368 files) — needs Q002, Q007
 - src/Lib/LocalGL/Iwahori/ParahoricStructure.lean
 - src/Lib/LocalGL/Green/HallAlgebra.lean
 
@@ -138,17 +138,13 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Cohomology/Etale/EllAdicCohomology.lean
 - src/Lib/Cohomology/ProperBaseChange/PlaceSpace.lean
 
-## [~] Q032: Lib/DiscreteSeries/FlenstedJensen + Lib/DiscreteSeries/Holomorphic (2 files, 1573 lines, below 281 files) — needs nothing — running
-- src/Lib/DiscreteSeries/Holomorphic/HighestVectorExtension.lean
-- src/Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean
-
-## [ ] Q033: Lib/Shimura/AbelianScheme (4 files, 1772 lines, below 280 files) — needs Q003, Q010b
+## [ ] Q033: Lib/Shimura/AbelianScheme (4 files, 1772 lines, below 280 files) — needs Q003, Q010b, Q031
 - src/Lib/Shimura/AbelianScheme/Basic.lean
 - src/Lib/Shimura/AbelianScheme/TangentCoordinates.lean
 - src/Lib/Shimura/AbelianScheme/Pairings.lean
 - src/Lib/Shimura/AbelianScheme/IsogenyFlatness.lean
 
-## [ ] Q034: Lib/DiscreteSeries/FlenstedJensen + Lib/DiscreteSeries/Theta (3 files, 2068 lines, below 278 files) — needs Q013, Q018, Q019, Q032
+## [ ] Q034: Lib/DiscreteSeries/FlenstedJensen + Lib/DiscreteSeries/Theta (3 files, 2068 lines, below 278 files) — needs Q013, Q014, Q018, Q019, Q032
 - src/Lib/DiscreteSeries/FlenstedJensen/CasimirEigenfunction.lean
 - src/Lib/DiscreteSeries/FlenstedJensen/PsiKTypes.lean
 - src/Lib/DiscreteSeries/Theta/FockDualPair.lean
@@ -293,7 +289,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/CM/ConjugateCurve.lean
 - src/Lib/CM/FiniteLattices.lean
 
-## [ ] Q065: Lib/CM/FormalGroup + Lib/CM/Integrality (6 files, 2876 lines, below 151 files) — needs Q014, Q064
+## [ ] Q065: Lib/CM/FormalGroup + Lib/CM/Integrality (6 files, 2876 lines, below 151 files) — needs Q014, Q030, Q042, Q049, Q064
 - src/Lib/CM/Integrality/Doubling.lean
 - src/Lib/CM/Integrality/TorsionValues.lean
 - src/Lib/CM/FormalGroup/IntegralParameter.lean
@@ -301,32 +297,32 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/CM/Integrality/IsogenyIntegrality.lean
 - src/Lib/CM/Integrality/LogTheta.lean
 
-## [ ] Q066: Lib/PadicHodge (1 files, 1105 lines, below 149 files) — needs Q026, Q062
+## [ ] Q066: Lib/PadicHodge (1 files, 1105 lines, below 149 files) — needs Q026, Q042, Q049, Q062
 - src/Lib/PadicHodge/Characters.lean
 
-## [ ] Q067: Lib/GaloisRep/Pseudocharacter (1 files, 654 lines, below 149 files) — needs Q020, Q027
+## [ ] Q067: Lib/GaloisRep/Pseudocharacter (1 files, 654 lines, below 149 files) — needs Q020, Q027, Q036
 - src/Lib/GaloisRep/Pseudocharacter/SemisimpleRepresentations.lean
 
-## [ ] Q068: Lib/PadicHodge/Limit (1 files, 726 lines, below 146 files) — needs Q060, Q061, Q067
+## [ ] Q068: Lib/PadicHodge/Limit (1 files, 726 lines, below 146 files) — needs Q030, Q042, Q049, Q060, Q061, Q067
 - src/Lib/PadicHodge/Limit/CrystallineLimit.lean
 
 ## [ ] Q069: Lib/ClassField/Avatar + Lib/ClassField/HeckeCharacter (2 files, 888 lines, below 142 files) — needs Q038, Q056, Q059, Q063, Q066, Q068
 - src/Lib/ClassField/Avatar/HeckeBaseChange.lean
 - src/Lib/ClassField/HeckeCharacter/TameModulus.lean
 
-## [ ] Q070: New/Derivatives/Field (3 files, 1881 lines, below 139 files) — needs Q004, Q038
+## [ ] Q070: New/Derivatives/Field (2 files, 1425 lines, below 139 files) — needs Q004, Q038
 - src/New/Derivatives/Field/PrimeDecomposition.lean
 - src/New/Derivatives/Field/WeilData.lean
-- src/New/Derivatives/Field/ChosenPlaces.lean
 
 ## [ ] Q071: Lib/CM + Lib/CM/FormalGroup (3 files, 1555 lines, below 138 files) — needs Q004, Q012, Q064, Q065
 - src/Lib/CM/ChowlaSelberg.lean
 - src/Lib/CM/FormalGroup/PrimeNotation.lean
 - src/Lib/CM/FormalGroup/InseparableDegree.lean
 
-## [ ] Q072: New/Derivatives/Vacuum (3 files, 2401 lines, below 137 files) — needs Q042, Q043, Q051, Q057, Q064, Q070, Q071
+## [ ] Q072: New/Derivatives/Field + New/Derivatives/Vacuum (4 files, 2857 lines, below 137 files) — needs Q042, Q043, Q051, Q057, Q064, Q070, Q071
 - src/New/Derivatives/Vacuum/TightFrames.lean
 - src/New/Derivatives/Vacuum/IntegralVacuum.lean
+- src/New/Derivatives/Field/ChosenPlaces.lean
 - src/New/Derivatives/Vacuum/ShortVectors.lean
 
 ## [ ] Q073: Lib/Adelic/AutomorphicForms + Lib/Adelic/TraceFormula (3 files, 1843 lines, below 130 files) — needs Q024, Q035, Q038, Q047, Q052, Q058
@@ -340,7 +336,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/DiscreteSeries/Theta/BlockRule.lean
 - src/Lib/DiscreteSeries/Theta/LocalCorrespondence.lean
 
-## [ ] Q075: Lib/LocalGL/Green + Lib/LocalGL/Shintani (4 files, 2779 lines, below 124 files) — needs Q005, Q007, Q023, Q049
+## [ ] Q075: Lib/LocalGL/Green + Lib/LocalGL/Shintani (4 files, 2779 lines, below 124 files) — needs Q005, Q007, Q023, Q042, Q049
 - src/Lib/LocalGL/Shintani/CosetRootChoice.lean
 - src/Lib/LocalGL/Shintani/CosetDescent.lean
 - src/Lib/LocalGL/Green/LabelCharacters.lean
@@ -360,12 +356,12 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/DiscreteSeries/Bessel/UnipotentHaarMeasure.lean
 - src/Lib/DiscreteSeries/Bessel/SchurBound.lean
 
-## [ ] Q079: New/UpperBound/Objects + New/UpperBound/Seesaw (3 files, 2273 lines, below 108 files) — needs Q038, Q051, Q056, Q057, Q075
+## [ ] Q079: New/UpperBound/Objects + New/UpperBound/Seesaw (3 files, 2273 lines, below 108 files) — needs Q038, Q051, Q056, Q057, Q072, Q075
 - src/New/UpperBound/Seesaw/AdmissibleCombinations.lean
 - src/New/UpperBound/Objects/LabelsAndIndexTypes.lean
 - src/New/UpperBound/Objects/LiftLawsModuloN.lean
 
-## [ ] Q080: New/Spanning/MainTerm (1 files, 331 lines, below 105 files) — needs nothing
+## [~] Q080: New/Spanning/MainTerm (1 files, 331 lines, below 105 files) — needs nothing — running
 - src/New/Spanning/MainTerm/SieveSystem.lean
 
 ## [ ] Q081: Lib/GLn + Lib/GLn/Branching (2 files, 1866 lines, below 105 files) — needs Q036, Q053
@@ -430,7 +426,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Weil/MixedModel/Slices.lean
 - src/Lib/Weil/Periods/DescentVanishing.lean
 
-## [ ] Q094: Lib/General/NumberTheory (1 files, 802 lines, below 64 files) — needs Q011, Q042
+## [ ] Q094: Lib/General/NumberTheory (1 files, 802 lines, below 64 files) — needs Q011, Q013, Q042
 - src/Lib/General/NumberTheory/LatticeCovolumes.lean
 
 ## [ ] Q095: New/Spanning/RemainingTerms + New/Spanning/Unfolding (4 files, 2447 lines, below 63 files) — needs Q016, Q045, Q087, Q090, Q094
@@ -538,7 +534,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Cohomology/ProjectiveLine/ChernClass.lean
 - src/Lib/Cohomology/ProjectiveLine/PerfectLine.lean
 
-## [ ] Q115: Lib/Cohomology/Etale + Lib/Cohomology/ProperBaseChange (3 files, 2758 lines, below 46 files) — needs Q031, Q092, Q104, Q114
+## [ ] Q115: Lib/Cohomology/Etale + Lib/Cohomology/ProperBaseChange (3 files, 2758 lines, below 46 files) — needs Q031, Q033, Q092, Q104, Q114
 - src/Lib/Cohomology/ProperBaseChange/SubringSplitting.lean
 - src/Lib/Cohomology/Etale/ProperFunctors.lean
 - src/Lib/Cohomology/ProperBaseChange/Theorem.lean
@@ -615,7 +611,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Cohomology/Hodge/DiagonalClass.lean
 - src/Lib/Cohomology/Hodge/FixedPointFormula.lean
 
-## [ ] Q130: Lib/Shimura/IntegralModel (2 files, 1550 lines, below 37 files) — needs Q112, Q122, Q123
+## [ ] Q130: Lib/Shimura/IntegralModel (2 files, 1550 lines, below 37 files) — needs Q049, Q112, Q122, Q123
 - src/Lib/Shimura/IntegralModel/UniversalFamily.lean
 - src/Lib/Shimura/IntegralModel/BallImmersion.lean
 
@@ -726,7 +722,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Adelic/TraceFormula/IsotropicStabiliser.lean
 - src/Lib/Adelic/TraceFormula/FibreIntegral.lean
 
-## [ ] Q151: New/Congruences/LocalLoss + New/Congruences/Selmer (4 files, 1998 lines, below 30 files) — needs Q026, Q038, Q062, Q133
+## [ ] Q151: New/Congruences/LocalLoss + New/Congruences/Selmer (4 files, 1998 lines, below 30 files) — needs Q026, Q038, Q062, Q072, Q133
 - src/New/Congruences/Selmer/AuxiliaryPrimes.lean
 - src/New/Congruences/Selmer/StickelbergerSystems.lean
 - src/New/Congruences/Selmer/RootsOfUnity.lean
@@ -831,7 +827,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Congruences/Lifting/HodgeExpansion.lean
 - src/New/Congruences/Lifting/CupProductBound.lean
 
-## [ ] Q169: New/Appendix/DiscreteSeries (3 files, 2045 lines, below 25 files) — needs Q042, Q152
+## [ ] Q169: New/Appendix/DiscreteSeries (3 files, 2045 lines, below 25 files) — needs Q040, Q042, Q152
 - src/New/Appendix/DiscreteSeries/StationaryPosition.lean
 - src/New/Appendix/DiscreteSeries/Periods.lean
 - src/New/Appendix/DiscreteSeries/PositionGroup.lean
@@ -1135,6 +1131,10 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q032: Lib/DiscreteSeries/FlenstedJensen + Lib/DiscreteSeries/Holomorphic (2 files, 1573 lines, below 281 files) — needs nothing
+- src/Lib/DiscreteSeries/Holomorphic/HighestVectorExtension.lean
+- src/Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean
 
 ## [x] Q002: Lib/Adelic/Adeles + Lib/Adelic/Hecke (3 files, 2461 lines, below 680 files) — needs Q001
 - src/Lib/Adelic/Hecke/Basic.lean

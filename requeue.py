@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Orders the unwritten files so shared definitions come first, and groups files of one topic.
-Writes nothing unless --write. Every original import of a file is in the same or an earlier chunk."""
+Writes nothing unless --write. Every original import of a file is in the same or an earlier chunk.
+Its "needs" lists only see direct imports: run check_needs.py --write on the result."""
 import os,re,sys,collections
 O='original/grh/src';R='rewrite/src'; CAP=3400; MAXF=9
 F=sorted(os.path.relpath(os.path.join(d,f),O) for d,_,fs in os.walk(O) for f in fs if f.endswith('.lean'))
