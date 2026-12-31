@@ -1037,3 +1037,38 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** dual lattice; dual basis; pigeonhole in the box for strong approximation; Fourier series on 𝔸/E and tiling
 - **Literature:** Cassels ch. II §15, Tate thesis (memory); Sutherland lecture 25
 - **Sorries:** 0 (not compiled)
+
+### src/Lib/ClassField/Places/GaloisDefs.lean  (chunk Q004)
+- **Original exports:** `Ω`, `ClosurePlace`, `IsComplexConj`, `DiscreteUnits`, `IsProGalois`, `decompGroup`, `valuationVia`, `valRingBelow`, `IsLocalGalois`, `unitsRep`, `IsFrob`, `IsPlaceOver`, `inertiaGroup`, `cyclotomicChar`, `cyclotomicCharIn` and their lemmas
+- **New exports:** all the same names and statements; `Ω` is now the algebraic numbers inside ℂ (`algebraicClosure ℚ ℂ`), with `Ω.toComplex`, `Ω.toComplex_injective`, `isComplexConj_of_toComplex`
+- **Model:** algebraic numbers in ℂ; place = divisibility by a prime; Frobenius = congruence
+- **Literature:** Neukirch ch. II §9 (memory)
+- **Sorries:** 0 (not compiled)
+### src/Lib/Cohomology/Hodge/CupProduct.lean  (chunk Q092)
+- **Original exports:** `abTensor, abTensor_hom_ext, HasFlatValues, TotalH` and its `comp/map/homClass/pullbackAlong/cup` lemmas, `Ext.toTotalH, exact_precomp, exact_triangle, sectionEquiv, Comparison.pull_cup`.
+- **New exports:** same names; `Ext.toTotalH` is now `H.toTotalH`; new `abKer, abKer.ι, abKer.shortExact, abTensorObj, abTensorHom, push_cup`. `TotalH` is `Type 1`; `HasFlatValues` is a `Prop`; `addCommGroupH` is an abbrev.
+- **Model:** finitely supported families of cochain classes with convolution product; value-wise tensor product.
+- **Literature:** Hatcher 3.2; Stacks 06XP.
+- **Sorries:** 0.
+
+### src/Lib/Cohomology/Etale/RelativeChains.lean  (chunk Q092)
+- **Original exports:** `relFreeAb.*, isCohomEquiv_*, excision, restrict, shortExact_triple, shortExact_restrict_of_inf_eq, exists_transfer_map, LocalIso.isCohomEquiv, eq_zero_and_exists_glued_of_iSup, exists_glued_class`.
+- **New exports:** same names, with `IsShortExact` in place of `∃ w, ShortExact`; new `freeAb_map_injective, relFreeAb.lift, lift_mk, addHom_ext, map_mk, isShortExact_of`. REMOVED: private `homOfLe_comp_homOfLe`.
+- **Model:** quotient of free abelian groups on points, value by value; Mayer–Vietoris induction for gluing.
+- **Literature:** Hatcher 2.1, 3.G; Stacks 01ES.
+- **Sorries:** 0.
+
+### src/Lib/Cohomology/Hodge/Site.lean  (chunk Q092)
+- **Original exports:** `exteriorMap*, HodgeTest.{withIndex,sqZeroExt,formBasis,repr_withIndex_map,baseProj,hom_ext,scaleModule,existsUnique_lift_away,baseComparison}, semilinearOfBasis, exteriorAlg, hodgeCoeff, mulPairing, HodgeH.{map,scale,baseChange,baseChange_map}, EtaleChart.{univPoint,leftInverse_fst_univPoint,bijective_pointMap_univPoint,exists_univPoint}`.
+- **New exports:** same names. CHANGED: morphisms are `HodgeTest.Hom` (`ring`, `mat`, `lin`); `HodgeH : Type 1`; chart statements are about `AffSys`/`EtaleChart d F`, with new `EtaleChart.{coordAlg,coordRing,quotientHom,genericPoint,coordinate,liftHom,coordAlg_hom_ext,tangentTest,univPoint_genericPoint}`; new `HodgeTest.{base,restrictScalars,sqZeroExtRestrict,scaleId,formBasis_eq_iotaMulti,fst_sqZeroExt_map,snd_sqZeroExt_map}`.
+- **Model:** algebra map plus matrix; first order Taylor algebra; Newton step for the universal point.
+- **Literature:** Stacks 00TH, 00T5.
+- **Sorries:** 0.
+
+### src/Lib/Cohomology/LerayHirsch.lean  (chunk Q092)
+- **Original exports:** `lerayHirsch, IsLerayHirschBasis, lerayHirsch_single, lerayHirsch_naturality, lerayHirsch_mapRange_comp, degreeTrunc, degreeTrunc_comp_precomp, degreeTrunc_comp_lerayHirsch, truncMap, isLerayHirschBasis_iff_allBijective_truncMap, truncMap.exact_of_exact, truncMap.longExact, lerayHirsch.longExact_hom, lerayHirsch.devissage, isClosedClass_isLerayHirschBasis, Devissage.allBijective_of_allBijective_sigma_reprBy, isLerayHirschBasis_of_reprBy`.
+- **New exports:** same names; `degreeTrunc_comp_precomp` keeps its name but is now stated on elements through `compFamily`. CHANGED: `truncMap` takes a class and `n + e = m`; levels of the Leray–Hirsch ladder are `lerayHirsch.trunc`. New `truncBelow*, comp_truncBelow, compFamily, coe_truncMap, degreeTrunc_{single,apply,degreeTrunc}, mem_range_degreeTrunc`.
+- **Model:** row matrix in the classes on truncated columns; five lemma.
+- **Literature:** Hatcher Thm 4D.1.
+- **Sorries:** 0.
+

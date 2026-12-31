@@ -50,3 +50,15 @@ Kept by the orchestrator; agents read it but do not edit it. Details for each fi
 
 ## Q032 (Lib/DiscreteSeries: HighestVectorExtension, FlagDensities), checked
 - No sorries, nothing weakened. Written against the **original** versions of `Lib/DiscreteSeries/FlenstedJensen/Defs` (`expU`, `maxCompactU`, `IsBorelMatrix`, `diagChar`, `IsHolOfWeight`, …), `Haar/CayleyChart` and `GlModule`, which were not rewritten yet. Q015 and Q018 must keep those names and types, or adapt these two files.
+
+## Q092 (Lib/Cohomology: CupProduct, Site, RelativeChains, LerayHirsch), checked
+- No sorries of their own; they rest on the open ones in Lib/Cohomology/Etale (`H.sigma_bijective`, `H.subsingleton_repr`, `four_lemma`, …).
+- The cup product is still the Yoneda composite. An explicit front face / back face cochain formula was not added.
+- Changed forms later files must follow (`TotalH`, `HodgeTest.Hom`, `EtaleChart` coordinates, `truncMap`, `relFreeAb.shortExact*`): see DEFINITIONS.md.
+- `Site` drops small lemmas nobody else used: `EtaleChart.existsUnique_univPoint`, `HodgeTest.{withIndex_map_snd_single, comp_fst, comp_snd_apply, baseProj_apply, id_fst, id_snd_apply, snd_sqZeroExt_map_apply}`.
+
+## Renamed because two files declared the same name
+- `Lib/General/Geometry/EtaleCharts`: `New.Variety.IsClosedClass` (finite unions of basic open sets) is now `New.Variety.IsClosedUnionClass`. `IsClosedClass` means the one in Lib/Cohomology/Etale/BijectiveComparisons.
+- `New/Reduction/IntegralTargetForms`: `New.det_gram_comp` (basis form) is now `New.det_gram_basis_comp`. `det_gram_comp` means the one in Lib/General/LinearAlgebra/GramDeterminant.
+- `Lib/General/Algebra/LevelModulus`: `New.residueDatum` over ℚ_ℓ is now `New.padicResidueDatum`, with `isSchwartzBruhat_padicResidueDatum`. `residueDatum` means the adelic one in Lib/General/LinearAlgebra/BlockEmbeddings. The chunk with New/OneLift/FalseLifts/BottomOfTower also needs `isSchwartzBruhat_residueDatum` for the adelic one, which is **not stated anywhere yet**.
+- `check_names.py` lists such clashes; run it after each chunk.

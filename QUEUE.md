@@ -24,7 +24,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Adelic/Witt/WittTheorem.lean
 - src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean
 
-## [ ] Q008: Lib/Shimura/ComplexTheta (2 files, 1528 lines, below 524 files) — needs Q003
+## [~] Q008: Lib/Shimura/ComplexTheta (2 files, 1528 lines, below 524 files) — needs Q003 — running
 - src/Lib/Shimura/ComplexTheta/AppellHumbertData.lean
 - src/Lib/Shimura/ComplexTheta/DimensionFormula.lean
 
@@ -407,12 +407,6 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/SiegelWeil/SingularForms/UnimodularCoefficients.lean
 - src/Lib/SiegelWeil/Tower/LineTerms.lean
 - src/Lib/SiegelWeil/UnramifiedSeries/VacuumCoefficients.lean
-
-## [~] Q092: Lib/Cohomology + Lib/Cohomology/Etale + Lib/Cohomology/Hodge (4 files, 1815 lines, below 69 files) — needs Q010b — running
-- src/Lib/Cohomology/Hodge/CupProduct.lean
-- src/Lib/Cohomology/Hodge/Site.lean
-- src/Lib/Cohomology/Etale/RelativeChains.lean
-- src/Lib/Cohomology/LerayHirsch.lean
 
 ## [ ] Q093: Lib/Weil/MixedModel + Lib/Weil/Periods (2 files, 1626 lines, below 66 files) — needs Q001, Q041, Q043, Q077, Q091
 - src/Lib/Weil/MixedModel/Slices.lean
@@ -1123,6 +1117,12 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q092: Lib/Cohomology + Lib/Cohomology/Etale + Lib/Cohomology/Hodge (4 files, 1815 lines, below 69 files) — needs Q010b
+- src/Lib/Cohomology/Hodge/CupProduct.lean
+- src/Lib/Cohomology/Hodge/Site.lean
+- src/Lib/Cohomology/Etale/RelativeChains.lean
+- src/Lib/Cohomology/LerayHirsch.lean
 
 ## [x] Q003: Lib/Adelic/Adeles + Lib/Adelic/Unitary (3 files, 1854 lines, below 668 files) — needs Q001, Q002
 - src/Lib/Adelic/Adeles/AdditiveCharacter.lean
