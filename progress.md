@@ -1072,3 +1072,10 @@ Chunk status lives in `QUEUE.md`.
 - **Literature:** Hatcher Thm 4D.1.
 - **Sorries:** 0.
 
+
+### src/Lib/Adelic/QuotientMeasure/MovingTheQuotient.lean  (chunk Q204)
+- **Original exports:** `New.IsCutoff.integrable_orbitMeasure_iff` — an invariant `f` is integrable for the quotient measure iff `β f` is for `μ`; `New.integral_cutoff_swap` — `∫_{Λ\G} ∫_R F = ∫_{Λ\R} ∫_G F` for `F` invariant under the diagonal action; `New.integrable_mul_comp_inv_mul` — `(s, x) ↦ a s · e (g s⁻¹ x)` is integrable on `R × G`
+- **New exports:** the three original names with the same statements; new `New.le_one_of_tsum_eq_one` (a weight of mass one along orbits is `≤ 1`), `New.lintegral_weight_exchange` (`∫ b g = ∫ a g` for two weights of mass one along the orbits of a countable group acting by measure-preserving maps, `g ≥ 0` invariant), `New.identDistrib_weight_exchange` (the two weighted measures give invariant functions the same distribution)
+- **Model:** quotient integrals via weights of mass one along orbits ("soft fundamental domains"); moving the quotient = inserting `1 = ∑_l a(T_l y)`, substituting `z = T_l y` in each term and resumming; the diagonal action is the explicit family of translations `T_l(s, x) = (i(l) s, i(l) x)`
+- **Literature:** Bourbaki, Intégration VII §2 (from memory)
+- **Sorries:** 0
