@@ -1072,3 +1072,10 @@ Chunk status lives in `QUEUE.md`.
 - **Literature:** Hatcher Thm 4D.1.
 - **Sorries:** 0.
 
+
+### src/Lib/Cyclotomic/Voronoi.lean  (chunk Q029)
+- **Original exports:** `Nat.ModEq.coprime_of_modEq_one`; `New.OddPart.exists_intCast_eq_factorial_mul_bernoulli` — `(i+1)! Bᵢ ∈ ℤ`; `exists_map_eq_bernoulli_sub_comp` — `(e+1)! N^(e+2) (B_{e+2}(X/N) − B_{e+2})` has integer coefficients; `exists_sq_dvd_factorial_mul_sum_pow_sub` — `(e+2)! ∑_{i<u} (a+iN)^(e+1) ≡ β u (mod u²)`; `IsStickelbergerBound` (structure); `LFunction_neg_nat_eq_zero_iff`; `sum_mul_bernoulli_eq_neg_mul_LFunction` (Hurwitz); `sum_mul_bernoulli_ne_zero`; `voronoi_congruence`; `sum_range_mul_eq_sum_sum`; `voronoi_congruence_bernoulli`; `mulVec_mulChar_eq_sum_smul`; `det_ne_zero_of_forall_sum_mul_ne_zero`; `abs_bernoulliFun_lt`; `exists_modEq_one_coprime_dvd_of_prime`; `mul_sub_one_mul_le_two_pow_of_le`; `exists_isStickelbergerBound` — `∃ X ≠ 0, X ≤ 2^((N+e+3)^6) ∧ IsStickelbergerBound N e X` (the only exports used elsewhere are `IsStickelbergerBound` and `exists_isStickelbergerBound`)
+- **New exports:** all original names with the same statements; new `intBernoulli` (explicit integer sequence `(i+1)! Bᵢ`), `intCast_intBernoulli`, `stickCoeff`, `stickPoly` (explicit integer polynomial), `map_stickPoly`, `factorial_dvd_stick`, `int_bernoulli_neg_val` (`β(−a) = (−1)^(e+1) β(a)`), `sum_units_eq_sum`, `pow_le_two_pow_mul`
+- **Model:** integer Bernoulli numbers and the integer Bernoulli polynomial written out coefficient by coefficient; power sums by telescoping plus second-order Taylor; vanishing of `L(χ, −e)` for `χ(−1) = (−1)^e` by pairing `a ↔ −a` with `B_n(1−x) = (−1)^n B_n(x)` (the non-vanishing direction still uses the Gamma factor and `Lib/Analytic/ZeroSymmetry`); `det T ≠ 0` from the left kernel and `∑_χ χ(a⁻¹)χ(t) = φ(N)[t = a]`; Bernoulli bound from the Fourier series with terms `≤ 2/n²`; explicit exponent count `3y³ + 9y² + 6y ≤ y⁶`
+- **Literature:** Ireland–Rosen 1990 ch. 15; Washington 1997 §4.1, Cor. 5.15; Eberl, Kummer's congruence, AFP 2024; Davenport ch. 9 (all from memory)
+- **Sorries:** 0
