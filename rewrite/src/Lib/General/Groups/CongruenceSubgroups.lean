@@ -88,7 +88,7 @@ lemma IsCompact.integrableOn [T2Space X] (hK : IsCompact K) (f : X → E)
 lemma HasCompactSupport.integrable (hc : HasCompactSupport f) (hf : Continuous f := by fun_prop) :
     Integrable f ν := Continuous.integrable_of_hasCompactSupport hf hc
 
-lemma New.DiscreteSeries.integrable_of_compactSpace [CompactSpace X]
+lemma New.DiscreteSeries.integrable_of_compactSpace [CompactSpace X] [T2Space X]
     (hf : Continuous f := by fun_prop (disch := simp)) : Integrable f ν := by
   rw [← integrableOn_univ]
   exact hf.continuousOn.integrableOn_compact isCompact_univ
@@ -143,7 +143,7 @@ def signMatrix (s : n → ℤˣ) : Matrix n n ℂ := Matrix.diagonal fun i : n �
 @[simp]
 lemma signMatrix_one : signMatrix (n := n) 1 = 1 := by
   ext i j
-  by_cases h : i = j <;> simp [signMatrix, h]
+  by_cases h : i = j <;> simp [signMatrix, Matrix.one_apply, h]
 
 variable [Fintype n] [CommRing R] [CommRing S] {O : Subring R}
 
@@ -156,7 +156,7 @@ lemma mul_inclMatrix {l : Type*} (M : Matrix l n R) (u : m → n) :
 omit [Fintype n] in
 lemma one_map_ringHom (f : R →+* S) : (1 : Matrix n n R).map f = 1 := by
   ext i j
-  by_cases h : i = j <;> simp [h]
+  by_cases h : i = j <;> simp [Matrix.one_apply, h]
 
 lemma signMatrix_mul_self (ε : n → ℤˣ) : signMatrix ε * signMatrix ε = 1 := by
   have h (i : n) : (ε i : ℂ) * (ε i : ℂ) = 1 := by
@@ -228,7 +228,7 @@ lemma intGL.toMatrix_apply (k : intGL n O) (i j : n) :
 
 lemma intGL.toMatrix_one : toMatrix (1 : intGL n O) = 1 := by
   ext i j
-  by_cases h : i = j <;> simp [h]
+  by_cases h : i = j <;> simp [Matrix.one_apply, h]
 
 lemma intGL.toMatrix_mul (a b : intGL n O) : toMatrix (a * b) = toMatrix a * toMatrix b := by
   ext i j
@@ -273,7 +273,7 @@ def congruenceGL (M : Submodule O R) (e : m → n) : Subgroup (GL n R) where
     -- `ab - 1 = (a - 1) b + (b - 1)`
     have h : (a * b).val - 1 = (a.val - 1) * b.val + (b.val - 1) := by
       rw [Units.val_mul, sub_mul, one_mul]; abel
-    rw [h, add_apply, mul_apply]
+    rw [h, Matrix.add_apply, mul_apply]
     refine add_mem (sum_mem fun l _ ↦ ?_) (hb.2 i j)
     rw [mul_comm]
     exact M.smul_mem ⟨b.val l j, (mem_intGL.mp hb.1).1 l j⟩ (ha.2 i l)
@@ -282,7 +282,7 @@ def congruenceGL (M : Submodule O R) (e : m → n) : Subgroup (GL n R) where
     -- `a⁻¹ - 1 = -(a - 1) a⁻¹`
     have h : (a⁻¹).val - 1 = -((a.val - 1) * (a⁻¹).val) := by
       rw [sub_mul, one_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, neg_sub]
-    rw [h, neg_apply, mul_apply]
+    rw [h, Matrix.neg_apply, mul_apply]
     refine neg_mem (sum_mem fun l _ ↦ ?_)
     rw [mul_comm]
     exact M.smul_mem ⟨(a⁻¹).val l j, (mem_intGL.mp (inv_mem ha.1)).1 l j⟩ (ha.2 i l)
@@ -356,7 +356,7 @@ namespace U
 lemma form_mul_inv_eq (g : U J) : J * ((g⁻¹ : U J) : Matrix n n R) = (g : Matrix n n R)ᴴ * J := by
   have h : (g : Matrix n n R) * ((g⁻¹ : U J) : Matrix n n R) = 1 := g.val.mul_inv
   have h' := congrArg (· * ((g⁻¹ : U J) : Matrix n n R)) (mem_U.mp g.prop)
-  simp only at h'
+  beta_reduce at h'
   rw [Matrix.mul_assoc, h, Matrix.mul_one] at h'
   exact h'.symm
 
@@ -382,8 +382,7 @@ lemma form_mulVec_mulVec (g : U J) (x y : n → R) :
     star (g *ᵥ x) ⬝ᵥ J *ᵥ g *ᵥ y = star x ⬝ᵥ J *ᵥ y := by
   have h : (g : Matrix n n R)ᴴ * J * (g : Matrix n n R) = J := mem_U.mp g.prop
   conv_rhs => rw [← h]
-  rw [_root_.star_mulVec_dotProduct, mulVec_mulVec, mulVec_mulVec, mulVec_mulVec,
-    Matrix.mul_assoc]
+  rw [_root_.star_mulVec_dotProduct, mulVec_mulVec, mulVec_mulVec]
 
 /-- The element of `U J` given by a matrix preserving the invertible form `J`. -/
 @[simps! coe_val]
@@ -406,6 +405,7 @@ lemma mem_range_map {f : R →+* S} (hf_star : ∀ x : R, f (star x) = star (f x
     ∃ k : U J, (k : Matrix n n R) = M ∧ map f hf_star hJ_map k = g := by
   have hM : Mᴴ * J * M = J := by
     apply Matrix.map_injective hf_inj
+    beta_reduce
     rw [map_conjTranspose_mul_mul f hf_star, hM_map, hJ_map]
     exact mem_U.mp g.prop
   exact ⟨of hJ M hM, rfl, Subtype.ext (Units.ext hM_map)⟩
