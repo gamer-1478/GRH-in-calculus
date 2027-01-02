@@ -1,13 +1,13 @@
 # Files that share a lot with their originals
 
 Every chat updates its own files here. Numbers: `python3 -I overlap/analyse.py [prefix] [--decls]` (text comparison, compiles nothing).
-Last full count: 2 January 2027, 146 files.
+Last full count: 2 January 2027, 146 files (after T2).
 
 **Two tests**
 - **Identical lines:** share of code lines that also occur in the original. Re-wrapping a line hides a copy from this test.
 - **Near-copied proofs:** theorem and lemma proofs of 40+ tokens that are at least 80% similar to a proof in the original file, compared word by word with line breaks ignored. Renamed theorems are caught too. This is the number that matters.
 
-The count is **128 near-copied proofs in 49 files**. The line test misses 97 of them, in 45 files. Another 83 definitions in 50 files are near-copies; the script reports them separately (`defs`), because shared definitions are often kept on purpose so that later files still fit.
+The count is **127 near-copied proofs in 49 files**. The line test misses 96 of them, in 45 files. Another 83 definitions in 50 files are near-copies; the script reports them separately (`defs`), because shared definitions are often kept on purpose so that later files still fit.
 
 **How to read the reasons**
 - **Statements:** the overlap is theorem statements, names and definitions, kept on purpose so other files still fit. Harmless.
@@ -22,7 +22,7 @@ All of these count as **copied** until someone redoes them or marks them forced.
 |---|---|---|---|
 | Lib/General/Analysis/HolomorphicIntegrals | 40% | 10: `DiscreteSeries.IsAnalyticFamily.analyticAt_integral` (51, 82%), `integral_cauchyKernel_circleMap` (154, 94%), `DiscreteSeries.IsAnalyticFamily.of_analyticAt` (142, 84%), `analyticAt_of_eventually_differentiableAt` (179, 84%), `hasFDerivAt_mvPolynomial_eval` (63, 86%), `New.eq_fderiv_of_double` (178, 100%), `New.norm_sub_le_of_holomorphic_bdd` (80, 81%), `New.aestronglyMeasurable_clm_of_apply` (123, 96%), `New.eventually_differentiableAt_integral` (361, 80%), `New.norm_det_star_mul_self_add_vecMulVec` (135, 91%) | The most near-copied proofs after Adeles/Basic, and longer ones. |
 | New/Reduction/OneSidedBound | 29% | 4: `eventually_exists_data_scales` (201, 91%), `eventually_abs_primeRemainder_exp_le` (354, 94%), `eventually_primeRemainder_natCast_le` (378, 85%), `grh` (291, 93%) | Includes the proof of `grh` itself. Not listed before. |
-| Lib/Analytic/DirichletTheta | 34% | 5: `cpow_smul_thetaSeries` (57, 90%), `poisson_summation_gaussianMonomial` (236, 100%), `exists_pos_le_norm_gaussianMellin` (53, 96%), `gaussianTheta_poisson_summation` (403, 95%), `integral_norm_thetaSeries_div` (446, 94%) | Listed here before with 0 copied proofs; that was wrong. The Poisson step (`poisson_summation_gaussianMonomial`) is the original's word for word; T2 should replace it. |
+| Lib/Analytic/DirichletTheta | 32% | 4: `cpow_smul_thetaSeries` (57, 91%), `exists_pos_le_norm_gaussianMellin` (53, 96%), `gaussianTheta_poisson_summation` (403, 96%), `integral_norm_thetaSeries_div` (446, 94%) | Listed here before with 0 copied proofs; that was wrong. The Poisson step `poisson_summation_gaussianMonomial` is redone (T2): it now comes from the Gaussian summation theorem in Lib/General/Analysis/GaussianSummation, the odd case by differentiating in the shift. The four above still follow the original and are T3 work. |
 | New/Reduction/Data/Existence | 46% | 6: `exists_three_term_free` (444, 98%), `modEq_orderOf_of_div_pow_eq` (90, 100%), `exists_isLeast_pow` (157, 81%), `log_floor_exp_mem_Icc` (71, 89%), `exists_isLeast_dvd_and_exp_lt` (200, 97%), `eventually_exists_data` (231, 94%) | The search for the primes and scales is the original's. 16 sorries besides. |
 | New/Reduction/MainInequality | 48% | 1: `star_inequality` (829, 96%) | `star_inequality` keeps the original's steps. The Gram determinant lemmas around it are new. |
 | New/Reduction/PrimeSums | 27% | 7: `sum_aPlaces_primeSum` (80, 92%), `sum_log_weight` (52, 88%), `card_aPlaces_mul_mainPrimeSum` (44, 91%), `lambdaKResidueClass_mul_posPart_le_ite` (144, 82%), `primeSum_le` (157, 90%), `jetSize_mem_Icc` (140, 90%), `directionAmount_mem_Icc` (154, 96%) | Half of its proofs of 3+ lines. Not listed before. |
@@ -97,5 +97,5 @@ Files with 35% or more identical lines. No redo needed.
 Zeros/Criterion 100% → 1%, Zeros/PrimeError 86% → 14%, Zeros/PrimeNumberTheorem 85% → 11%, ShortAndEnough 69% → 24%,
 AdicCompletion 68% → 27%, IntegralPowerSeries 76% → 32%, SeriesBounds 66% → 20%, SeriesCongruences 68% → 36%,
 BlockFittingBound 68% → 24%, MultivariatePolynomials 59% → 13%,
-DirichletTheta 57% → 34% by lines (but 5 near-copied proofs remain, see above), EntireLFunction 52% → 31%. Cause in all twelve: **copied**. The files were already
+DirichletTheta 57% → 32% by lines (but 4 near-copied proofs remain, see above), EntireLFunction 52% → 31%. Cause in all twelve: **copied**. The files were already
 concrete, and the chunks were large.

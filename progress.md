@@ -1208,3 +1208,15 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** explicit cochains: traces over cosets; three normalisations of a 2-cocycle, then a primitive summed along a generator of Γ/ker χ.
 - **Literature:** Serre, Local Fields VIII, X, XIV (from memory); ar5iv math/0410536 (search result).
 - **Sorries:** 0. Not compiled.
+
+### src/Lib/General/Analysis/GaussianSummation.lean  (task T2, new concept file)
+- **Original exports:** none; no original file. It replaces the Hurwitz-kernel Poisson step of DirichletTheta and is meant for the theta series listed in CONCEPTS.md.
+- **New exports:** `New.GaussianSummation.hasSum_gaussian` — for positive definite `A : Matrix (Fin n) (Fin n) ℝ`, `∑_m e^{-π(m+a)ᵀA(m+a)+2πi b·m} = det(A)^{-1/2} ∑_k e^{-π(k-b)ᵀA⁻¹(k-b)+2πi a·(k-b)}`; `summable_gaussian`; `tsum_gaussian_shift` (the case `b = 0`); `Q` (the form `xᵀAx`), `term`, `dual`, `zcast`; the Schur complement lemmas `Q_cons`, `schur_posDef`, `det_eq_corner_mul_det_schur`, `Q_inv_cons`; the one-dimensional `hasSum_gaussian_one`, `hasSum_even`, `hasSum_odd` (odd weight by differentiating in the shift).
+- **Model:** theta series over `ℤⁿ` as explicit sums of exponentials of a real quadratic form; completing the square in the first coordinate (Schur complement) and induction on `n`.
+- **Literature:** Mathlib `Complex.tsum_exp_neg_quadratic`; Horn–Johnson, *Matrix Analysis*, §0.8.5 and Mumford, *Tata Lectures on Theta I*, §II.5 (both cited from memory).
+- **Sorries:** 0. Compiled with Lean 4.35 on 2027-01-02.
+
+### src/Lib/Analytic/DirichletTheta.lean  (task T2, revision 3)
+- **New exports:** unchanged names and statements.
+- **Model:** `poisson_summation_gaussianMonomial` now comes from `New.GaussianSummation.hasSum_even` (`j = 0`) and `hasSum_odd` (`j = 1`, differentiating in the shift) instead of Mathlib's `evenKernel`/`oddKernel`. The file imports `Lib.General.Analysis.GaussianSummation`.
+- **Sorries:** 0. Compiled with Lean 4.35 on 2027-01-02.

@@ -3,7 +3,7 @@
 Files in `rewrite/src` that Lean 4.35 with the pinned Mathlib accepted in a real `lake build`, with the date of the check
 and the sorry count at that time. A file goes here only after its module built (its `.olean` was written).
 
-Last full check: 2027-01-02. 61 of 146 files compile. See [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md) for the rest.
+Last full check: 2027-01-02. 62 of 147 files compile. See [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md) for the rest.
 
 | File | Checked on | Sorries |
 |---|---|---|
@@ -34,6 +34,7 @@ Last full check: 2027-01-02. 61 of 146 files compile. See [DOES_NOT_COMPILE.md](
 | `Lib/General/Analysis/FiniteFourier.lean` | 2027-01-02 | 0 |
 | `Lib/General/Analysis/FourierTransforms.lean` | 2027-01-02 | 1 |
 | `Lib/General/Analysis/GaussianIntegral.lean` | 2027-01-02 | 0 |
+| `Lib/General/Analysis/GaussianSummation.lean` | 2027-01-02 | 0 |
 | `Lib/General/Analysis/HolomorphicIntegrals.lean` | 2027-01-02 | 1 |
 | `Lib/General/Analysis/PackingAndSobolev.lean` | 2027-01-02 | 0 |
 | `Lib/General/Combinatorics.lean` | 2027-01-02 | 0 |
