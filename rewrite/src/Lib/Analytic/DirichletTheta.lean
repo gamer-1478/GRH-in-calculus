@@ -86,8 +86,9 @@ lemma mellin_differentiableOn_and_bounded {D : ℝ} {f : ℝ → ℂ}
   have h_pow : t ^ (z.re - 1) ≤ t ^ ((2⁻¹ : ℝ) - 1) + t ^ ((2 : ℝ) - 1) := by
     obtain h | h := le_total t 1
     · exact le_add_of_le_of_nonneg (rpow_le_rpow_of_exponent_ge ht h (by linarith [hz.1]))
-        (by positivity)
-    · exact le_add_of_nonneg_of_le (by positivity) (rpow_le_rpow_of_exponent_le h (by linarith [hz.2]))
+        (Real.rpow_nonneg (le_of_lt ht) _)
+    · exact le_add_of_nonneg_of_le (Real.rpow_nonneg (le_of_lt ht) _)
+        (rpow_le_rpow_of_exponent_le h (by linarith [hz.2]))
   simpa [norm_cpow_eq_rpow_re_of_pos ht, ← add_mul] using
     mul_le_mul_of_nonneg_right h_pow (norm_nonneg (f t))
 
@@ -117,7 +118,7 @@ lemma summable_and_norm_gaussianTheta_le (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (ht
       ‖gaussianTheta j c t‖ ≤ 3 * rexp (-t) / t := by
   set E : ℝ := rexp (-t) with hE
   have hE0 : 0 < E := Real.exp_pos _
-  have hE1 : E < 1 := by rw [hE]; exact Real.exp_lt_one (by linarith)
+  have hE1 : E < 1 := by rw [hE]; exact Real.exp_lt_one_iff.2 (by linarith)
   have hr : |E ^ 2| < 1 := by rw [abs_of_nonneg (by positivity)]; nlinarith
   have h0 : HasSum (fun n : ℕ ↦ 3 * (E ^ 2) ^ (n + 1)) (3 * E ^ 2 * (1 - E ^ 2)⁻¹) := by
     convert (hasSum_geometric_of_abs_lt_one hr).mul_left (3 * E ^ 2) using 1
@@ -126,20 +127,20 @@ lemma summable_and_norm_gaussianTheta_le (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (ht
     (hasSum_pnat_iff_hasSum_succ (f := fun n : ℕ ↦ 3 * (E ^ 2) ^ n)).2 h0
   have h_term (n : ℕ+) : ‖c n * gaussianMonomial j (n * t)‖ ≤ 3 * (E ^ 2) ^ (n : ℕ) := by
     calc _ ≤ 1 * (3 * rexp (-(n * t)) ^ 2) := by
-          rw [norm_mul, Real.norm_eq_abs]
+          rw [norm_mul, Complex.norm_real]
           have := norm_gaussianMonomial_le (j := j) (t := n * t) (by positivity)
           gcongr
           · exact hc _
-          · simpa [Real.norm_eq_abs] using this
       _ = 3 * (E ^ 2) ^ (n : ℕ) := by
-          rw [one_mul, hE, ← Real.exp_nat_mul, ← pow_mul, ← Real.exp_nat_mul]
-          rw [show (n : ℝ) * t = ((n : ℕ) : ℝ) * t by simp, neg_mul_eq_mul_neg, Real.exp_nat_mul, ← pow_mul]
-          ring_nf
+          rw [one_mul, hE, ← pow_mul, ← Real.exp_nat_mul, ← Real.exp_nat_mul]
+          congr 2
+          push_cast
+          ring
   -- `t E ≤ 1 - E²` from `t ≤ sinh t = (E⁻¹ - E)/2`
   have h_sinh : t * E ≤ 1 - E ^ 2 := by
     have h1 : t ≤ Real.sinh t := Real.self_le_sinh_iff.2 ht.le
-    rw [Real.sinh_eq, ← Real.exp_neg, ← hE] at h1
-    have h2 : Real.exp (-(-t)) = E⁻¹ := by rw [hE, ← Real.exp_neg]
+    rw [Real.sinh_eq, ← hE] at h1
+    have h2 : Real.exp t = E⁻¹ := by rw [hE, Real.exp_neg, inv_inv]
     rw [h2] at h1
     have : 2 * t * E ≤ 1 - E ^ 2 := by
       have := mul_le_mul_of_nonneg_right h1 hE0.le
@@ -178,7 +179,7 @@ lemma integrableOn_norm_thetaSeries_div (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) {r :
   rw [Real.norm_of_nonneg (by positivity)]
   have h1 := norm_thetaSeries_le (j := j) hc hu0
   have h2 : 3 * rexp (-u) / √u ≤ 3 * rexp (-u) / √r := by
-    gcongr; exact Real.sqrt_le_sqrt hu.le
+    gcongr
   calc ‖thetaSeries j c u‖ / u ≤ (3 * rexp (-u) / √r) / u := by gcongr; exact h1.trans h2
     _ ≤ (3 * rexp (-u) / √r) / r := by gcongr
 
@@ -187,7 +188,7 @@ lemma integrableOn_norm_thetaSeries_div (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) {r :
 lemma cpow_smul_thetaSeries (s : ℂ) (ht : 0 < t) :
     (t : ℂ) ^ (s - 2⁻¹ - 1) • thetaSeries j c t = (t : ℂ) ^ (s - 1) • gaussianTheta j c t := by
   have h_sqrt : (√t : ℂ) = (t : ℂ) ^ (2⁻¹ : ℂ) := by
-    rw [Real.sqrt_eq_rpow, ofReal_cpow ht.le]; norm_cast
+    rw [Real.sqrt_eq_rpow, ofReal_cpow ht.le]; norm_num
   rw [thetaSeries, h_sqrt, smul_eq_mul, smul_eq_mul, ← mul_assoc,
     ← cpow_add _ _ (ofReal_ne_zero.2 ht.ne')]
   ring_nf
@@ -229,7 +230,7 @@ lemma mellin_pow_mul_comp_sq (F : ℝ → ℂ) (k : ℕ) (s : ℂ) :
     linear_combination (2 * F (t ^ 2)) * h_comb
   rw [setIntegral_congr_fun measurableSet_Ioi h_pt, integral_const_mul] at h
   rw [mellin, mellin, eq_div_iff two_ne_zero]
-  simpa [mul_comm] using h.symm
+  simpa [mul_comm] using h
 
 /-- `∫₀^∞ e^{-πu} u^{z-1} du = π^{-z} Γ(z)` (scaling of the Gamma integral). -/
 lemma mellin_exp_neg_pi_mul {z : ℂ} (hz : 0 < z.re) :
@@ -269,13 +270,14 @@ lemma mellin_gaussianTheta (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (hs : 1 < s.re) :
       congr 1; ext u; ring
     rw [h2, h1, smul_eq_mul, LSeries.term_of_ne_zero n.ne_zero, gaussianMellin,
       Complex.cpow_neg, div_eq_mul_inv]
+    push_cast
     ring
   -- exchange of sum and integral
   -- `∫ u^{s-1} w(u) du` converges: `|w(u)| ≤ 3 e^{-2u} ≤ 3 e^{-u}`
   have h_base : MellinConvergent (fun u : ℝ ↦ (gaussianMonomial j u : ℂ)) s := by
     refine (mellinConvergent_and_differentiableAt (D := 3) (fun t ht ↦ ?_)
       (measurable_ofReal.comp (by unfold gaussianMonomial; fun_prop)) hs0).1
-    rw [Complex.norm_real]
+    rw [Function.comp_apply, Complex.norm_real]
     refine (norm_gaussianMonomial_le ht.le).trans ?_
     have h1 : rexp (-t) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
     have h0 : 0 ≤ rexp (-t) := (Real.exp_pos _).le
@@ -293,7 +295,8 @@ lemma mellin_gaussianTheta (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (hs : 1 < s.re) :
   have h_eq : mellin (gaussianTheta j c) s = ∑' n : ℕ+, LSeries.term c s n * gaussianMellin j s := by
     rw [← tsum_congr h_term]
     unfold mellin gaussianTheta
-    rw [← hHS.tsum_eq]
+    beta_reduce
+    rw [hHS.tsum_eq]
     -- pull the factor `u^{s-1}` into the series (no summability needed over a field)
     refine setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ ?_
     simp only [smul_eq_mul]
@@ -309,7 +312,7 @@ lemma mellin_thetaSeries (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (hs : 1 < s.re) :
 lemma norm_mul_moebius_le_one (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (n : ℕ) : ‖c n * μ n‖ ≤ 1 := by
   have : ‖(μ n : ℂ)‖ ≤ 1 := by simpa using mod_cast abs_moebius_le_one (n := n)
   calc ‖c n * μ n‖ = ‖c n‖ * ‖(μ n : ℂ)‖ := norm_mul _ _
-    _ ≤ 1 * 1 := by gcongr; exacts [hc n, this]
+    _ ≤ 1 * 1 := by gcongr <;> first | exact hc n | exact this
     _ = 1 := one_mul 1
 
 /-- `1/L`: the coefficients `χ(n)μ(n)` give `Γ_j(s)/L(s,χ)` for `Re s > 1`. -/
@@ -333,21 +336,22 @@ lemma two_mul_gaussianTheta (t : ℝ) {Φ : ZMod q → ℂ} {S : ℂ}
   set f : ℤ → ℂ := fun n ↦ Φ n * gaussianMonomial j (n * t)
   -- `f (-n) = f n`: the signs `(-1)^j` of `Φ` and of `w` cancel
   have h_neg (n : ℤ) : f (-n) = f n := by
-    have hw : gaussianMonomial j ((-n : ℤ) * t) = (-1) ^ j.val * gaussianMonomial j (n * t) := by
+    have hw : gaussianMonomial j (-(n : ℝ) * t) = (-1) ^ j.val * gaussianMonomial j (n * t) := by
       fin_cases j <;> simp [gaussianMonomial]
     simp only [f, Int.cast_neg, h_parity, hw]
+    push_cast
     have : ((-1 : ℂ) ^ j.val) * (-1) ^ j.val = 1 := by rw [← mul_pow]; simp
     linear_combination (Φ n * gaussianMonomial j (n * t)) * this
   -- `ℤ = ℕ ⊔ (-ℕ-1)`, and `f(-(n+1)) = f(n+1)`
   have hs := h_sum.summable
   have h1 : Summable fun n : ℕ ↦ f n := hs.comp_injective Nat.cast_injective
-  have h2 : Summable fun n : ℕ ↦ f (-n - 1) := hs.comp_injective (by
+  have h2 : Summable fun n : ℕ ↦ f (-(n + 1)) := hs.comp_injective (by
     intro m n h; simpa using h)
   have h_split := tsum_of_nat_of_neg_add_one h1 h2
-  have h_shift (n : ℕ) : f (-(n : ℤ) - 1) = f ((n + 1 : ℕ) : ℤ) := by
-    rw [show -(n : ℤ) - 1 = -((n + 1 : ℕ) : ℤ) by push_cast; ring, h_neg]
+  have h_shift (n : ℕ) : f (-((n : ℤ) + 1)) = f ((n + 1 : ℕ) : ℤ) := by
+    rw [show -((n : ℤ) + 1) = -((n + 1 : ℕ) : ℤ) by push_cast; ring, h_neg]
   have h0 : f 0 = 0 := by simp [f, h_zero]
-  rw [← h_sum.tsum_eq, h_split, tsum_congr h_shift, tsum_eq_zero_add h1]
+  rw [← h_sum.tsum_eq, h_split, tsum_congr h_shift, h1.tsum_eq_zero_add]
   simp only [gaussianTheta, tsum_pnat_eq_tsum_succ (f := fun n : ℕ ↦ Φ n * gaussianMonomial j (n * t))]
   simp [f, h0]
   ring
@@ -405,7 +409,7 @@ lemma hasSum_mul_gaussianMonomial_of_classes (Φ : ZMod q → ℂ) {S : ZMod q �
     -- the class of `a` is the image of the injection `m ↦ a.val + q m`
     have hq0 : (q : ℤ) ≠ 0 := by exact_mod_cast NeZero.ne q
     have hg : Function.Injective (fun m : ℤ ↦ (a.val : ℤ) + q * m) := fun m m' h ↦ by
-      simpa [hq0] using h
+      simpa [NeZero.ne q] using h
     have h_off : ∀ n ∉ Set.range (fun m : ℤ ↦ (a.val : ℤ) + q * m),
         (if (n : ZMod q) = a then Φ n * gaussianMonomial j (n * t) else 0) = 0 := by
       intro n hn
@@ -421,7 +425,7 @@ lemma hasSum_mul_gaussianMonomial_of_classes (Φ : ZMod q → ℂ) {S : ZMod q �
       rw [Int.mul_ediv_cancel' h_dvd]
       ring
     rw [← hg.hasSum_iff h_off]
-    refine ((h_class a).mul_left (Φ a)).congr_fun fun m ↦ ?_
+    refine ((Complex.hasSum_ofReal.2 (h_class a)).mul_left (Φ a)).congr_fun fun m ↦ ?_
     -- `a.val + q m` lies in the class of `a`, and `(m + a.val/q)(q t) = (a.val + q m) t`
     have h_cls : ((((a.val : ℤ) + q * m : ℤ)) : ZMod q) = a := by
       push_cast
@@ -511,7 +515,7 @@ theorem norm_thetaSeries_inv (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) = (-1) ^ 
       norm_star]
     have : √(q : ℝ) * √q = q := Real.mul_self_sqrt hq.le
     field_simp
-    nlinarith [this]
+    nlinarith [this, Real.sq_sqrt hq.le, norm_nonneg (gaussianTheta j (fun n : ℕ ↦ χ n) u)]
   have hA : ‖gaussianTheta j (fun n : ℕ ↦ χ n) (q * t)⁻¹‖ =
       √q * (t * ‖gaussianTheta j (fun n : ℕ ↦ χ n) t‖) := by
     rw [h_dual, gaussianTheta_poisson_summation hχ_ne hχ_parity ht]
@@ -520,8 +524,8 @@ theorem norm_thetaSeries_inv (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) = (-1) ^ 
     have := Real.mul_self_sqrt ht.le
     field_simp
     nlinarith [this]
-  rw [norm_thetaSeries, norm_thetaSeries, hA, ← mul_assoc, ← mul_assoc, h_scale]
-  ring_nf
+  rw [norm_thetaSeries, norm_thetaSeries, hA, ← h_scale]
+  ring
 
 /-- For `χ ≠ 1` of parity `j`: `|∑_{n≥1} χ(n) w(nt)| ≤ 3 q e e^{-t}` for **all** `t > 0` (trivial bound
 for `t ≥ 1`; for `t ≤ 1` pass to the Fourier coefficients, of modulus `≤ 1`, at `1/(qt)`). -/
@@ -537,16 +541,16 @@ lemma norm_gaussianTheta_char_le (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) = (-1
         nlinarith [Real.exp_pos (-t)]
   · have h_dft (n : ℕ) : ‖𝓕⁻ χ n‖ ≤ 1 := by
       have hq0 : (q : ℝ) ≠ 0 := NeZero.ne _
-      have h_sum : ‖∑ a : ZMod q, χ a * stdAddChar (a * n)‖ ≤ q := by
+      have h_sum : ‖∑ a : ZMod q, χ a * stdAddChar (a * (n : ZMod q))‖ ≤ q := by
         refine (norm_sum_le _ _).trans ?_
-        calc ∑ a : ZMod q, ‖χ a * stdAddChar (a * n)‖ ≤ ∑ _a : ZMod q, (1 : ℝ) :=
+        calc ∑ a : ZMod q, ‖χ a * stdAddChar (a * (n : ZMod q))‖ ≤ ∑ _a : ZMod q, (1 : ℝ) :=
               Finset.sum_le_sum fun a _ ↦ by simpa [AddChar.norm_apply] using χ.norm_le_one a
           _ = q := by simp
-      have key : ‖(q : ℂ)⁻¹ • ∑ a : ZMod q, χ a * stdAddChar (a * n)‖ ≤ 1 := by
+      have key : ‖(q : ℂ)⁻¹ • ∑ a : ZMod q, χ a * stdAddChar (a * (n : ZMod q))‖ ≤ 1 := by
         rw [norm_smul, norm_inv, Complex.norm_natCast]
-        calc (q : ℝ)⁻¹ * ‖∑ a : ZMod q, χ a * stdAddChar (a * n)‖ ≤ (q : ℝ)⁻¹ * q := by gcongr
+        calc (q : ℝ)⁻¹ * ‖∑ a : ZMod q, χ a * stdAddChar (a * (n : ZMod q))‖ ≤ (q : ℝ)⁻¹ * q := by gcongr
           _ = 1 := inv_mul_cancel₀ hq0
-      simpa [invDFT_apply, ZMod.card] using key
+      simpa [invDFT_apply, ZMod.card, mul_comm] using key
     have h_pos : 0 < (q * t)⁻¹ := inv_pos.2 (mul_pos (by positivity) ht)
     refine le_of_mul_le_mul_left ?_ ht
     calc t * ‖gaussianTheta j (fun n : ℕ ↦ χ n) t‖
@@ -556,9 +560,7 @@ lemma norm_gaussianTheta_char_le (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) = (-1
       _ ≤ 3 * rexp (1 - t) / (q * t)⁻¹ := by
           gcongr
           have : (q * t)⁻¹ ≥ 0 := h_pos.le
-          have h1 : (q * t)⁻¹ ≥ 1 - t := by
-            have : (q * t)⁻¹ * (q * t) = 1 := inv_mul_cancel₀ (by positivity)
-            nlinarith [mul_pos (by positivity : (0:ℝ) < q) ht, sq_nonneg (t - 1)]
+          have h1 : (q * t)⁻¹ ≥ t - 1 := by linarith
           linarith
       _ = t * (3 * q * rexp 1 * rexp (-t)) := by simp [sub_eq_add_neg, Real.exp_add, field]
 
