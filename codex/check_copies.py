@@ -8,7 +8,8 @@ pre=sys.argv[1]
 for d,_,fs in os.walk(R):
     for f in sorted(fs):
         p=os.path.join(d,f); r=os.path.relpath(p,R)
-        if f.endswith('.lean') and r.startswith(pre):
+        if f.endswith('.lean') and r.startswith(pre) and not os.path.exists(os.path.join(O,r)): print(f"{r:52} new file, no original; paper {'ok' if os.path.exists(p[:-5]+'_paper.md') else 'MISSING'}")
+        elif f.endswith('.lean') and r.startswith(pre):
             a=body(p); o=set(body(os.path.join(O,r))); 
             print(f"{r:52} {len(a):4}L copied-lines {100*sum(x in o for x in a)//max(1,len(a)):3}% paper {'ok' if os.path.exists(p[:-5]+'_paper.md') else 'MISSING'}")
 # import cycles, new file else original
