@@ -12,7 +12,6 @@ are limits `(z - ρ) f'/f → ord_ρ f` read off from the factorisation `f = (z 
 noncomputable section
 
 open ArithmeticFunction DirichletCharacter Complex Finset Filter MeasureTheory Nat Real Topology
-  vonMangoldt
 
 namespace New
 
@@ -48,7 +47,8 @@ lemma one_sub_chiK_mem_Icc (n : ℕ) : 1 - (chiK d n : ℝ) ∈ Set.Icc (0 : ℝ
   simpa [chiK_eq_legendreSym] using one_sub_legendreSym_mem_Icc d n
 
 lemma lambdaKResidueClass_nonneg (n : ℕ) : 0 ≤ lambdaKResidueClass d q n := by
-  rw [lambdaKResidueClass, ite_nonneg]
+  rw [lambdaKResidueClass]
+  refine ite_nonneg ?_ ?_
   exacts [mul_nonneg vonMangoldt_nonneg (one_sub_legendreSym_mem_Icc d n).1, le_rfl]
 
 variable {d q} in
@@ -71,7 +71,7 @@ lemma lambdaKResidueClass_le_two_mul (n : ℕ) : lambdaKResidueClass d q n ≤ 2
 lemma sum_log_eq_sum_vonMangoldt_mul_div (N : ℕ) :
     ∑ m ∈ Ioc 0 N, Real.log m = ∑ k ∈ Ioc 0 N, Λ k * ((N / k : ℕ) : ℝ) := by
   induction N with
-  | zero => simp
+  | zero => simp [Finset.Ioc_self]
   | succ N ih =>
     have hstep (k : ℕ) : Λ k * (((N + 1) / k : ℕ) : ℝ) =
         Λ k * ((N / k : ℕ) : ℝ) + if k ∣ N + 1 then Λ k else 0 := by
@@ -90,7 +90,7 @@ lemma sum_log_eq_sum_vonMangoldt_mul_div (N : ℕ) :
 /-- Mertens: `∑_{n ≤ N} Λ(n)/n ≤ 2 log N`. -/
 lemma sum_vonMangoldt_div_le (N : ℕ) : ∑ n ∈ Ioc 0 N, vonMangoldt n / n ≤ 2 * Real.log N := by
   rcases N.eq_zero_or_pos with rfl | hN
-  · simp
+  · simp [Finset.Ioc_self]
   have hN' : (0 : ℝ) < N := Nat.cast_pos.2 hN
   have hterm : ∀ k ∈ Ioc 0 N, (N : ℝ) * (Λ k / k) ≤ 2 * (Λ k * ((N / k : ℕ) : ℝ)) := by
     intro k hk
@@ -400,7 +400,7 @@ lemma lambdaKResidueClass_eq_charMean (n : ℕ) :
   · have hsum : ∑ ψ : DirichletCharacter ℂ q, ψ n = (φ q : ℂ) := by
       rw [h]
       simp only [map_one, sum_const, card_univ, nsmul_eq_mul, mul_one]
-      rw [← Nat.card_eq_fintype_card,
+      rw [Finset.card_univ, ← Nat.card_eq_fintype_card,
         DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q]
     rw [hsum, inv_mul_cancel_left₀ h_phi]
     push_cast
@@ -495,6 +495,7 @@ lemma integral_primeRemainder (hd : d ≠ 2) (h_cop : q.Coprime d) {s : ℂ} (hs
   have h01 := Integrable.sub (hstep_int 0) (hstep_int 1)
   have h23 := Integrable.add (Integrable.const_mul h_id (φ q : ℂ)⁻¹)
     (Integrable.const_mul h_one (c : ℂ))
+  simp only [Pi.sub_def, Pi.add_def] at h01 h23
   simp_rw [h_split]
   rw [integral_sub h01 h23, integral_sub (hstep_int 0) (hstep_int 1),
     integral_add (Integrable.const_mul h_id _) (Integrable.const_mul h_one _),
@@ -554,9 +555,11 @@ lemma tendsto_sub_mul_deriv_div_order {f : ℂ → ℂ} {ρ : ℂ} (hf : Analyti
   have hfz : f z = (z - ρ) ^ m * g z := by simpa [← hm, smul_eq_mul] using hz.self_of_nhds
   have hd : HasDerivAt f ((m : ℂ) * (z - ρ) ^ (m - 1) * g z + (z - ρ) ^ m * deriv g z) z := by
     have h1 : HasDerivAt (fun w : ℂ ↦ (w - ρ) ^ m) ((m : ℂ) * (z - ρ) ^ (m - 1)) z := by
-      simpa using ((hasDerivAt_id z).sub_const ρ).pow m
+      exact ((hasDerivAt_pow m (z - ρ)).comp z ((hasDerivAt_id z).sub_const ρ)).congr_deriv
+        (by simp)
     refine (h1.mul hgz.differentiableAt.hasDerivAt).congr_of_eventuallyEq ?_
-    simpa [← hm, smul_eq_mul] using hz
+    filter_upwards [hz] with x hx
+    simpa [← hm, smul_eq_mul] using hx
   have hpow : (z - ρ) * ((m : ℂ) * (z - ρ) ^ (m - 1)) = (m : ℂ) * (z - ρ) ^ m := by
     cases m with
     | zero => simp
