@@ -1114,3 +1114,17 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** permutations of roots; finite test sets; orbit polynomial + primitive element + compactness
 - **Literature:** Artin, Galois Theory (memory)
 - **Sorries:** 0 (not compiled)
+
+### src/Lib/ClassField/Places/DecompositionCyclotomic.lean  (chunk Q004)
+- **Original exports:** closedness of `decompGroup`/`inertiaGroup`, `decompGroup.val_smul`, root-of-unity separation, `cyclotomicCharMod_*`, `IsFrob.cyclotomicCharMod_eq`/`cyclotomicChar_eq`, `rootPowHom`, `cycloGalGroup`, `cycloField`, `cyclotomicCharMod_surjective`
+- **New exports:** all same names and statements
+- **Model:** values on roots of unity; geometric sum for separation mod a prime; conjugate roots
+- **Literature:** Washington ch. 2 (memory)
+- **Sorries:** 0 (not compiled)
+
+### src/Lib/ClassField/Places/ValuationSubrings.lean  (chunk Q004)
+- **Original exports:** `Cohomology.centrePrime` and lemmas, `IsPlaceOver.*`, `ratPlace`, `exists_rat_place_of_prime`, `exists_isPlaceOver_of_val_ne_one`, `finite_ramified`, `placeOfEmb`, `inducedPrime`, `complexToCp`, `placeOfEmbExtension`, `adeleExtension`, `weightEmbedding`, `FinPlace.ncard_mul_ramificationIdx_mul_inertiaDeg`
+- **New exports:** all same names and statements; new `Cohomology.valuation_le_one_of_monic`, `Cohomology.valuation_le_one_of_isIntegral_int`; `centrePrime` is now defined by its carrier
+- **Model:** divisibility by a prime; differences of conjugates for ramification; congruences for the p-adic extension
+- **Literature:** Neukirch I §8–9, II §8 (memory)
+- **Sorries:** 0 (not compiled)
