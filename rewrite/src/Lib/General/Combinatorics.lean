@@ -132,6 +132,7 @@ lemma New.card_submodule_finrank (k V : Type*) [Field k] [Finite k] [AddCommGrou
       (Nat.card {s : Fin j → W // LinearIndependent k s} : ℤ) =
         qFalling (Nat.card k) (Module.finrank k W) j := by
     intro W _ _ _ hW
+    have : Finite W := Module.finite_of_finite k
     rw [card_linearIndependent hW, qFalling, ← Fin.prod_univ_eq_prod_range, Nat.cast_prod]
     refine prod_congr rfl fun i _ ↦ ?_
     rw [Nat.cast_sub (Nat.pow_le_pow_right Fintype.card_pos (by omega)),
@@ -269,7 +270,8 @@ lemma New.Variety.finsum_image_eq_zero_of_fibers {T C : Type*} {S : Set T} (hS :
   set n : C → ℕ := fun c ↦ #(S.filter fun s ↦ ψ s = c) with hn
   have hcard : ∀ t, Nat.card {s ∈ (S : Set T) | ψ s = ψ t} = n (ψ t) := by
     intro t
-    rw [hn, ← Nat.card_eq_finsetCard]
+    simp only [hn]
+    rw [← Nat.card_eq_finsetCard]
     exact Nat.card_congr (Equiv.subtypeEquivRight (by simp))
   have npos : ∀ t ∈ S, (n (ψ t) : ℂ) ≠ 0 := fun t ht ↦
     Nat.cast_ne_zero.2 (card_ne_zero.2 ⟨t, by simp [ht]⟩)
@@ -408,7 +410,7 @@ lemma sum_det_updateRow_mul {n A : Type*} [Fintype n] [DecidableEq n] [CommRing 
     ∑ i, (M.updateRow i fun j ↦ M i j * d j).det = M.det * ∑ j, d j := by
   have cof : ∀ i (w : n → A), (M.updateRow i w).det = ∑ j, M.adjugate j i * w j := by
     intro i w
-    rw [← cramer_transpose_apply, cramer_eq_adjugate_mulVec, adjugate_transpose]
+    rw [← cramer_transpose_apply, cramer_eq_adjugate_mulVec, ← adjugate_transpose]
     rfl
   simp only [cof]
   rw [Finset.sum_comm, mul_sum]
@@ -464,7 +466,8 @@ lemma sum_lagrange_smul_rootCoeffEval {K : Type} [Field K] (l : Fin a → ℕ) (
       ext k j : 1
       by_cases hk : k = i
       · subst hk
-        simp [hx, hA, mul_pow, mul_comm]
+        simp [hx, hA, mul_pow]
+        try ring
       · simp [updateRow_ne hk, hx, hA, hk]
     have detx : (vandermonde x).det =
         aeval (X * C (r i)) (Lagrange.basis univ r i) • V.det := by
@@ -621,13 +624,13 @@ lemma map_prod_rootCoeffEval_eq_zero {ι S K R J A : Type*} [Fintype ι] [Fintyp
         refine sum_congr rfl fun d _ ↦ ?_
         simp only [prod_mul_distrib, Pi.smul_apply, Algebra.smul_def, map_prod, map_pow, hT,
           Finset.prod_apply]
-      rw [at_α, Pi.zero_apply, ← hL α, gen, map_sum, hP, map_sum]
+      rw [at_α, Pi.zero_apply, ← hL α, gen, map_sum, map_sum]
       refine sum_congr rfl fun d _ ↦ ?_
       rw [MvPolynomial.aeval_monomial, Finsupp.prod_fintype _ _ fun _ ↦ pow_zero _, map_smul,
         smul_eq_mul, Algebra.algebraMap_self_apply, mul_comm]
       simp [hexpo]
     have P0 : P = 0 := hc.eq_zero_of_aeval_eq_zero P P_eval
-    have := congrArg (MvPolynomial.coeff (expo d₀)) P0
+    have := congrArg (·.coeff (expo d₀)) P0
     simpa [hP, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial, expo_inj.eq_iff] using this
   -- expand each `q σ` in the elementary functions
   set g : Fin a → Fin (a + 1) := fun k ↦ ⟨a - k, by omega⟩ with hg
@@ -640,7 +643,6 @@ lemma map_prod_rootCoeffEval_eq_zero {ι S K R J A : Type*} [Fintype ι] [Fintyp
     refine sum_congr rfl fun m _ ↦ ?_
     rw [zsmul_eq_mul]
     congr 1
-    · simp
     refine prod_congr rfl fun k _ ↦ ?_
     congr 1
     rw [Multiset.prod_X_sub_C_coeff _ (by rw [hx]; exact k.2.le), hx]

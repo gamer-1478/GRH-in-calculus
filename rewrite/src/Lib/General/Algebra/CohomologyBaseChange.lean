@@ -66,7 +66,7 @@ lemma finrank_cycles {K : Type*} [Field K] (X : MatComplex K) (n : ℕ) :
   rw [add_comm]
   exact h
 
-lemma finrank_cycles_baseChange {K L : Type*} [Field K] [Field L] (φ : K →+* L)
+lemma finrank_cycles_baseChange {K L : Type} [Field K] [Field L] (φ : K →+* L)
     (X : MatComplex K) (n : ℕ) :
     Module.finrank L ((X.baseChange φ).cycles n) = Module.finrank K (X.cycles n) := by
   have h1 := finrank_cycles X n

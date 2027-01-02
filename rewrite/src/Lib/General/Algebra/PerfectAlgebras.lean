@@ -35,7 +35,7 @@ attribute [instance] PerfectAlg.commRing PerfectAlg.algebra PerfectAlg.perfect
 variable {S : Type} [CommRing S] [ThePrime p]
 
 lemma coe_frobPow_one (hp : (p : S) = 0) : ⇑(frobPow hp 1) = fun x : S ↦ x ^ p := by
-  funext x; simp [frobPow]
+  funext x; simp [frobPow]; rfl
 
 lemma bijective_frobPow_one (hp : (p : S) = 0) [PerfectRing S p] : Bijective (frobPow hp 1) := by
   simpa only [coe_frobPow_one] using PerfectRing.bijective_frobenius

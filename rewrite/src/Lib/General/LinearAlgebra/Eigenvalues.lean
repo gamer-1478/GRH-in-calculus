@@ -1,4 +1,5 @@
 import Lib.General.Groups.CongruenceSubgroups
+import Lib.General.LinearAlgebra.HermitianMatrices
 
 /-!
 # Eigenvalues: power sums, common eigenvectors, trace identities, Amitsur, Sylvester
@@ -87,7 +88,8 @@ lemma eq_zero_of_forall_sum_mul_pow {K ι : Type*} [Field K] [Fintype ι] {x : �
   have hi := all (∏ j ∈ Finset.univ.erase i, (X - C (x j)))
   rw [Finset.sum_eq_single i] at hi
   · refine (mul_eq_zero.1 hi).resolve_right ?_
-    rw [eval_prod, Finset.prod_ne_zero_iff]
+    rw [eval_prod]
+    refine Finset.prod_ne_zero_iff.2 ?_
     intro j hj
     rw [eval_sub, eval_X, eval_C, sub_ne_zero]
     exact fun e ↦ (Finset.mem_erase.1 hj).1 (hx e).symm
@@ -172,7 +174,9 @@ lemma New.trace_eq_rank_of_isIdempotentElem {k n : Type*} [Field k] [Fintype n] 
     simp only [AddSubmonoidClass.coe_finset_sum, SetLike.val_smul, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul, v, Matrix.mulVec_single_one, Matrix.col_apply] at h
     rw [Matrix.mul_apply, ← h]
-    exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
+    exact Finset.sum_congr rfl fun j _ ↦ by
+      simp only [B, C, v, Matrix.of_apply, Matrix.mulVec_single_one]
+      ring
   have hpB : p * B = B := by
     ext i j
     obtain ⟨w, hw⟩ := (β j).2
@@ -768,7 +772,7 @@ namespace New
 variable {B A n Λ : Type*} [CommRing B] [CommRing A] [Fintype n] [DecidableEq n] [Algebra B A]
   [Ring Λ] [Algebra B Λ] (ρ : Λ →ₐ[B] Matrix n n A)
 
-open Polynomial Matrix
+open Polynomial Matrix Pointwise
 
 /-- Cayley–Hamilton: if the characteristic polynomials have coefficients in `B`, the adjugate of
 `ρ w` comes from `Λ`. -/
@@ -805,7 +809,7 @@ lemma det_one_sub_smul_map_C (M : Matrix n n A) (u : A[X]) :
   have e : (eval₂RingHom (C : A →+* A[X]) u).mapMatrix (1 - (X : A[X]) • M.map C)
       = 1 - u • M.map C := by
     ext i j
-    by_cases h : i = j <;> simp [h, Matrix.one_apply]
+    by_cases h : i = j <;> simp [h, Matrix.one_apply] <;> ring
   rw [← e, ← RingHom.map_det]
   rfl
 
@@ -840,8 +844,8 @@ lemma amitsur_charpoly_mem_of_span
     have h : (X : A[X]) • Φ (β * (X * μ))
         = ((X : A[X]) • Φ β) * ((X : A[X]) • Φ μ) := by
       rw [map_mul, map_mul, ΦX, smul_X, smul_mul_assoc]
-    rw [map_sub, map_add, smul_sub, smul_add, h]
-    noncomm_ring
+    rw [map_sub, map_add, smul_sub, smul_add, h, sub_mul, one_mul, mul_sub, mul_one]
+    abel
   have factor_good : ∀ (s : Λ), s ∈ S → ∀ (b : B) (m : ℕ),
       δ (X ^ m * C (b • s)) ∈ T := by
     intro s hs b m
@@ -855,7 +859,7 @@ lemma amitsur_charpoly_mem_of_span
       have map_b : (ρ (b • s)).map C = (C (algebraMap B A b) : A[X]) • (ρ s).map C := by
         rw [map_smul]
         ext i j : 1
-        rw [map_apply, smul_apply, smul_apply, map_apply, Algebra.smul_def, C_mul, smul_eq_mul]
+        rw [map_apply, Matrix.smul_apply, Matrix.smul_apply, map_apply, Algebra.smul_def, C_mul, smul_eq_mul]
       have h : (X : A[X]) • Φ (X ^ m * C (b • s))
           = (X ^ (m + 1) * C (algebraMap B A b)) • (ρ s).map C := by
         rw [ΦXpow, ΦC, map_b, smul_smul, smul_smul, ← pow_succ']
@@ -881,9 +885,11 @@ lemma amitsur_charpoly_mem_of_span
         ext a c
         simp only [RingHom.mapMatrix_apply, map_apply, Matrix.sub_apply, Matrix.add_apply,
           Matrix.smul_apply, smul_eq_mul, map_sub, map_add, map_mul, π0, zero_mul, add_zero]
-      change π (δ (β + X ^ j * γ)) ∈ _
+      show δ (β + X ^ j * γ) ∈ T
+      have hβ' : δ β ∈ T := hβ
+      rw [hT, Subring.mem_comap] at hβ' ⊢
       rw [same]
-      exact hβ
+      exact hβ'
     | succ N ih =>
       intro j hj γ
       have IH := ih (j + 1) (by omega)
@@ -1048,7 +1054,7 @@ lemma isConj_diagonal_of_isRoot_charpoly {x : n ↪ ℂ} (hg : ∀ i : n, g.char
 /-- A subspace on which the form is positive cannot meet one on which it is not. -/
 lemma card_positive_le {s t : n → ℤˣ} (h_form : hᴴ * signMatrix s * h = signMatrix t) :
     Fintype.card {j // t j = 1} ≤ Fintype.card {i // s i = 1} := by
-  let E : ({j // t j = 1} → ℂ) →ₗ[ℂ] (n → ℂ) := Function.ExtendByZero.linearMap ℂ Subtype.val
+  let E : ({j // t j = 1} → ℂ) →ₗ[ℂ] (n → ℂ) := Function.ExtendByZero.linearMap ℂ ℂ Subtype.val
   let L : ({j // t j = 1} → ℂ) →ₗ[ℂ] ({i // s i = 1} → ℂ) :=
     LinearMap.funLeft ℂ ℂ Subtype.val ∘ₗ h.mulVecLin ∘ₗ E
   have form : ∀ (r : n → ℤˣ) (w : n → ℂ),
@@ -1069,7 +1075,7 @@ lemma card_positive_le {s t : n → ℤˣ} (h_form : hᴴ * signMatrix s * h = s
     have inside : ∀ j : {j // t j = 1}, w j = y j := fun j ↦
       Subtype.val_injective.extend_apply y 0 j
     have outside : ∀ i, t i ≠ 1 → w i = 0 := fun i hi ↦
-      Function.extend_apply' y 0 i fun ⟨j, hj⟩ ↦ hi (hj ▸ j.2)
+      Function.extend_apply' y (0 : n → ℂ) i fun ⟨j, hj⟩ ↦ hi (hj ▸ j.2)
     have pos : (star w ⬝ᵥ signMatrix t *ᵥ w).re = ∑ i, ‖w i‖ ^ 2 := by
       rw [form]
       refine Finset.sum_congr rfl fun i _ ↦ ?_

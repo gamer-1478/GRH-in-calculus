@@ -28,7 +28,7 @@ lemma cosetCoords_bijective : Function.Bijective (cosetCoords H) := by
     exact QuotientGroup.eq.2 fun i _ ↦ QuotientGroup.eq.1 (congrFun h i)
   · intro y
     choose g hg using fun i ↦ QuotientGroup.mk_surjective (y i)
-    exact ⟨(g : _ ⧸ _), funext hg⟩
+    exact ⟨QuotientGroup.mk g, funext fun i ↦ hg i⟩
 
 /-- In a finite product of groups, the index of a product of subgroups is the product of the
 indices; an infinite index is read as `0`. -/

@@ -139,9 +139,10 @@ lemma measure_smul_map_restrict_eq_smul_inv (μ : Measure Z) [SFinite μ] [μ.Is
   symm
   calc μ (π ⁻¹' K ∩ O) * ∫⁻ y, f y⁻¹ ∂η
       = ∫⁻ y, ∫⁻ z, f y⁻¹ * ind (z * y) ∂ν ∂η := by
-        rw [← lintegral_const_mul _ (hf.comp measurable_inv)]
+        rw [← lintegral_const_mul _ (f := fun y : G ↦ f y⁻¹) (hf.comp measurable_inv)]
         refine lintegral_congr fun y ↦ ?_
-        rw [lintegral_const_mul _ (hind.comp (measurable_mul_const y)), h_row, mul_comm]
+        rw [lintegral_const_mul _ (f := fun z : G ↦ ind (z * y)) (hind.comp (measurable_mul_const y)),
+          h_row, mul_comm]
     _ = ∫⁻ z, ∫⁻ y, f y⁻¹ * ind (z * y) ∂η ∂ν := lintegral_lintegral_swap h_F.aemeasurable
     _ = ∫⁻ z, ∫⁻ y, f (y⁻¹ * z) * ind y ∂η ∂ν := lintegral_congr h_col
     _ = ∫⁻ y, ∫⁻ z, f (y⁻¹ * z) * ind y ∂ν ∂η := lintegral_lintegral_swap h_H.aemeasurable
@@ -248,7 +249,7 @@ lemma inv_distribHaarChar_eq_relIndex_div (L : AddSubgroup A) (hL_open : IsOpen 
   set vL := (addHaar (L : Set A)).toReal
   set vN := (addHaar (((g • L : AddSubgroup A) : Set A) ∩ (L : Set A))).toReal
   set χ := (distribHaarChar A g : ℝ)
-  have hχ : χ ≠ 0 := by exact_mod_cast (distribHaarChar_pos (A := A) (g := g)).ne'
+  have hχ : χ ≠ 0 := NNReal.coe_ne_zero.mpr (distribHaarChar_pos (A := A) (g := g)).ne'
   have hvL : vL ≠ 0 :=
     (toReal_pos (hL_open.measure_ne_zero addHaar ⟨0, L.zero_mem⟩) hL_compact.measure_ne_top).ne'
   have hvN : vN ≠ 0 := right_ne_zero_of_mul (h1' ▸ hvL)
@@ -274,6 +275,7 @@ lemma map_addHaar_eq_smul_of_semiconj (μ : Measure B) [μ.IsAddHaarMeasure] {ν
   have hρν : ρ = ρ.addHaarScalarFactor ν • ν := isAddLeftInvariant_eq_smul _ _
   have hρψ : ρ.map ψ = c • ρ := by
     rw [hρν, Measure.map_smul, hν, smul_comm]
+    exact hψ.aemeasurable
   have hφ : φ = e.symm ∘ ψ ∘ e := by
     funext x
     rw [Function.comp_apply, Function.comp_apply, ← h_semiconj, e.symm_apply_apply]
@@ -283,7 +285,9 @@ lemma map_addHaar_eq_smul_of_semiconj (μ : Measure B) [μ.IsAddHaarMeasure] {ν
     rw [this, Measure.map_id]
   calc μ.map φ = (ρ.map ψ).map e.symm := by
         rw [hφ, hρ, Measure.map_map hψ he, Measure.map_map he' (hψ.comp he)]
-    _ = c • μ := by rw [hρψ, Measure.map_smul, h_back]
+    _ = c • μ := by
+      rw [hρψ, Measure.map_smul, h_back]
+      exact he'.aemeasurable
 
 lemma map_const_smul_eq_inv_distribHaarChar_smul {ν : Measure A} [ν.IsAddHaarMeasure] (a : G) :
     ν.map (fun x : A ↦ a • x) = (distribHaarChar A a)⁻¹ • ν := by
@@ -338,6 +342,7 @@ lemma genIndex_eq_relIndex_div [PolishSpace R] (L : AddSubgroup R) (hL_open : Is
     (hL_compact : IsCompact (L : Set R)) (u : Rˣ) :
     genIndex (u : R) = ((u • L).relIndex L : ℝ) / (L.relIndex (u • L) : ℝ) := by
   rw [genIndex_eq_inv_distribHaarChar, inv_distribHaarChar_eq_relIndex_div L hL_open hL_compact u]
+  norm_cast
 
 /-! ### Counting residues -/
 
@@ -355,8 +360,8 @@ lemma genIndex_eq_card (hO_open : IsOpen (O : Set R)) (hO_compact : IsCompact (O
   have h_one : L.relIndex (u • L) = 1 := relIndex_eq_one.2 h_le
   have h_span : (Ideal.span {(⟨u, ha⟩ : O)}).toAddSubgroup = (u • L).addSubgroupOf L := by
     ext x
-    rw [Submodule.mem_toAddSubgroup, Ideal.mem_span_singleton', mem_addSubgroupOf,
-      mem_smul_pointwise_iff_exists]
+    rw [Submodule.mem_toAddSubgroup, Ideal.mem_span_singleton', mem_addSubgroupOf]
+    show _ ↔ ∃ y ∈ L, u • y = (x : R)
     constructor
     · rintro ⟨r, hr⟩
       refine ⟨r, r.2, ?_⟩
@@ -374,7 +379,7 @@ lemma genIndex_det_eq_one (hO_open : IsOpen (O : Set R)) (hO_compact : IsCompact
     {V : GL n R} (hV : V ∈ intGL n O) : genIndex V.val.det = 1 := by
   have h_det_mem (M : Matrix n n R) (hM : ∀ i j, M i j ∈ O) : M.det ∈ O := by
     rw [Matrix.det_apply]
-    exact sum_mem fun σ _ ↦ O.toAddSubgroup.zsmul_mem (prod_mem fun i _ ↦ hM _ _) _
+    exact sum_mem fun σ _ ↦ O.toAddSubgroup.zsmul_mem (O.prod_mem fun i _ ↦ hM _ _) _
   have h1 : V.val.det ∈ O := h_det_mem _ (mem_intGL.1 hV).1
   have h2 : (V⁻¹).val.det ∈ O := h_det_mem _ (mem_intGL.1 hV).2
   set u : Rˣ := Matrix.GeneralLinearGroup.det V
@@ -384,7 +389,7 @@ lemma genIndex_det_eq_one (hO_open : IsOpen (O : Set R)) (hO_compact : IsCompact
     exact h2
   have h_stab : u • O.toAddSubgroup = O.toAddSubgroup := by
     ext x
-    rw [mem_smul_pointwise_iff_exists]
+    show (∃ y ∈ O.toAddSubgroup, u • y = x) ↔ x ∈ O.toAddSubgroup
     constructor
     · rintro ⟨r, hr, rfl⟩
       exact O.mul_mem h1 hr
@@ -401,7 +406,14 @@ lemma distribHaarChar_eq_one_of_mem_intGL (hO_open : IsOpen (O : Set R))
   set L : AddSubgroup (n → R) := (intVectors O n).toAddSubgroup with hL
   have h_stab : k⁻¹ • L = L := by
     ext v
-    rw [mem_inv_pointwise_smul_iff]
+    have h_mem : v ∈ k⁻¹ • L ↔ k • v ∈ L := by
+      show (∃ w ∈ L, k⁻¹ • w = v) ↔ _
+      constructor
+      · rintro ⟨w, hw, rfl⟩
+        rwa [smul_inv_smul]
+      · intro h
+        exact ⟨k • v, h, inv_smul_smul k v⟩
+    rw [h_mem]
     exact mulVec_mem_intVectors_iff hk
   have h := distribHaarChar_eq_one_of_smul_eq (A := n → R) L (isOpen_intVectors hO_open)
     (isCompact_pi_infinite fun _ ↦ hO_compact) h_stab
@@ -487,7 +499,7 @@ variable {A : Type*} [CommRing A] {R : Subring A} {n : Type*} [Fintype n] [Decid
 /-- By the Leibniz formula. -/
 lemma IsIntMatrix.det_mem {M : Matrix n n A} (hM : IsIntMatrix R M) : M.det ∈ R := by
   rw [Matrix.det_apply]
-  exact sum_mem fun σ _ ↦ R.toAddSubgroup.zsmul_mem (prod_mem fun i _ ↦ hM _ _) _
+  exact sum_mem fun σ _ ↦ R.toAddSubgroup.zsmul_mem (R.prod_mem fun i _ ↦ hM _ _) _
 
 /-- Each cofactor is the determinant of an integral matrix. -/
 lemma IsIntMatrix.adjugate {M : Matrix n n A} (hM : IsIntMatrix R M) :
@@ -539,10 +551,11 @@ lemma genIndex_star [hR : IsAdelic R] (a : A) : genIndex (star a) = genIndex a :
   let σ : A ≃+ A := starAddEquiv
   have h_image (b : Aˣ) : (star b • L).map σ.toAddMonoidHom = b • L := by
     ext x
-    rw [mem_map, mem_smul_pointwise_iff_exists]
+    rw [mem_map]
+    show _ ↔ ∃ r ∈ L, b • r = x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      obtain ⟨r, hr, rfl⟩ := (mem_smul_pointwise_iff_exists _ _ _).1 hy
+      obtain ⟨r, hr, rfl⟩ := hy
       refine ⟨star r, hR.star_mem hr, ?_⟩
       show (b : A) * star r = star (star (b : A) * r)
       rw [star_mul', star_star]

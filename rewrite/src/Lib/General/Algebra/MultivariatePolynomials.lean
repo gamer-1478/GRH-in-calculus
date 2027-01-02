@@ -19,7 +19,7 @@ lemma New.pderiv_comm {σ A : Type*} [CommRing A] (a b : σ) (p : MvPolynomial �
   | mul_X p i hp =>
     classical
     simp [Derivation.leibniz, hp, pderiv_X, Pi.single_apply, apply_ite]
-    ring
+    split_ifs <;> ring
 
 section PolynomialSpan
 
@@ -42,9 +42,9 @@ lemma New.mem_rename_range_mul {ι κ κ' : Type*} (p : κ → ι) (q : κ' → 
       hP (fun a ha b hb ↦ ?_) fun x y hx hy ↦ by rw [add_mul]; exact add_mem hx hy
     rcases h_cover i with ⟨k, rfl⟩ | ⟨k, rfl⟩
     · rw [mul_right_comm]
-      exact Submodule.mul_mem_mul (mul_mem ha ⟨X k, rename_X _ _⟩) hb
+      exact Submodule.mul_mem_mul (Subalgebra.mul_mem _ ha ⟨X k, rename_X _ _⟩) hb
     · rw [mul_assoc]
-      exact Submodule.mul_mem_mul ha (mul_mem hb ⟨X k, rename_X _ _⟩)
+      exact Submodule.mul_mem_mul ha (Subalgebra.mul_mem _ hb ⟨X k, rename_X _ _⟩)
 
 end PolynomialSpan
 
@@ -207,8 +207,7 @@ lemma New.monomial_mul_bind₁_mem_of_weight_le {K ι : Type} [Field K] [Fintype
           * (monomial β 1 * bind₁ (fun u : ι ↦ X u ^ κ u - g u) (monomial γ 1))
         = (g u).coeff δ • (monomial (δ + β) 1
           * bind₁ (fun u : ι ↦ X u ^ κ u - g u) (monomial γ 1)) := by
-      rw [← smul_mul_assoc, smul_monomial, ← mul_assoc, monomial_mul, smul_eq_mul, mul_one,
-        mul_one]
+      rw [← smul_mul_assoc, smul_monomial, ← mul_assoc, monomial_mul, smul_eq_mul, mul_one]
     rw [e]
     have hlt : weight (fun u : ι ↦ (κ u : ℝ))⁻¹ (δ + β)
         < 1 + weight (fun u : ι ↦ (κ u : ℝ))⁻¹ β := by
@@ -228,7 +227,7 @@ theorem New.exists_le_weight_of_mem_vanishingIdeal_pow {K ι S : Type} [Field K]
   classical
   by_contra! low
   let ψ : ι → MvPolynomial ι K := fun u ↦ X u ^ κ u - g u
-  let Γ : Finset (ι →₀ ℕ) := (finite_of_degree_lt (α := ι) d).toFinset
+  let Γ : Finset (ι →₀ ℕ) := (finite_of_degree_lt (σ := ι) d).toFinset
   have memΓ (γ : ι →₀ ℕ) : γ ∈ Γ ↔ γ.degree < d := Set.Finite.mem_toFinset _
   let Box : Finset (ι →₀ ℕ) := Finset.univ.finsupp fun u ↦ Finset.range (κ u)
   have memBox (α : ι →₀ ℕ) : α ∈ Box ↔ ∀ u, α u < κ u := by
@@ -434,7 +433,7 @@ lemma New.exists_mem_colon_of_tangent {V S k : Type*} [CommRing V] [CommRing S] 
       have e : ev (s • c t + algebraMap V S (x t) • c s)
           = o s • ev (c t) + o t • ev (c s) := by
         funext j
-        simp [ev, o_eq]
+        simp [ev, o_eq, Algebra.smul_def]
       have h : ∑ j, (s • c t + algebraMap V S (x t) • c s) j * g j
           = s * t - algebraMap V S (x (s * t)) := by
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, mul_assoc,
@@ -502,7 +501,7 @@ lemma New.Variety.IsAbsIntegrallyClosedLocal.univariate_hensel {A : Type*} [Comm
         ((Finset.sup_lt_iff (WithBot.bot_lt_coe n)).2 fun k hk ↦ ?_)
       have := Finset.mem_Ico.1 hk
       exact (Polynomial.degree_C_mul_X_pow_le _ _).trans_lt
-        (by exact_mod_cast (by omega : n - k < n))
+        (WithBot.coe_lt_coe.2 (show n - k < n by omega))
   have Qmonic : Q.Monic := Polynomial.monic_X_pow_add hLow
   have Qdeg : Q.natDegree = n := by
     refine Polynomial.natDegree_eq_of_degree_eq_some ?_
@@ -573,7 +572,8 @@ lemma New.Variety.IsAbsIntegrallyClosedLocal.univariate_hensel {A : Type*} [Comm
         + ∑ k ∈ Finset.Ico 2 (n + 1),
             P.coeff k * P.coeff 0 ^ (k - 1) * (w : A) ^ (n - k)) := by
       simp [hQ, Low, Polynomial.eval_finsetSum]
-    rw [ev, mul_add, mul_add, t0, t1, t2, add_assoc]
+    rw [ev, mul_add, mul_add, t0, t1, t2]
+    ring
   rw [root, mul_zero] at scaled
   rw [expand]
   linear_combination scaled

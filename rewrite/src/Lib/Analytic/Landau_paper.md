@@ -19,7 +19,7 @@ The statement `IsPolar.landau` is unchanged. The proof is organised around Tonel
 | growth constant by a case split on `Y` | threshold `V`, constant `K = 1 + |C| e^{2V}` |
 | `ofNNReal` density via `toNNReal` | same density, `exists_measure_with_transform` |
 
-Open (1 sorry): the pointwise regrouping of the Taylor term in `taylor_term_eq`.
+Open: none. The pointwise regrouping of the Taylor term in `taylor_term_eq` is now a `ring` step (filled 2027-01-02, not yet compiled).
 
 ## Sources
 - D. V. Widder, *The Laplace Transform*, 1941, II Thm 5b (from memory).

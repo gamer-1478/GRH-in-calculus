@@ -134,7 +134,7 @@ instance : IsIntegrallyClosed (valRingCp p) := by
     rw [norm_mul, norm_pow, valRingCp.algebraMap_apply]
     exact (mul_le_of_le_one_left (by positivity) (P.coeff i).2).trans
       (pow_le_pow_right₀ h1.le (by omega))
-  rw [eq_neg_of_add_eq_zero_right hx, norm_neg, norm_pow] at hlow
+  rw [eq_neg_of_add_eq_zero_left hx, norm_neg, norm_pow] at hlow
   exact absurd hlow (not_le.2 (pow_lt_pow_right₀ h1 (by omega)))
 
 instance : Module.Flat (valRingCp p) ℂ_[p] :=
@@ -152,7 +152,7 @@ lemma _root_.Nat.Coprime.norm_natCast_eq_one (h_coprime : p.Coprime n) (F : Type
     exact_mod_cast hb
   have hsmall : ‖(p : ℚ_[p]) * (p.gcdA n : ℚ_[p])‖ < 1 := by
     rw [norm_mul]
-    exact (mul_le_of_le_one_right (norm_nonneg _) (hz _)).trans_lt (norm_p_lt_one (p := p))
+    exact (mul_le_of_le_one_right (norm_nonneg _) (hz _)).trans_lt (Padic.norm_p_lt_one (p := p))
   have key : ‖(n : ℚ_[p])‖ = 1 := by
     refine le_antisymm hn (le_of_not_gt fun hlt ↦ ?_)
     have : ‖(1 : ℚ_[p])‖ < 1 := by
@@ -334,13 +334,15 @@ def adicMap (h : I ≤ comap f J) : AdicCompletion I R →+* AdicCompletion J S 
   { toFun := F
     map_one' := ext_evalₐ fun n ↦ by rw [hF, map_one, map_one, map_one]
     map_mul' := fun x y ↦ ext_evalₐ fun n ↦ by simp only [hF, map_mul]
-    map_zero' := ext_evalₐ fun n ↦ by rw [hF, map_zero, map_zero, map_zero]
+    map_zero' := ext_evalₐ fun n ↦ by rw [hF, _root_.map_zero, _root_.map_zero, _root_.map_zero]
     map_add' := fun x y ↦ ext_evalₐ fun n ↦ by simp only [hF, map_add] }
 
 @[simp]
 lemma evalₐ_adicMap (h : I ≤ comap f J) (n : ℕ) (x : AdicCompletion I R) :
     evalₐ J n (adicMap f h x) = quotientMap (J ^ n) f (by grw [h, le_comap_pow]) (evalₐ I n x) := by
-  rw [← Adic.mk_digit I x n, quotientMap_mk]; exact Adic.evalₐ_ofDigits ..
+  rw [← Adic.mk_digit I x n, quotientMap_mk]
+  simp only [adicMap, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk]
+  exact Adic.evalₐ_ofDigits ..
 
 @[simp]
 lemma adicMap_algebraMap (h : I ≤ comap f J) (x : R) :
@@ -468,7 +470,7 @@ lemma pow_dvd_iff {n : ℕ} {y : R} :
 
 lemma eq_zero_of_forall_pow_dvd (h_dvd : ∀ n : ℕ, (π : AdicCompletion (span {π}) R) ^ n ∣ x) :
     x = 0 :=
-  ext_evalₐ fun n ↦ by rw [map_zero]; exact (pow_dvd_iff_evalₐ_eq_zero x n).1 (h_dvd n)
+  ext_evalₐ fun n ↦ by rw [_root_.map_zero]; exact (pow_dvd_iff_evalₐ_eq_zero x n).1 (h_dvd n)
 
 /-- Diagonal argument: the `n`-th digit of the limit is the `n`-th digit of the `n`-th term. -/
 lemma isAdicComplete :
@@ -498,7 +500,7 @@ lemma isSMulRegular_completion {n : ℕ} (h_reg : IsSMulRegular X n) :
       ∃ w : X, (n ^ k) • w = z := by
     rw [span_singleton_pow, Submodule.ideal_span_singleton_smul,
       Submodule.mem_smul_pointwise_iff_exists]
-    simp [← Nat.cast_pow, Nat.cast_smul_eq_nsmul]
+    simp only [← Nat.cast_pow, Nat.cast_smul_eq_nsmul, Submodule.mem_top, true_and]
   have kill (x : AdicCompletion (span {(n : R)}) X) (hx : n • x = 0) : x = 0 := by
     obtain ⟨a, rfl⟩ := AdicCompletion.mk_surjective (span {(n : R)}) X x
     refine AdicCompletion.ext fun k ↦ ?_
@@ -565,12 +567,12 @@ instance [IsPrecomplete I S] [Module.Finite S M] : IsPrecomplete I M := by
 lemma isHausdorff_of_injective_pi [IsHausdorff I F] {ι : Type*} (f : M →ₗ[S] ι → F)
     (hf : Function.Injective f) : IsHausdorff I M := by
   refine ⟨fun x hx ↦ hf ?_⟩
-  rw [map_zero]
+  rw [_root_.map_zero]
   funext i
   refine IsHausdorff.haus (I := I) inferInstance _ fun n ↦ SModEq.zero.2 ?_
   exact smul_top_le_comap_smul_top (I ^ n) (LinearMap.proj i ∘ₗ f) (SModEq.zero.1 (hx n))
 
-lemma isAdicComplete_of_free [IsAdicComplete I S] [Free S M] [Module.Finite S M] :
+lemma isAdicComplete_of_free [Nontrivial S] [IsAdicComplete I S] [Free S M] [Module.Finite S M] :
     IsAdicComplete I M := by
   have b := Module.finBasis S M
   have h := isHausdorff_of_injective_pi (F := S) I b.equivFun.toLinearMap b.equivFun.injective
@@ -772,11 +774,11 @@ lemma Lift.exists_adicBasis {I : Ideal S} {p z : S} (hI : I = Ideal.span {p, z})
       Submodule.comap (lapply i) (I ^ n • (⊤ : Submodule S S)) := by
     intro x hx
     have le₁ : I ^ (n + n) ≤ span {p ^ n, z ^ n} := by
-      rw [hI, span_insert, span_insert, ← span_singleton_pow, ← span_singleton_pow]
+      rw [hI, Ideal.span_insert, Ideal.span_insert, ← span_singleton_pow, ← span_singleton_pow]
       exact Ideal.sup_pow_add_le_pow_sup_pow
     have le₂ : span {p ^ n, z ^ n} ≤ I ^ n := by
-      rw [span_le, Set.insert_subset_iff, Set.singleton_subset_iff, hI]
-      exact ⟨pow_mem_pow (subset_span (by simp)) n, pow_mem_pow (subset_span (by simp)) n⟩
+      rw [Ideal.span_le, Set.insert_subset_iff, Set.singleton_subset_iff, hI]
+      exact ⟨pow_mem_pow (Ideal.subset_span (by simp)) n, pow_mem_pow (Ideal.subset_span (by simp)) n⟩
     have h := coef₃ n (show β x ∈ _ from smul_mono_left le₁ hx)
     have hi := (Adic.mem_smul_top_finsupp _ x).1 h i
     rw [Submodule.mem_comap, smul_eq_mul, mul_top]
@@ -837,7 +839,9 @@ lemma nsmulRange.map_mem (f : X →ₗ[S] Y) {n : ℕ} {x : X} :
 lemma nsmulRange.mem_span_pow_smul_top_iff {k : ℕ} {x : X} :
     x ∈ Ideal.span {(p : S)} ^ k • (⊤ : Submodule S X) ↔ x ∈ nsmulRange (p ^ k) X := by
   rw [span_singleton_pow, ideal_span_singleton_smul, ← Nat.cast_pow]
-  simp [mem_smul_pointwise_iff_exists, Nat.cast_smul_eq_nsmul]
+  simp only [mem_smul_pointwise_iff_exists, mem_top, true_and, ← Nat.cast_pow,
+    Nat.cast_smul_eq_nsmul, nsmulRange, AddSubgroup.mem_map, LinearMap.mem_range]
+  rfl
 
 end New.Period
 

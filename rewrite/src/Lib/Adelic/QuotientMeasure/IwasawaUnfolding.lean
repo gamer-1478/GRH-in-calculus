@@ -92,7 +92,8 @@ lemma New.lintegral_tsum_block (hi : Function.Injective i) {Γ S : Subgroup G}
   have h_tile := lintegral_eq_tsum_tile (μ := μ) hE h_oneE
     (F.indicator fun x ↦ ∑' y : C, g y x)
   rw [lintegral_indicator hF] at h_tile
-  rw [h_eqE, h_eqF, h_tile, ← lintegral_tsum fun γ : i.range ↦ Measurable.aemeasurable
+  rw [h_eqE, h_eqF, h_tile, ← lintegral_tsum (f := fun (γ : i.range) (x : G) ↦
+    F.indicator (fun x ↦ ∑' y : C, g y x) (γ • x)) fun γ : i.range ↦ Measurable.aemeasurable
     (((Measurable.ennreal_tsum fun y : C ↦ hg_meas y).indicator hF).comp
       (measurable_const_smul γ))]
   refine lintegral_congr fun x ↦ ?_
@@ -151,7 +152,8 @@ lemma New.integral_tsum_eq_integral_tsum_block (hi : Function.Injective i) {Γ S
   rw [h_eqF] at h_fin
   set f : G → ℂ := F.indicator fun x ↦ ∑' y : C, k y x with hf_def
   have hf : Integrable f μ :=
-    (integrable_tsum_of_lintegral_lt_top (fun y : C ↦ hk_meas y) h_fin).integrable_indicator hF
+    IntegrableOn.integrable_indicator
+      (integrable_tsum_of_lintegral_lt_top (fun y : C ↦ hk_meas y) h_fin) hF
   have h_meas (γ : i.range) : AEStronglyMeasurable (fun x ↦ f (γ • x)) (μ.restrict E) :=
     (hf.1.comp_measurePreserving (measurePreserving_smul γ μ)).restrict
   have h_norm : ∑' γ : i.range, ∫⁻ x in E, ‖f (γ • x)‖ₑ ∂μ ≠ ∞ := by
@@ -433,7 +435,7 @@ lemma New.ofReal_mul_lintegral_iwasawa_translate [IsMulRightInvariant lam]
     have h_n : ∫⁻ u : N, f (i a * u * (n * i m * k) * l⁻¹) ∂lam
         = ∫⁻ u : N, f (i a * u * (i m * (k * (l : G)⁻¹))) ∂lam := by
       rw [← lintegral_mul_right_eq_self (fun u : N ↦ f (i a * u * (i m * (k * (l : G)⁻¹)))) n]
-      simp only [Subgroup.coe_mul, mul_assoc]
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_assoc]
     have h_c := h_conj m (fun y ↦ f (i a * y * i m * (k * (l : G)⁻¹))) (by fun_prop)
     rw [h_n]
     simp only [P, map_mul]
@@ -617,8 +619,9 @@ lemma New.integral_quotMeasure_iwasawa [PolishSpace M] [LocallyCompactSpace M]
     have h_sum (x : G) : ∑' γ : Γ, f (γ * x) = φ x := by
       obtain ⟨γ₀, h_mem, h_uni⟩ := h_oneE x
       have h_mem' : (γ₀ : G) * x ∈ E := h_mem
-      rw [tsum_eq_single γ₀ fun γ hγ ↦ Set.indicator_of_notMem (fun hm ↦ hγ (h_uni γ hm)) _,
-        hf_def, Set.indicator_of_mem h_mem', hφΓ _ γ₀.2]
+      rw [hf_def, tsum_eq_single (f := fun γ : Γ ↦ E.indicator φ ((γ : G) * x)) γ₀ fun γ hγ ↦
+        Set.indicator_of_notMem (fun hm ↦ hγ (h_uni γ hm)) _,
+        Set.indicator_of_mem h_mem', hφΓ _ γ₀.2]
     have h_fibre (m : M) (k : K) : ∑' d : D, ∫⁻ n : N, f (i (δ d * m) * n * k) ∂lam
         = ENNReal.ofReal (w m) * (V * φ (i m * k)) := by
       rw [← ofReal_mul_lintegral_quotMeasure_tsum w i hN h_conj h_triv hδ hδ_mem hΓ hf m k]
@@ -643,8 +646,18 @@ lemma New.integral_quotMeasure_iwasawa [PolishSpace M] [LocallyCompactSpace M]
   have h_law : IdentDistrib F (fun p : M × K ↦ F (σ p)) (r • Γ.quotMeasure μ) (V • ρ) := by
     refine ⟨hF.aemeasurable, (hF.comp hσ).aemeasurable, Measure.ext fun s hs ↦ ?_⟩
     have h := h_main ((F ⁻¹' s).indicator 1) (measurable_one.indicator (hF hs))
-      (fun n hn x ↦ by simp only [Set.indicator, Set.mem_preimage, hFN n hn x, Pi.one_apply])
-      (fun γ hγ x ↦ by simp only [Set.indicator, Set.mem_preimage, hFΓ γ hγ x, Pi.one_apply])
+      (fun n hn x ↦ by
+        by_cases hx : x ∈ F ⁻¹' s
+        · have h2 : n * x ∈ F ⁻¹' s := by simpa [Set.mem_preimage, hFN n hn x] using hx
+          simp only [Set.indicator_of_mem hx, Set.indicator_of_mem h2, Pi.one_apply]
+        · have h2 : n * x ∉ F ⁻¹' s := by simpa [Set.mem_preimage, hFN n hn x] using hx
+          simp only [Set.indicator_of_notMem hx, Set.indicator_of_notMem h2])
+      (fun γ hγ x ↦ by
+        by_cases hx : x ∈ F ⁻¹' s
+        · have h2 : γ * x ∈ F ⁻¹' s := by simpa [Set.mem_preimage, hFΓ γ hγ x] using hx
+          simp only [Set.indicator_of_mem hx, Set.indicator_of_mem h2, Pi.one_apply]
+        · have h2 : γ * x ∉ F ⁻¹' s := by simpa [Set.mem_preimage, hFΓ γ hγ x] using hx
+          simp only [Set.indicator_of_notMem hx, Set.indicator_of_notMem h2])
     have h_comp : (fun p ↦ (F ⁻¹' s).indicator (1 : G → ℝ≥0∞) (σ p))
         = ((fun p ↦ F (σ p)) ⁻¹' s).indicator 1 := rfl
     rw [lintegral_indicator_one (hF hs), h_comp,

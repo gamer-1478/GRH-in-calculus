@@ -25,7 +25,7 @@ lemma IsCompact.eventually_forall_mem {X Y Z : Type*} [TopologicalSpace X] [Topo
     intro y hy
     have : f.uncurry ⁻¹' W ∈ nhds (x₀, y) := hf.continuousAt (h_nhds y hy)
     obtain ⟨U, hU, V, hV, hUV⟩ := mem_nhds_prod_iff.1 this
-    exact ⟨U, hU, V, hV, fun x hx z hz ↦ hUV ⟨hx, hz⟩⟩
+    exact ⟨U, hU, V, hV, fun x hx z hz ↦ hUV (Set.mk_mem_prod hx hz)⟩
   choose! U hU V hV hUV using box
   obtain ⟨t, htK, hcover⟩ := hK.elim_nhds_subcover V hV
   filter_upwards [(Filter.biInter_finset_mem t).2 fun y hy ↦ hU y (htK y hy)] with x hx z hz
@@ -39,15 +39,15 @@ lemma IsCompact.forall_exists_dist_lt {X Y Z : Type*} [MetricSpace X] [MetricSpa
     (x₀ : X) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ x, dist x x₀ < δ → ∀ y ∈ K, dist (f x y) (f x₀ y) < ε := by
   by_contra h
-  push Not at h
+  push_neg at h
   choose x hx y hy hfar using fun n : ℕ ↦ h (1 / (n + 1)) (by positivity)
-  obtain ⟨y∞, -, φ, hφ, hlim⟩ := hK.tendsto_subseq hy
+  obtain ⟨yLim, -, φ, hφ, hlim⟩ := hK.tendsto_subseq hy
   have hx0 : Filter.Tendsto x Filter.atTop (nhds x₀) := by
     rw [tendsto_iff_dist_tendsto_zero]
     exact squeeze_zero (fun _ ↦ dist_nonneg) (fun n ↦ (hx n).le)
       tendsto_one_div_add_atTop_nhds_zero_nat
-  have h1 := (hf.tendsto (x₀, y∞)).comp ((hx0.comp hφ.tendsto_atTop).prodMk_nhds hlim)
-  have h2 := (hf.tendsto (x₀, y∞)).comp
+  have h1 := (hf.tendsto (x₀, yLim)).comp ((hx0.comp hφ.tendsto_atTop).prodMk_nhds hlim)
+  have h2 := (hf.tendsto (x₀, yLim)).comp
     ((tendsto_const_nhds (x := x₀) (f := Filter.atTop)).prodMk_nhds hlim)
   have h0 := h1.dist h2
   rw [dist_self] at h0

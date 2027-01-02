@@ -20,6 +20,8 @@ structure MatRep (G : Type) [Group G] (l : ℕ) where
 
 variable {G : Type} [Group G] {l : ℕ}
 
+namespace MatRep
+
 /-- Higman's criterion. -/
 def IsHigmanProjective (Q : Subgroup G) [Fintype (G ⧸ Q)] (A : MatRep G l) : Prop :=
   ∃ T : Matrix (Fin A.dim) (Fin A.dim) (ZMod l),
@@ -106,5 +108,7 @@ lemma IsMultiplicative.eq_one_of_eq_one_on_isHigmanProjective [Finite G] [Fact l
       B.IsHigmanProjective U → φ B hB = 1)
     (A : MatRep G l) (hA : A.FiniteKilledFixedInj U z) : φ A hA = 1 := by
   sorry -- reduce to a Sylow l-subgroup by induction; resolve by permutation matrices on which z - 1 is invertible; use finiteness so that φ takes values in a torsion-free group
+
+end MatRep
 
 end New.DiscreteModule

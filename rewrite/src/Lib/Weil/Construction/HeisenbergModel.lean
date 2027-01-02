@@ -511,7 +511,9 @@ def kernelIntegral (σ : ℂ →+* ℂ) [RingHomIsometric σ] (K : W → X →L[
         exact integral_smul (σ a) _ }
     1 fun v ↦ by
       rw [one_mul]
-      exact LinearMap.mkContinuous_norm_le _ (norm_nonneg v) _
+      exact LinearMap.mkContinuous_norm_le _ (norm_nonneg v) fun x ↦
+        (norm_integral_le_of_norm_le (v.integrable.norm.mul_const ‖x‖)
+          (.of_forall (h_bound v x))).trans_eq (integral_mul_const _ _)
 
 /-- The pairing `⟨v, w⟩ = ∫ conj(v) w dμ`, conjugate-linear in `v`. -/
 def modelInner : Model H →L⋆[ℂ] Model H →L[ℂ] ℂ :=
@@ -731,7 +733,7 @@ lemma integral_vac_mul_beta_mul_vac (a b : W) :
 /-- The irreducibility identity for two translates of the vacuum, by one integral. -/
 lemma integrated_translate_vacElem (a b : W) :
     he.heisenbergRep.integrated (heisenbergOp a vacElem) (heisenbergOp b vacElem) =
-      heisenbergOp b vacElem 0 • (heisenbergOp a vacElem : Model H) := by
+      heisenbergOp b he.vacElem 0 • (heisenbergOp a he.vacElem : Model H) := by
   ext x
   have h0 : (heisenbergOp b vacElem : Model H) 0 = e b := by
     rw [heisenbergOp_apply, vacElem_apply, beta_zero_right, one_mul, zero_sub, he.apply_neg]

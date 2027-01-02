@@ -17,6 +17,7 @@ section OperatorIntegral
 
 open MeasureTheory Function
 
+
 variable {Y X Z : Type*} [MeasurableSpace Y] [NormedAddCommGroup X] [NormedSpace ℂ X]
   [NormedAddCommGroup Z] [NormedSpace ℂ Z]
   (μ : Measure Y) (F : Y → X →L[ℂ] Z)
@@ -48,10 +49,10 @@ lemma New.exists_continuousLinearMap_apply_eq_integral [CompleteSpace X] [Comple
     { toFun := fun x ↦ (h_int x).toL1 _
       map_add' := fun v w ↦ by
         rw [← Integrable.toL1_add _ _ (h_int v) (h_int w)]
-        exact Integrable.toL1_congr _ _ (.of_forall fun y ↦ map_add _ _ _)
+        exact (Integrable.toL1_eq_toL1_iff _ _ _ _).2 (.of_forall fun y ↦ map_add _ _ _)
       map_smul' := fun c v ↦ by
         rw [RingHom.id_apply, ← Integrable.toL1_smul _ (h_int v) c]
-        exact Integrable.toL1_congr _ _ (.of_forall fun y ↦ map_smul _ _ _) }
+        exact (Integrable.toL1_eq_toL1_iff _ _ _ _).2 (.of_forall fun y ↦ map_smul _ _ _) }
   have hcont : Continuous T := by
     refine T.continuous_of_seq_closed_graph fun u x g hu hg ↦ ?_
     -- an `L¹` limit is an almost everywhere limit along a subsequence
@@ -81,6 +82,8 @@ end OperatorIntegral
 namespace New
 
 open MeasureTheory Metric ContinuousMap Module Real Finset
+
+attribute [local instance] MeasureTheory.Measure.Subtype.measureSpace
 
 variable {E F K : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
   {p : E} [NormedAddCommGroup F] [NormedSpace ℂ F] [TopologicalSpace K] [CompactSpace K]
@@ -129,7 +132,12 @@ lemma integral_torusKernel {n : ℕ} (f : (Fin n → ℂ) → ℂ) (c w : Fin n 
   induction n with
   | zero =>
     have h : ∀ z : Fin 0 → ℂ, f z = f w := fun z ↦ congrArg f (Subsingleton.elim _ _)
-    simp [h, volume_pi, Measure.pi_of_empty]
+    have hμ : (Measure.pi fun _ : Fin 0 ↦ (volume : Measure ℝ)).real
+        (Set.Icc (fun _ ↦ 0) fun _ ↦ 2 * π) = 1 := by
+      rw [Set.eq_univ_of_forall fun x ↦ (show x ∈ Set.Icc (fun _ : Fin 0 ↦ (0 : ℝ)) fun _ ↦ 2 * π
+        from ⟨fun i ↦ i.elim0, fun i ↦ i.elim0⟩), Measure.pi_of_empty]
+      simp
+    simp [h, volume_pi, Fin.prod_univ_zero, hμ]
   | succ n ih =>
     have h_split : ∫ θ : Fin (n + 1) → ℝ in Set.univ.pi fun _ ↦ Set.Icc 0 (2 * π),
         (∏ i, (circleMap (c i) r (θ i) - w i)⁻¹ * ((circleMap (c i) r (θ i) - c i) / π / 2)) *
@@ -171,7 +179,6 @@ lemma integral_torusKernel {n : ℕ} (f : (Fin n → ℂ) → ℂ) (c w : Fin n 
     have h2 := integral_cauchyKernel_circleMap (hw 0) h_one
     rw [Fin.cons_self_tail] at h2
     refine Eq.trans (setIntegral_congr_fun measurableSet_Icc fun t _ ↦ ?_) h2
-    simp only
     rw [h_inner _ (sphere_subset_closedBall (circleMap_mem_sphere _ hr.le t))]
 
 lemma ringInverse_apply_of_isUnit {X : Type*} [TopologicalSpace X] {g : C(X, ℂ)} (hg : IsUnit g)
@@ -224,6 +231,9 @@ lemma isAnalyticFamily_of_continuousAt_of_differentiableAt [R1Space K] {f : E �
   -- the torus, parametrised by angles
   let Θ := Fin n → Set.Icc (0 : ℝ) (2 * π)
   let ν : Measure Θ := Measure.pi fun _ ↦ volume
+  haveI : IsFiniteMeasure (volume : Measure (Set.Icc (0 : ℝ) (2 * π))) :=
+    ⟨by rw [Measure.Subtype.volume_univ measurableSet_Icc.nullMeasurableSet]; exact measure_Icc_lt_top⟩
+  haveI : IsFiniteMeasure ν := by dsimp only [ν]; infer_instance
   let ζ : Θ → Fin n → ℂ := fun θ i ↦ circleMap (c i) r (θ i)
   have hζ : Continuous ζ := by fun_prop
   have hζmem : ∀ θ, ∀ i, ζ θ i ∈ closedBall (c i) r := fun θ i ↦
@@ -249,7 +259,9 @@ lemma isAnalyticFamily_of_continuousAt_of_differentiableAt [R1Space K] {f : E �
       intro i
       have h_aff : AnalyticAt ℂ (fun x : E ↦ u i c -
           (ContinuousLinearMap.proj i ∘L (e : E →L[ℂ] Fin n → ℂ)) (x - p) • (1 : C(K × Θ, ℂ))) p := by
-        fun_prop
+        refine analyticAt_const.sub (AnalyticAt.fun_smul ?_ analyticAt_const)
+        exact ((ContinuousLinearMap.proj i ∘L (e : E →L[ℂ] Fin n → ℂ)).analyticAt _).comp
+          (analyticAt_id.sub analyticAt_const)
       have h_eq : (fun x : E ↦ u i c -
           (ContinuousLinearMap.proj i ∘L (e : E →L[ℂ] Fin n → ℂ)) (x - p) • (1 : C(K × Θ, ℂ)))
           = fun x ↦ u i (e x) := by
@@ -259,7 +271,7 @@ lemma isAnalyticFamily_of_continuousAt_of_differentiableAt [R1Space K] {f : E �
       rw [h_eq] at h_aff
       have h0 := h_unit i (e p) (mem_ball_self hr)
       have h1 := analyticOnNhd_inverse (𝕜 := ℂ) (u i (e p)) h0
-      exact h1.comp h_aff
+      exact AnalyticAt.comp (f := fun x : E ↦ u i (e x)) (x := p) h1 h_aff
     have h_prod : AnalyticAt ℂ (fun x : E ↦ ∏ i, Ring.inverse (u i (e x))) p :=
       Finset.analyticAt_fun_prod _ fun i _ ↦ h_inv i
     exact (A.analyticAt _).comp (h_prod.mul analyticAt_const)
@@ -689,6 +701,7 @@ lemma New.hua_integral_le {ι κ : Type} [DecidableEq ι] [Fintype κ] [Decidabl
         have hyi : updateFinset (update x i v) s y i = v := by simp [updateFinset, hi]
         have he : (insert i s).card + r = s.card + (r + 1) := by
           rw [Finset.card_insert_of_notMem hi]; omega
+        dsimp only
         rw [Finset.sum_insert hi, hyi, he, ← add_assoc]
       rw [h1, ← ENNReal.ofReal_mul (mul_nonneg hc (pow_nonneg hK _)), mul_assoc]
       exact ih (h_pos v) (Nat.le_succ_of_le hr) (update x i v)
@@ -778,7 +791,7 @@ lemma New.lintegral_norm_det_add_inv_pow_le {ι κ : Type} [Fintype ι] [Decidab
         ‖(G + ∑ i, vecMulVec (star (y i ᵥ* (1 : Matrix κ κ ℂ) + (0 : ι → κ → ℂ) i))
           (y i ᵥ* (1 : Matrix κ κ ℂ) + (0 : ι → κ → ℂ) i)).det‖⁻¹ ^
           (Finset.univ.card (α := ι) + card κ))) 0 := by
-      rw [lintegral_eq_lmarginal_univ (0 : ι → κ → ℂ)]
+      rw [volume_pi, lintegral_eq_lmarginal_univ (0 : ι → κ → ℂ)]
       congr 2
       funext y
       simp only [g, h_rows, vecMul_one, Pi.zero_apply, add_zero, Finset.card_univ,

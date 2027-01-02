@@ -206,7 +206,8 @@ lemma hasSum_smul_X_pow_mul_X_pow (hp : p ≠ 2) {S : Set ℕ} {l : ℕ → ℕ 
         if n = (p ^ (x.1 : ℕ) + 1) * p ^ x.2 then l x.1 x.2 else 0 := by
     rw [coeff_smul, ← pow_succ, ← pow_mul, coeff_X_pow, smul_eq_mul, mul_ite, mul_one, mul_zero]
   refine (hasSum_iff_hasSum_coeff R).2 fun d ↦ ?_
-  obtain ⟨n, rfl⟩ : ∃ n, d = Finsupp.single () n := ⟨d (), Finsupp.unique_single d⟩
+  obtain ⟨n, hn⟩ : ∃ n, n = d := ⟨d, rfl⟩
+  subst hn
   change HasSum (fun x : S × ℕ ↦
     coeff n (l x.1 x.2 • (X ^ p ^ (x.1 : ℕ) * X : R⟦X⟧) ^ p ^ x.2)) (coeff n f)
   simp only [h_term]
@@ -311,7 +312,7 @@ lemma degree_le_order_prod_pow {Z : σ → MvPowerSeries τ R}
   | zero => simp
   | single_add a n f ha hn ih =>
     rw [Finsupp.prod_add_index' (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _),
-      Finsupp.prod_single_index (pow_zero _), map_add, Finsupp.degree_single, Nat.cast_add]
+      Finsupp.prod_single_index (by simp), map_add, Finsupp.degree_single, Nat.cast_add]
     exact le_trans (add_le_add (le_order_pow_of_constantCoeff_eq_zero n (hZ a)) ih) le_order_mul
 
 /-- Each output coefficient is a sum over one fixed finite set of input coefficients. -/
@@ -363,6 +364,7 @@ lemma summable_smul_pow_pow [TopologicalSpace R] {p : ℕ} (hp : 1 < p) {G : ℕ
       exact mul_le_mul' le_rfl (hG _)
     have h0 : coeff d (G x.1 ^ p ^ x.2) = 0 :=
       coeff_of_lt_order ((Nat.cast_lt.2 (not_le.1 h)).trans_le hord)
+    beta_reduce
     rw [coeff_smul, h0, mul_zero]
   have he : (x.1 : ℕ) < p ^ (x.1 : ℕ) := Nat.lt_pow_self hp
   have hj : x.2 < p ^ x.2 := Nat.lt_pow_self hp

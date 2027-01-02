@@ -227,7 +227,8 @@ lemma identDistrib_restrict_tile (hD : MeasurableSet D) (h_one : ∀ x : X, ∃!
   rw [Measure.map_apply hF hs, Measure.map_apply hF hs, ← lintegral_indicator_one (hF hs),
     ← lintegral_indicator_one (hF hs)]
   refine setLIntegral_tile_eq hD h_one hD' h_one' (measurable_one.indicator (hF hs)) fun h x ↦ ?_
-  simp only [indicator, mem_preimage, h_inv, Pi.one_apply]
+  simp only [indicator, Pi.one_apply]
+  split_ifs with h1 h2 h2 <;> simp_all
 
 omit [MeasurableSpace H] [MeasurableSingletonClass H] in
 /-- A fundamental domain of a nonzero invariant measure has positive volume. -/
@@ -282,7 +283,8 @@ lemma identDistrib_orbitMeasure_of_unfold [SMul H X] [MeasurableSMul₂ H X] {ν
     rw [lintegral_withDensity_eq_lintegral_mul _ hβ (show Measurable fun x ↦ χ (F x) by fun_prop)]
     change ∫⁻ x, chosenCutoff ν x * χ (F x) ∂μ = _
     rw [← h_unfold.lintegral_comp h_pair,
-      lintegral_prod _ (h_pair.comp h_unfold.measurable).aemeasurable]
+      lintegral_prod (fun p ↦ chosenCutoff ν (σ p.2 • T p.1) * χ (F (σ p.2 • T p.1)))
+        (h_pair.comp h_unfold.measurable).aemeasurable]
     refine lintegral_congr fun z ↦ ?_
     simp only [h_inv]
     rw [lintegral_mul_const _ (show Measurable fun l ↦ chosenCutoff ν (σ l • T z) by fun_prop),
@@ -297,7 +299,7 @@ variable [Group H] [MulAction H X] [MeasurableInv H] [MeasurableSMul₂ H X]
 
 @[to_additive]
 instance {S : Subgroup H} : MeasurableSMul₂ S X :=
-  ⟨measurable_smul.comp ((measurable_subtype_coe.comp measurable_fst).prodMk measurable_snd)⟩
+  ⟨by exact (measurable_subtype_coe.comp measurable_fst).smul measurable_snd⟩
 
 /-- The substitution `y = h • x` under a double integral:
 `∫∫ β x f (h • x) = ∫ (∫ β (h⁻¹ • y) dν h) f y dμ y`. -/
@@ -324,7 +326,8 @@ lemma measurePreserving_smul_prod (hβ : Measurable β) :
   refine ⟨h_act, Measure.ext_of_lintegral _ fun f hf ↦ ?_⟩
   simp only [h_inv_int]
   rw [lintegral_map hf h_act,
-    lintegral_prod_symm (μ := μ.withDensity β) (ν := ν) _ (hf.comp h_act).aemeasurable,
+    lintegral_prod_symm (μ := μ.withDensity β) (ν := ν) (fun p : X × H ↦ f (p.2 • p.1))
+      (hf.comp h_act).aemeasurable,
     lintegral_withDensity_eq_lintegral_mul _
       (show Measurable fun y : X ↦ ∫⁻ h : H, β (h⁻¹ • y) ∂ν by
         exact Measurable.lintegral_prod_right' (f := fun p : X × H ↦ β (p.2⁻¹ • p.1))
@@ -388,7 +391,8 @@ lemma lintegral_orbitMeasure_lintegral [IsInvInvariant ν] [c : HasCutoff ν X] 
     (hf : Measurable f) :
     ∫⁻ x : X, ∫⁻ h : H, f (h • x) ∂ν ∂orbitMeasure ν μ = ∫⁻ x : X, f x ∂μ := by
   have h_pres := measurePreserving_orbitMeasure (ν := ν) (μ := μ)
-  rw [← h_pres.lintegral_comp hf, lintegral_prod _ (hf.comp h_pres.measurable).aemeasurable]
+  rw [← h_pres.lintegral_comp hf,
+    lintegral_prod (fun p : X × H ↦ f (p.2 • p.1)) (hf.comp h_pres.measurable).aemeasurable]
 
 /-- An invariant property holding almost everywhere on the quotient holds on a dense set. -/
 lemma dense_of_ae_orbitMeasure [IsInvInvariant ν] [c : HasCutoff ν X] [TopologicalSpace X]
@@ -436,7 +440,7 @@ lemma measurePreserving_count (e : I ≃ H) : MeasurePreserving e count count :=
 /-- Integration against counting measure is summation. -/
 lemma integral_count_eq_tsum (f : I → ℂ) : ∫ x : I, f x ∂count = ∑' x : I, f x := by
   by_cases h : Summable fun x ↦ ‖f x‖
-  · rw [integral_countable' (integrable_count_iff.2 h)]
+  · rw [integral_countable (integrable_count_iff.2 h)]
     simp [measureReal_def]
   · rw [integral_undef (mt integrable_count_iff.1 h),
       tsum_eq_zero_of_not_summable (mt Summable.norm h)]
@@ -490,7 +494,7 @@ instance hasCutoff_of_proper [TopologicalSpace X] [c : SigmaCompactSpace X] [T2S
   let M (x : X) : ℝ≥0∞ := ∫⁻ h : H, V (h • x) ∂ν
   have hM_tsum (x : X) : M x = ∑' n : ℕ, 2⁻¹ ^ n * (1 + t n x)⁻¹ * t n x := by
     simp only [M, V]
-    rw [lintegral_tsum fun n ↦ ((hw n).comp (h_act x)).aemeasurable]
+    rw [lintegral_tsum (f := fun n h ↦ w n (h • x)) fun n ↦ ((hw n).comp (h_act x)).aemeasurable]
     exact tsum_congr fun n ↦ h_orbit n x
   have hM_top (x : X) : M x ≠ ∞ := by
     have h_le (n : ℕ) : 2⁻¹ ^ n * (1 + t n x)⁻¹ * t n x ≤ 2⁻¹ ^ n := by
@@ -506,7 +510,8 @@ instance hasCutoff_of_proper [TopologicalSpace X] [c : SigmaCompactSpace X] [T2S
       by_contra! h_null
       have h_union : ⋃ n : ℕ, {h : H | h • x ∈ K n} = univ := by
         refine eq_univ_of_forall fun h ↦ mem_iUnion.2 ?_
-        exact mem_iUnion.1 (h_cover.symm ▸ mem_univ (h • x))
+        obtain ⟨n, hn⟩ := mem_iUnion.1 (show h • x ∈ ⋃ n, K n by rw [h_cover]; exact mem_univ _)
+        exact ⟨n, hn⟩
       have h_zero : ν univ = 0 := h_union ▸ measure_iUnion_null h_null
       exact NeZero.ne ν (measure_univ_eq_zero.1 h_zero)
     rw [hM_tsum]
@@ -781,7 +786,9 @@ instance [IsMulRightInvariant μ] : IsInvInvariant μ := by
   set c := haarScalarFactor μ.inv μ
   have h_sq : (c * c) • μ = μ := by
     have h_twice : μ.inv.inv = (c • μ).inv := by rw [← h_scalar]
-    have h_smul : (c • μ).inv = c • μ.inv := by simp [Measure.inv, Measure.map_smul]
+    have h_smul : (c • μ).inv = c • μ.inv := by
+      rw [Measure.inv, Measure.inv, Measure.map_smul]
+      exact measurable_inv.aemeasurable
     rw [Measure.inv_inv, h_smul, h_scalar, smul_smul] at h_twice
     exact h_twice.symm
   obtain ⟨K⟩ : Nonempty (TopologicalSpace.PositiveCompacts G) := inferInstance
@@ -790,7 +797,7 @@ instance [IsMulRightInvariant μ] : IsInvInvariant μ := by
   have h_cc : c * c = 1 := ENNReal.coe_eq_one.1
     ((ENNReal.mul_eq_right (measure_pos_of_nonempty_interior μ K.interior_nonempty).ne'
       K.isCompact.measure_ne_top).1 h_val)
-  have h_c : c = 1 := (pow_eq_one_iff two_ne_zero).1 (by rw [sq]; exact h_cc)
+  have h_c : c = 1 := (pow_eq_one_iff.1 (by rw [sq]; exact h_cc)).resolve_right two_ne_zero
   exact ⟨by rw [h_scalar, h_c, one_smul]⟩
 
 variable (μ)
@@ -861,7 +868,9 @@ lemma exists_eq_smul_haar [μ.IsMulRightInvariant] {ν : Measure G} [SFinite ν]
   refine ⟨ρ V * (μ V)⁻¹, ?_⟩
   calc ν = ρ.inv := by rw [hρ, Measure.inv_inv]
     _ = ((ρ V * (μ V)⁻¹) • μ).inv := by rw [← h_rho]
-    _ = (ρ V * (μ V)⁻¹) • μ.inv := by simp [Measure.inv, Measure.map_smul]
+    _ = (ρ V * (μ V)⁻¹) • μ.inv := by
+      rw [Measure.inv, Measure.inv, Measure.map_smul]
+      exact measurable_inv.aemeasurable
     _ = (ρ V * (μ V)⁻¹) • μ := by rw [Measure.inv_eq_self]
 
 end New
@@ -1024,11 +1033,13 @@ lemma quotMean_quotMean (h : IsContPeriodic B₀ F) [SecondCountableTopology A] 
   have hK_inv (y : B) (b : A') : K (y + χ₂ b) = K y := by
     have h_per : IsContPeriodic A₁ fun b : A' ↦ F (y + χ₂ b) := by
       refine ⟨h.1.comp (continuous_const.add hχ₂), fun γ hγ x ↦ ?_⟩
+      beta_reduce
       rw [map_add, add_left_comm, h.2 _ (h₂ γ hγ)]
     refine Eq.trans ?_ (quotMean_translate h_per b)
     simp only [hK_def, map_add, add_assoc, add_comm (χ₂ b)]
   have hK_per : IsContPeriodic A₀ fun a : A ↦ K (χ₁ a) := by
     refine ⟨hK.1.comp hχ₁, fun γ hγ x ↦ ?_⟩
+    beta_reduce
     rw [map_add, hK.2 _ (h₁ γ hγ)]
   -- the average over `A` of the translates of `K` does not depend on the base point
   have h_const (x : B) : quotMean A₀ (fun a : A ↦ K (x + χ₁ a))
@@ -1053,6 +1064,7 @@ lemma quotMean_comp (h : IsContPeriodic B₀ F) (h₀ : ∀ a ∈ A₀, φ a ∈
     quotMean A₀ (fun a : A ↦ F (φ a)) = quotMean B₀ F := by
   have h_per : IsContPeriodic A₀ fun a : A ↦ F (φ a) := by
     refine ⟨h.1.comp hφ, fun γ hγ x ↦ ?_⟩
+    beta_reduce
     rw [map_add, h.2 _ (h₀ γ hγ)]
   have h_const (x : B) : quotMean A₀ (fun a : A ↦ F (x + φ a)) = quotMean A₀ fun a ↦ F (φ a) := by
     obtain ⟨a₀, rfl⟩ := hs x

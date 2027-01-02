@@ -109,7 +109,6 @@ lemma tsum_le_of_separated (hm : 0 < m) (hR : 0 ≤ R)
         rw [← Real.rpow_natCast, ← Real.rpow_add hr0]
         congr 1
         ring
-      simp only [F]
       rw [mul_pow, ← h3]
       ring
     calc ∑ i ∈ S, u i ^ (-A)

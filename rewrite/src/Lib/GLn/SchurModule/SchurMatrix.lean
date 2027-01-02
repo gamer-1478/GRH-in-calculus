@@ -65,7 +65,7 @@ lemma exists_isTableauBasis {ι : Type} [Fintype ι] {M : ℕ} {k : ℕ → ℕ}
     rfl
   refine ⟨univ.image U,
     .of_linearIndepOn_of_mem_span_of_character (fun R _ ↦ ?_) (fun R _ T ↦ ?_) fun N f z ↦ ?_⟩
-  · rw [coe_image, coe_univ]
+  · rw [coe_image, coe_univ, Set.image_univ]
     exact (linearIndepOn_range_iff h_inj _).mpr (h_indep R)
   · rw [h_image R]
     let C' : ColouredTableau (J := Σ _ : Unit, Σ h : Fin M, Fin (k h))
@@ -80,8 +80,7 @@ lemma exists_isTableauBasis {ι : Type} [Fintype ι] {M : ℕ} {k : ℕ → ℕ}
       rw [← diagramWeight_eq_columnWeight (fun _ : Unit ↦ M) (fun _ ↦ k), diagramWeight_apply]
     have h_entries (a : α) : ∏ h : Fin M, ∏ j : Fin (k h), ∏ s : Fin h, z (U a h j s) =
         ∏ j : Σ _ : Unit, Σ h : Fin M, Fin (k h), ∏ s : Fin j.2.1, z (I a j s).1 := by
-      rw [Fintype.prod_sigma, Fintype.prod_unique, Fintype.prod_sigma]
-      rfl
+      rw [Fintype.prod_sigma, Fintype.prod_unique (ι := Unit), Fintype.prod_sigma]
     rw [sum_image fun a _ b _ h ↦ h_inj h, sum_congr rfl fun a _ ↦ h_entries a, h_weight]
     exact hI.character () N f z
 
@@ -134,7 +133,7 @@ private lemma eq_zero_of_sum_mul_prod_eq_zero {Φ R : Type*} [CommRing R] [Finty
         have h1 : (1 : R) = 0 := hA τ (fun _ ↦ 1) (fun d ↦ isEmptyElim d) (i τ)
         have : Subsingleton R := subsingleton_of_zero_eq_one h1.symm
         exact Subsingleton.elim _ _
-      · have h_one : univ.filter (fun j : ∀ τ, ι τ ↦ ∀ τ ∉ (∅ : Finset Φ), j τ = i τ) = {i} := by
+      · have h_one : univ.filter (fun j : ∀ τ, ι τ ↦ ∀ τ, j τ = i τ) = {i} := by
           ext j
           simp [funext_iff]
         simpa [h_one] using h i d
@@ -146,7 +145,7 @@ private lemma eq_zero_of_sum_mul_prod_eq_zero {Φ R : Type*} [CommRing R] [Finty
       have h_v : ∀ j, v j = 0 := by
         refine hA a v fun d' ↦ ?_
         rw [← h i₁ (update d a d'),
-          ← sum_fiberwise (univ.filter fun i : ∀ τ, ι τ ↦ ∀ τ ∉ insert a s, i τ = i₁ τ)
+          ← Finset.sum_fiberwise (univ.filter fun i : ∀ τ, ι τ ↦ ∀ τ ∉ insert a s, i τ = i₁ τ)
             (fun i ↦ i a)]
         refine sum_congr rfl fun j _ ↦ ?_
         have h_set : (univ.filter fun i : ∀ τ, ι τ ↦ ∀ τ ∉ insert a s, i τ = i₁ τ).filter
@@ -188,8 +187,8 @@ private lemma coeff_prod_rename {Φ β R : Type*} [CommRing R] [Fintype Φ] {σ 
   classical
   have h_at (g : ∀ τ, σ τ →₀ ℕ) (τ : Φ) (s : σ τ) :
       (∑ τ', (g τ').mapDomain (ι τ')) (ι τ s) = g τ s := by
-    rw [Finsupp.finsetSum_apply, sum_eq_single τ]
-    · exact Finsupp.mapDomain_apply (hι τ) _ _
+    rw [Finsupp.finsetSum_apply, Finset.sum_eq_single τ]
+    · exact Finsupp.mapDomain_apply_of_injective (hι τ) _ _
     · intro τ' _ hτ'
       refine Finsupp.mapDomain_notin_range _ _ fun ⟨s', hs'⟩ ↦ hτ' ?_
       exact h_disj _ _ _ _ hs'
@@ -205,21 +204,21 @@ private lemma coeff_prod_rename {Φ β R : Type*} [CommRing R] [Fintype Φ] {σ 
     exact sum_congr rfl fun m _ ↦ rename_monomial _ _ _
   rw [prod_congr rfl fun τ _ ↦ h_ren τ, prod_univ_sum, MvPolynomial.coeff_sum]
   simp only [← monomial_sum_prod, coeff_monomial, h_eq]
-  rw [sum_ite_eq']
+  rw [Finset.sum_ite_eq']
   split_ifs with h
   · rfl
   · rw [Fintype.mem_piFinset, not_forall] at h
     obtain ⟨τ, hτ⟩ := h
     exact (prod_eq_zero (mem_univ τ) (notMem_support_iff.mp hτ)).symm
 
-private lemma rename_minor {m m' R : Type*} [CommRing R] (f : m → m') {h : ℕ} (I : Fin h → m) :
+private lemma rename_minor {m m' R : Type} [CommRing R] (f : m → m') {h : ℕ} (I : Fin h → m) :
     rename (Prod.map f id) (minor R I) = minor R (f ∘ I) := by
   rw [minor, minor, AlgHom.map_det]
   congr 1
   ext a b : 1
   simp
 
-private lemma tableauPoly_sigmaMk {Φ R : Type*} [CommRing R] {n : Φ → Type} (τ : Φ) {N : ℕ}
+private lemma tableauPoly_sigmaMk {Φ R : Type} [CommRing R] {n : Φ → Type} (τ : Φ) {N : ℕ}
     {k : ℕ → ℕ} (T : Tableau (n τ) N k) :
     tableauPoly R (Sigma.mk τ : n τ → Σ τ, n τ) T =
       rename (Prod.map (Sigma.mk τ) id) (tableauPoly R id T) := by
@@ -243,10 +242,13 @@ lemma linearIndependent_nablaBasis [DecidableEq Φ] : LinearIndependent R (nabla
       linearIndependent_basisTableau R
     refine Fintype.linearIndependent_iff.mp h_ind g ?_
     ext d
-    rw [MvPolynomial.coeff_sum, MvPolynomial.coeff_zero_apply, ← hg d]
+    rw [MvPolynomial.coeff_sum]
+    show _ = (0 : R)
+    rw [← hg d]
     exact sum_congr rfl fun U _ ↦ coeff_smul _ _ _
   · have h := congrArg (fun p : MatrixPoly (Σ τ, n τ) R ↦ p.coeff (∑ τ, (d τ).mapDomain (ι τ))) hc
-    simp only [MvPolynomial.coeff_sum, coeff_smul, smul_eq_mul, MvPolynomial.coeff_zero_apply] at h
+    simp only [MvPolynomial.coeff_sum, coeff_smul, smul_eq_mul, MvPolynomial.coeff_zero] at h
+    change _ = (0 : R) at h
     rw [← h]
     refine sum_congr rfl fun i _ ↦ ?_
     rw [h_nb, coeff_prod_rename ι]
@@ -257,7 +259,7 @@ lemma linearIndependent_nablaBasis [DecidableEq Φ] : LinearIndependent R (nabla
       exact congrArg (fun p : (Σ τ, n τ) × ℕ ↦ p.1.1) h_eq
 
 omit [∀ τ : Φ, DecidableEq (n τ)] [∀ τ : Φ, Fintype (n' τ)] [∀ τ : Φ, DecidableEq (n' τ)] in
-private lemma eval_minor {m R : Type*} [CommRing R] (y : m × ℕ → R) {h : ℕ} (I : Fin h → m) :
+private lemma eval_minor {m R : Type} [CommRing R] (y : m × ℕ → R) {h : ℕ} (I : Fin h → m) :
     eval y (minor R I) = det (of fun a b : Fin h ↦ y (I a, b)) := by
   rw [minor, RingHom.map_det]
   congr 1
@@ -277,7 +279,7 @@ lemma isRegular_detPow {e : Φ → ℕ} : IsRegular (detPow R n e) := by
       simp [T']
     exact DFunLike.congr_fun h p
   have h_const : constantCoeff (T (detPow R n e)) = 1 := by
-    have h : (constantCoeff).comp T.toRingHom = eval E := by
+    have h : (constantCoeff).comp T.toRingHom = MvPolynomial.eval E := by
       refine MvPolynomial.ringHom_ext (fun r ↦ ?_) fun z ↦ ?_
       · have h_C : T (C r) = C r := T.commutes r
         change constantCoeff (T (C r)) = eval E (C r)
@@ -296,8 +298,11 @@ lemma isRegular_detPow {e : Φ → ℕ} : IsRegular (detPow R n e) := by
   intro p hp
   have h_unit : IsUnit (T (detPow R n e) : MvPowerSeries ((Σ τ, n τ) × ℕ) R) := by
     rw [MvPowerSeries.isUnit_iff_constantCoeff]
-    have h_cc : MvPowerSeries.constantCoeff (T (detPow R n e) : MvPowerSeries _ R) = 1 := by
-      rw [MvPolynomial.constantCoeff_coe, h_const]
+    have h_cc : MvPowerSeries.constantCoeff
+        ((T (detPow R n e) : MvPolynomial ((Σ τ, n τ) × ℕ) R) : MvPowerSeries ((Σ τ, n τ) × ℕ) R)
+          = 1 := by
+      rw [← MvPowerSeries.coeff_zero_eq_constantCoeff_apply, MvPolynomial.coeff_coe,
+        ← MvPolynomial.constantCoeff_eq, h_const]
     rw [h_cc]
     exact isUnit_one
   have h_zero : (T p : MvPowerSeries ((Σ τ, n τ) × ℕ) R) = 0 := by
@@ -319,7 +324,7 @@ lemma GL.rowSubst_minor (z : ∀ τ : Φ, Matrix (n' τ) (n τ) R) (τ : Φ)
   ext a b : 1
   simp only [AlgHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.mul_apply, map_apply,
     of_apply, rowSubst, aeval_X, submatrix_apply, smul_eq_C_mul]
-  exact (Equiv.sum_comp (rowEquivFin n τ).symm fun c ↦ C (z τ (I a) c) * X (⟨τ, c⟩, (b : ℕ))).symm
+  exact Fintype.sum_equiv (rowEquivFin n τ) _ _ fun x ↦ by rw [Equiv.symm_apply_apply]
 
 /-- `y ↦ g y` multiplies `∏ det(y_τ)^{e_τ}` by `∏ det(g_τ)^{e_τ}`. -/
 @[simp]
@@ -413,8 +418,10 @@ lemma nabla_le_span_nablaBasis_mul_detPow (e : Φ → ℕ) :
       have h_top : (∏ j : Fin (κ' τ (Fin.last (rankAt n τ))),
           minor R fun s ↦ (⟨τ, T ⟨τ, Fin.last _, j⟩ s⟩ : Σ τ, n τ)) =
           β τ • minor R (fun s ↦ (⟨τ, (rowEquivFin n τ).symm s⟩ : Σ τ, n τ)) ^ e τ := by
-        rw [prod_congr rfl fun j _ ↦ h_det τ fun s : Fin (rankAt n τ) ↦ T ⟨τ, Fin.last _, j⟩ s,
-          prod_smul, prod_const, card_univ, Fintype.card_fin, h_full τ]
+        refine (prod_congr rfl fun j _ ↦ h_det τ (T ⟨τ, Fin.last _, j⟩)).trans ?_
+        rw [prod_smul, prod_const, card_univ, Fintype.card_fin]
+        exact congrArg₂ (fun (a : R) (m : ℕ) ↦
+          a • (minor R fun s ↦ (⟨τ, (rowEquivFin n τ).symm s⟩ : Σ τ, n τ)) ^ m) rfl (h_full τ)
       rw [h_tab, h_top, mul_smul_comm]
     rw [minorProduct, Fintype.prod_sigma]
     simp only [Fintype.prod_sigma]
@@ -530,7 +537,7 @@ lemma GL.coord_mem_of_coeff_mem (A : AddSubgroup R) (e : Φ → ℕ) {f : Matrix
       (fun j ↦ (u j : T)) ?_ j
     ext d
     simp only [MvPolynomial.coeff_sum, coeff_smul, smul_eq_mul, h_cast,
-      MvPolynomial.coeff_zero_apply]
+      MvPolynomial.coeff_zero]
     by_cases hd : d ∈ D
     · have h := hu ⟨d, hd⟩
       rw [h_M] at h
@@ -559,12 +566,11 @@ lemma GL.coord_mem_of_coeff_mem (A : AddSubgroup R) (e : Φ → ℕ) {f : Matrix
     refine sum_congr rfl fun d _ ↦ ?_
     rw [Pi.smul_apply, smul_eq_mul]
     congr 3
-    funext d'
-    simp [Pi.single_apply, eq_comm]
+    exact congrArg (fun w ↦ r w i) (funext fun d' ↦ by simp [Pi.single_apply, eq_comm])
   have h_x : x i = ∑ d : D, r (Pi.single d 1) i • f.coeff d.1 := by
     simp only [h_f, smul_sum, smul_smul]
     rw [sum_comm]
-    simp only [← sum_smul, mul_comm (r _ i), h_inv, ite_smul, one_smul, zero_smul, sum_ite_eq,
+    simp only [← sum_smul, mul_comm (r _ i), h_inv, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq,
       mem_univ, if_true]
   rw [h_x]
   exact sum_mem fun d _ ↦ zsmul_mem (h_coeff _) _
@@ -621,7 +627,7 @@ lemma schur_diagonal_eq_prod :
       diagonal fun i : WeylIndexFamily n κ ↦
         ∏ τ : Φ, ∏ h : Fin (rankAt n τ), ∏ j : Fin (κ τ h), ∏ s : Fin h, x τ ((i τ).val h j s) := by
   refine schur_eq_of_expansion fun i ↦ ?_
-  rw [sum_eq_single i]
+  rw [Finset.sum_eq_single i]
   · rw [diagonal_apply_eq, schurDetExp_self, detPow_zero, mul_one, rowSubst_diagonal_nablaBasis]
   · intro j _ hj
     rw [diagonal_apply_ne _ hj.symm, zero_smul]
@@ -684,7 +690,7 @@ lemma GL.diagramWeight_eq_of_fitsRanks (h : FitsRanks n n' κ) :
   have h_extra : (∑ τ : Φ, schurDetExp n n' κ τ •
       ∑ i ∈ Finset.range (rankAt n τ), Finsupp.single (τ, i) 1) (σ, i) =
       if i < rankAt n σ then schurDetExp n n' κ σ else 0 := by
-    rw [Finsupp.finsetSum_apply, sum_eq_single σ]
+    rw [Finsupp.finsetSum_apply, Finset.sum_eq_single σ]
     · rw [Finsupp.smul_apply, Finsupp.finsetSum_apply]
       simp [Finsupp.single_apply, Finset.sum_ite_eq']
     · intro τ _ hτ
@@ -717,7 +723,7 @@ lemma GL.diagramWeight_eq_of_fitsRanks (h : FitsRanks n n' κ) :
       filter_false_of_mem fun k hk ↦ by
         have := (mem_Ioo.mp hk).1
         omega
-    rw [if_neg hi, h_set, Ioo_eq_empty (by omega), sum_empty, add_zero]
+    rw [if_neg hi, h_set, Ioo_eq_empty (by omega), Finset.sum_empty, add_zero]
 
 /-- Row `i` of the Schur matrix expresses `b'_i(z y)` in the products `b_j(y) ∏ det(y_τ)^{d_τ}`. -/
 @[simp ← low] lemma sum_schur_smul_nablaBasis (h : FitsRanks n n' κ)
@@ -744,9 +750,8 @@ private lemma map_rowSubst (φ : R →+* S) (z : ∀ τ : Φ, Matrix (n' τ) (n 
     · have h1 : rowSubst z (C r) = C r := (rowSubst z).commutes r
       have h2 : rowSubst (fun τ ↦ (z τ).map φ) (C (φ r)) = C (φ r) :=
         (rowSubst fun τ ↦ (z τ).map φ).commutes (φ r)
-      change MvPolynomial.map φ (rowSubst z (C r)) = rowSubst _ (MvPolynomial.map φ (C r))
-      rw [h1, map_C, h2]
-    · change MvPolynomial.map φ (rowSubst z (X v)) = rowSubst _ (MvPolynomial.map φ (X v))
+      simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, h1, map_C, h2]
+    · simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, RingHom.coe_coe]
       simp [rowSubst, smul_eq_C_mul]
   exact DFunLike.congr_fun h f
 
@@ -795,7 +800,7 @@ lemma schur_mul_right (h_fits : FitsRanks n n' κ) (z : ∀ τ : Φ, Matrix (n' 
     Matrix.mul_apply, smul_eq_mul, sum_mul, mul_smul_comm, sum_smul, mul_sum, smul_sum, smul_smul]
   rw [sum_comm]
   exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by
-    congr 1
+    simp only [Algebra.smul_def, map_mul]
     ring
 
 /-- The Schur matrix is the product over the places of the one-place Schur matrices. -/
@@ -992,7 +997,7 @@ lemma sum_tableauWeight_le [DecidableEq Φ] (i : WeylIndexFamily n κ) (τ : Φ)
   have h_inner := (sum_eq_sum_iff_of_le fun j _ ↦ h_col h j).mp h_outer j (mem_univ j)
   have h_full : #{s | (i τ).val h j s ∈ A} = #(univ : Finset (Fin h)) := by
     rw [h_inner, card_univ, Fintype.card_fin, min_eq_right h_height]
-  exact card_filter_eq_iff.mp h_full (mem_univ s)
+  exact card_filter_eq_iff.mp h_full s (mem_univ s)
 
 omit [Fintype Φ] [∀ τ : Φ, DecidableEq (n τ)] [∀ τ : Φ, Fintype (n' τ)]
   [∀ τ : Φ, DecidableEq (n' τ)] in
@@ -1049,7 +1054,7 @@ lemma GL.eval_weylKernel_permArray (e : ∀ τ : Φ, n τ ≃ Fin (rankAt n τ))
   have h_id (τ : Φ) (a : Fin (rankAt n τ)) (b : ℕ) :
       ∑ d : n τ, (permArray (fun τ a ↦ (e τ a : ℕ)) (⟨τ, d⟩, (a : ℕ)) : R) *
         permArray (fun τ a ↦ (e τ a : ℕ)) (⟨τ, d⟩, b) = if (a : ℕ) = b then 1 else 0 := by
-    rw [sum_eq_single ((e τ).symm a)]
+    rw [Finset.sum_eq_single ((e τ).symm a)]
     · simp [permArray]
     · intro d _ hd
       have h_ne : (e τ d : ℕ) ≠ a := fun h ↦ hd ((e τ).eq_symm_apply.mpr (Fin.ext h))
@@ -1091,7 +1096,7 @@ lemma nablaBasis_eq_weylEval_smul_weylKernel_of_lt (e : ∀ τ : Φ, n τ ≃ Fi
     have h_s : (e τ (J s) : ℕ) < k := h_lt τ k j s
     simp only [AlgHom.mapMatrix_apply, RingHom.mapMatrix_apply, Matrix.mul_apply, map_apply,
       of_apply, rowSubst, aeval_X, Function.comp_apply]
-    rw [sum_eq_single (⟨e τ (J s), h_s⟩ : Fin k), sum_eq_single (J s)]
+    rw [Finset.sum_eq_single (⟨e τ (J s), h_s⟩ : Fin k), Finset.sum_eq_single (J s)]
     · simp [w, hy, permArray]
     · intro d _ hd
       have h_ne : (e τ d : ℕ) ≠ e τ (J s) := fun h ↦ hd ((e τ).injective (Fin.ext h))
@@ -1176,7 +1181,7 @@ lemma exists_equiv_schur_one_row_eq_symPowMatrix {a : ℕ} {m σ : Type} [Fintyp
   classical
   have h_k1 : k 1 = a := by simpa using h_k_eq 1 one_pos h_card
   have h_size : ∑ h ∈ range (Fintype.card m), h * k h = a := by
-    rw [sum_eq_single 1]
+    rw [Finset.sum_eq_single 1]
     · rw [one_mul, h_k1]
     · intro h hh h1
       rcases Nat.eq_zero_or_pos h with h0 | h0
@@ -1240,7 +1245,7 @@ lemma exists_equiv_schur_one_row_eq_symPowMatrix {a : ℕ} {m σ : Type} [Fintyp
     have h_U : expo U = d := by
       have h_one : expo U = ∑ j : Fin a, Finsupp.single (E j).1 1 := by
         simp only [expo]
-        rw [sum_eq_single (⟨1, h_card⟩ : Fin (Fintype.card m))]
+        rw [Finset.sum_eq_single (⟨1, h_card⟩ : Fin (Fintype.card m))]
         · rw [← (finCongr h_k1).symm.sum_comp]
           refine sum_congr rfl fun j _ ↦ ?_
           rw [Fintype.sum_unique]
@@ -1309,7 +1314,7 @@ lemma exists_equiv_schur_one_row_eq_symPowMatrix {a : ℕ} {m σ : Type} [Fintyp
     conv_rhs => rw [← h_expand]
     rw [map_sum, ← h_bij.sum_comp]
     refine sum_congr rfl fun j _ ↦ ?_
-    rw [schurDetExp_self, detPow_zero, mul_one, h_nb j, map_smul]
+    rw [schurDetExp_self, detPow_zero, mul_one, h_nb j, map_smul (rename f)]
     rfl
   exact congrFun₂ h_schur i j
 

@@ -31,10 +31,10 @@ lemma New.measurePreserving_sigma (e : Sigma n ≃ Y) :
         funext y
         show x (e ⟨(e.symm y).1, (e.symm y).2⟩) = x y
         rw [Sigma.eta, e.apply_symm_apply]
-      measurable_toFun := measurable_pi_lambda _ fun y ↦
+      measurable_toFun := Measurable.of_eval fun y ↦
         (measurable_pi_apply (e.symm y).2).comp (measurable_pi_apply (e.symm y).1)
-      measurable_invFun := measurable_pi_lambda _ fun i ↦
-        measurable_pi_lambda _ fun j ↦ measurable_pi_apply (e ⟨i, j⟩) }
+      measurable_invFun := Measurable.of_eval fun i ↦
+        Measurable.of_eval fun j ↦ measurable_pi_apply (e ⟨i, j⟩) }
   have hE : MeasurePreserving E := by
     refine ⟨E.measurable, (Measure.pi_eq fun s _ ↦ ?_).symm⟩
     have h_box : E ⁻¹' Set.univ.pi s
@@ -163,7 +163,7 @@ lemma New.lintegral_rpow_neg_le_of_measure_sublevel_le (hu_meas : Measurable u)
       · rw [indicator_of_notMem (show (s, R) ∉ T from h),
           indicator_of_notMem (show s ∉ {s | u s < R} from h)]
     have h_pow : K ^ d * R ^ (e * d) * R ^ (-A - 1) = K ^ d * R ^ (-p - 1) := by
-      rw [mul_assoc, ← rpow_natCast, ← rpow_add hR0]
+      rw [mul_assoc, ← rpow_natCast R (e * d), ← rpow_add hR0]
       congr 2
       rw [hp_def]
       push_cast
@@ -179,12 +179,13 @@ lemma New.lintegral_rpow_neg_le_of_measure_sublevel_le (hu_meas : Measurable u)
           ring
   calc ∫⁻ s, ENNReal.ofReal (u s ^ (-A)) ∂ν
       = ENNReal.ofReal A *
-          ∫⁻ s, ∫⁻ R in Ioi (1 : ℝ), T.indicator (fun z ↦ g z.2) (s, R) ∂ν := by
+          ∫⁻ s, (∫⁻ R in Ioi (1 : ℝ), T.indicator (fun z ↦ g z.2) (s, R)) ∂ν := by
         simp_rw [h_point]
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
     _ = ENNReal.ofReal A *
           ∫⁻ R in Ioi (1 : ℝ), ∫⁻ s, T.indicator (fun z ↦ g z.2) (s, R) ∂ν := by
-        rw [lintegral_lintegral_swap h_meas.aemeasurable]
+        rw [lintegral_lintegral_swap (f := fun s R ↦ T.indicator (fun z : S × ℝ ↦ g z.2) (s, R))
+          h_meas.aemeasurable]
     _ ≤ ENNReal.ofReal A *
           ∫⁻ R in Ioi (1 : ℝ), (ENNReal.ofReal (K ^ d) * V) * ENNReal.ofReal (R ^ (-p - 1)) :=
         mul_le_mul' le_rfl (setLIntegral_mono' measurableSet_Ioi h_slice)
@@ -279,7 +280,7 @@ lemma New.integrable_of_isCocompact (hΓ : Γ.IsCocompact) [MeasurableSpace G]
     exact ⟨γ * g, h_mem, hF_inv γ hγ g⟩
   obtain ⟨M, hM⟩ := (hC.image hF_cont).isBounded.exists_norm_le
   have h_meas : AEStronglyMeasurable F μ := by
-    have h_sep : IsSeparable (Set.range F) := (hC.image hF_cont).isSeparable.mono h_range
+    have h_sep : TopologicalSpace.IsSeparable (Set.range F) := (hC.image hF_cont).isSeparable.mono h_range
     exact (stronglyMeasurable_iff_measurable_separable.2
       ⟨hF_cont.measurable, h_sep⟩).aestronglyMeasurable
   exact .of_bound h_meas M (.of_forall fun g ↦ hM _ (h_range ⟨g, rfl⟩))
@@ -326,23 +327,34 @@ lemma schur_test_sum {m n : Type*} [Fintype m] [Fintype n] (K : m → n → ℝ)
 variable {V Y X I A : Type*} [MeasurableSpace Y] {μ : Measure Y} [NormedAddCommGroup V]
   [NormedSpace ℝ V] [MeasurableSpace X] [Monoid A]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Tonelli for `Fin N` factors, one coordinate at a time. -/
 private lemma lintegral_fin_prod {N : ℕ} {X : Fin N → Type*} [∀ i, MeasurableSpace (X i)]
     (μ : ∀ i, Measure (X i)) [∀ i, SigmaFinite (μ i)] {f : ∀ i, X i → ENNReal}
     (hf : ∀ i, Measurable (f i)) :
     ∫⁻ x : (i : Fin N) → X i, ∏ i, f i (x i) ∂Measure.pi μ = ∏ i, ∫⁻ x, f i x ∂μ i := by
   induction N with
-  | zero => simp [Measure.pi_of_empty]
+  | zero => rw [Measure.pi_of_empty]; simp [Fin.prod_univ_zero]
   | succ N ih =>
     have h_tail : Measurable fun y : (j : Fin N) → X j.succ ↦ ∏ j, f j.succ (y j) :=
       Finset.measurable_prod _ fun j _ ↦ (hf j.succ).comp (measurable_pi_apply j)
     have h_split := (measurePreserving_piFinSuccAbove μ 0).symm _
-    rw [← h_split.lintegral_comp
+    rw [← h_split.lintegral_comp (f := fun x ↦ ∏ i, f i (x i))
       (Finset.measurable_prod _ fun i _ ↦ (hf i).comp (measurable_pi_apply i))]
-    simp only [MeasurableEquiv.piFinSuccAbove_symm_apply, Fin.insertNthEquiv, Equiv.coe_fn_mk,
-      Fin.prod_univ_succ, Fin.insertNth_zero', Fin.cons_zero, Fin.cons_succ, Fin.zero_succAbove]
-    rw [lintegral_prod_mul (hf 0).aemeasurable h_tail.aemeasurable,
-      ih (fun j ↦ μ j.succ) fun j ↦ hf j.succ]
+    simp only [Fin.prod_univ_succ]
+    have h_pt (a : X 0 × ((j : Fin N) → X j.succ)) :
+        f 0 ((MeasurableEquiv.piFinSuccAbove X 0).symm a 0) *
+          ∏ i : Fin N, f i.succ ((MeasurableEquiv.piFinSuccAbove X 0).symm a i.succ) =
+        f 0 a.1 * ∏ j, f j.succ (a.2 j) := by
+      have h0 : (MeasurableEquiv.piFinSuccAbove X 0).symm a 0 = a.1 :=
+        Fin.insertNth_apply_same 0 a.1 a.2
+      have hs (j : Fin N) : (MeasurableEquiv.piFinSuccAbove X 0).symm a j.succ = a.2 j :=
+        Fin.insertNth_apply_succAbove 0 a.1 a.2 j
+      rw [h0]
+      simp only [hs]
+    refine (lintegral_congr fun a ↦ h_pt a).trans ?_
+    refine (lintegral_prod_mul (hf 0).aemeasurable h_tail.aemeasurable).trans ?_
+    exact congrArg ((∫⁻ x, f 0 x ∂μ 0) * ·) (ih (fun j ↦ μ j.succ) fun j ↦ hf j.succ)
 
 lemma lintegral_pi_prod {ι : Type*} [Fintype ι] {X : ι → Type*} [∀ i : ι, MeasurableSpace (X i)]
     (μ : ∀ i : ι, Measure (X i)) [∀ i : ι, SigmaFinite (μ i)] {f : ∀ i : ι, X i → ENNReal}
@@ -350,7 +362,7 @@ lemma lintegral_pi_prod {ι : Type*} [Fintype ι] {X : ι → Type*} [∀ i : ι
     ∫⁻ x : (i : ι) → X i, ∏ i : ι, f i (x i) ∂Measure.pi μ = ∏ i : ι, ∫⁻ x : X i, f i x ∂μ i := by
   let e : Fin (card ι) ≃ ι := (equivFin ι).symm
   have h := measurePreserving_piCongrLeft μ e
-  rw [← h.lintegral_comp
+  rw [← h.lintegral_comp (f := fun x ↦ ∏ i, f i (x i))
     (Finset.measurable_prod _ fun i _ ↦ (hf i).comp (measurable_pi_apply i))]
   have h_eval (y : (j : Fin (card ι)) → X (e j)) :
       ∏ i, f i (MeasurableEquiv.piCongrLeft X e y i) = ∏ j, f (e j) (y j) := by
@@ -478,16 +490,18 @@ lemma IsL2Contraction.pi_fin {N : ℕ} {I : Fin N → Type*} [∀ j : Fin N, Fin
   induction N with
   | zero =>
     intro φ C _ _
-    simp [Measure.pi_of_empty]
+    rw [Measure.pi_of_empty, Measure.pi_of_empty, Measure.pi_of_empty]
+    simp [Fin.prod_univ_zero]
   | succ N ih =>
     have h_tail := ih (I := fun j ↦ I j.succ) (m := fun j ↦ m j.succ) (μ := fun j ↦ μ j.succ)
       (n := fun j ↦ n j.succ) (k := fun j ↦ k j.succ) (fun j ↦ hk j.succ) (fun j ↦ hi j.succ)
       fun j ↦ h j.succ
     have h_meas (i : ∀ j : Fin N, I j.succ) :
         Measurable ↿(fun (x : Fin N → X) (y : Fin N → Y) ↦ ∏ j, k j.succ (i j) (x j) (y j)) := by
+      show Measurable fun p : (Fin N → X) × (Fin N → Y) ↦ ∏ j, k j.succ (i j) (p.1 j) (p.2 j)
       refine Finset.measurable_prod _ fun j _ ↦ ?_
-      exact (hk j.succ (i j)).comp (((measurable_pi_apply j).comp measurable_fst).prodMk
-        ((measurable_pi_apply j).comp measurable_snd))
+      exact Measurable.comp (g := ↿(k j.succ (i j)))
+        (f := fun p : (Fin N → X) × (Fin N → Y) ↦ (p.1 j, p.2 j)) (hk j.succ (i j)) (by fun_prop)
     have h_int (i : ∀ j : Fin N, I j.succ) (x : Fin N → X) :
         Integrable (fun y : Fin N → Y ↦ ∏ j, k j.succ (i j) (x j) (y j))
           (Measure.pi fun j ↦ μ j.succ) :=

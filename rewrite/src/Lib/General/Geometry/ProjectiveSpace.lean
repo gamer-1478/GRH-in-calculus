@@ -97,6 +97,7 @@ lemma LinearSystem.isHomogeneousCoords_coord (S : L.LinearSystem) {T : TestRing 
     S.IsHomogeneousCoords v fun j ↦ (S.coord i j).eval v := by
   refine ⟨fun j ↦ S.isUnit_iff T v hv i j hi, fun l j hl ↦ ?_⟩
   have h := (S.isUnit_iff T v hv i l hi).1 hl
+  beta_reduce
   rw [S.cocycle T v hv i l j hi hl, mul_comm ((S.coord i l).eval v), mul_assoc,
     Ring.mul_inverse_cancel _ h, mul_one]
 
@@ -214,6 +215,7 @@ def LinearSystem.toMor : Mor V (ProjSpace k κ) where
   deg i := ∑ l, (S.coord i l).deg
   deg_tup i j := by
     refine Finset.sum_congr rfl fun l _ ↦ ?_
+    beta_reduce
     split_ifs <;> rfl
   cover := L.cover
   maps T v hv i hi := by
@@ -226,6 +228,7 @@ def LinearSystem.toMor : Mor V (ProjSpace k κ) where
     have hci : IsUnit ((S.coord c i).eval v) := (S.isUnit_iff T v hv c i hc).1 hi
     refine ⟨(∏ l, aeval v (S.coord c l).den) * (S.coord c i).eval v * (a⁻¹ : T.Aˣ),
       ((S.isUnit_prod_den hv hc).mul hci).mul (Units.isUnit _), funext fun j ↦ ?_⟩
+    beta_reduce
     rw [S.eval_tupForm hv hc, S.eval_tupForm hv hi, S.cocycle T v hv c i j hc hi, ← ha]
     linear_combination (-((∏ l, aeval v (S.coord c l).den) * (S.coord c i).eval v *
       (S.coord i j).eval v)) * a.inv_mul
@@ -248,7 +251,8 @@ lemma LinearSystem.picClass_pull_toMor :
   obtain ⟨hc, hu, hj⟩ := key T v hv p hp
   obtain ⟨_, _, hm⟩ := key T v hv q hq
   change (((ProjSpace.coordRatio (k := k) p.1 q.1).subst (S.tupForm p.2) _ _).eval v) = _
-  rw [Frac.eval_subst, ProjSpace.eval_coordRatio, S.eval_tupForm hv hc, S.eval_tupForm hv hc,
+  erw [Frac.eval_subst]
+  rw [ProjSpace.eval_coordRatio, S.eval_tupForm hv hc, S.eval_tupForm hv hc,
     ← S.agrees T v hv _ _ hj hm, S.cocycle T v hv p.2 p.1 q.1 hc hj, Ring.mul_inverse_rev]
   have h1 := Ring.mul_inverse_cancel _ (S.isUnit_prod_den hv hc)
   have h2 := Ring.mul_inverse_cancel _ hu
@@ -290,7 +294,7 @@ def pi (s : Finset Λ := Finset.univ) : LineBundle V (∀ l : Λ, ν l) where
       | empty => simp [Frac.prod, Frac.eval]
       | insert a t ha ih =>
         rw [Finset.prod_insert ha, ← ih]
-        simp only [Frac.eval, Frac.prod, map_prod, Finset.prod_insert ha, Ring.mul_inverse_rev]
+        simp only [Frac.eval, Frac.prod, map_prod, map_mul, Finset.prod_insert ha, Ring.mul_inverse_rev]
         ring
     rw [h]
     exact Finset.prod_eq_one fun a _ ↦ (N a).transition_self T v hv _ (hi a)
@@ -304,7 +308,7 @@ def pi (s : Finset Λ := Finset.univ) : LineBundle V (∀ l : Λ, ν l) where
       | empty => simp [Frac.prod, Frac.eval]
       | insert a t ha ih =>
         rw [Finset.prod_insert ha, ← ih]
-        simp only [Frac.eval, Frac.prod, map_prod, Finset.prod_insert ha, Ring.mul_inverse_rev]
+        simp only [Frac.eval, Frac.prod, map_prod, map_mul, Finset.prod_insert ha, Ring.mul_inverse_rev]
         ring
     simp only [h, ← Finset.prod_mul_distrib]
     exact Finset.prod_congr rfl fun a _ ↦
@@ -318,7 +322,7 @@ lemma _root_.New.Frac.eval_prod {A : Type*} [CommRing A] [Algebra k A] (s : Fins
   | empty => simp [Frac.prod, Frac.eval]
   | insert a t ha ih =>
     rw [Finset.prod_insert ha, ← ih]
-    simp only [Frac.eval, Frac.prod, map_prod, Finset.prod_insert ha, Ring.mul_inverse_rev]
+    simp only [Frac.eval, Frac.prod, map_prod, map_mul, Finset.prod_insert ha, Ring.mul_inverse_rev]
     ring
 
 /-- The class of a product is the sum of the classes. -/
@@ -443,7 +447,8 @@ lemma isPoint_outer {A : Type*} [CommRing A] [Algebra k A] {v : ι → A} {v' : 
   refine ⟨(isSol_prod _).2 ⟨fun a c b d ↦ by ring, fun b q hq ↦ ?_, fun a q hq ↦ ?_⟩, ?_⟩
   · have e : (fun a ↦ v a * v' b) = fun a ↦ v' b * v a := by funext; ring
     rw [e, q.eval_smul, h.1 q hq, mul_zero]
-  · rw [q.eval_smul, h'.1 q hq, mul_zero]
+  · dsimp only
+    rw [q.eval_smul, h'.1 q hq, mul_zero]
   · obtain ⟨i, hi⟩ := h.2
     obtain ⟨j, hj⟩ := h'.2
     exact ⟨(i, j), hi.mul hj⟩
@@ -455,7 +460,7 @@ lemma exists_outer_of_isPoint {A : Type*} [CommRing A] [Algebra k A] {w : ι × 
   obtain ⟨hs, ⟨a₀, b₀⟩, hu⟩ := h
   obtain ⟨hm, hc, hr⟩ := (isSol_prod w).1 hs
   obtain ⟨u, hu'⟩ := hu
-  refine ⟨fun a ↦ w (a, b₀), fun b ↦ (u⁻¹ : Aˣ) * w (a₀, b), ⟨hc b₀, a₀, hu' ▸ u.isUnit⟩,
+  refine ⟨fun a ↦ w (a, b₀), fun b ↦ (u⁻¹ : Aˣ) * w (a₀, b), ⟨hc b₀, a₀, show IsUnit (w (a₀, b₀)) from hu' ▸ u.isUnit⟩,
     ⟨fun q hq ↦ ?_, b₀, ?_⟩, funext fun ⟨a, b⟩ ↦ ?_⟩
   · rw [q.eval_smul, hr a₀ q hq, mul_zero]
   · simp [← hu']
@@ -477,7 +482,7 @@ def fstMor : Mor (V.prod W) V where
   glue T w h c d hc hd := by
     simp only [LandsIn, Form.eval_var] at hc hd ⊢
     exact proportional_of_minors ⟨c.1, hc⟩ ⟨d.1, hd⟩ fun a b ↦
-      ((isSol_prod w).1 h.1).1 a b c.2 d.2
+      (((isSol_prod w).1 h.1).1 a b c.2 d.2).trans (mul_comm _ _)
 
 /-- The second projection, row by row. -/
 def sndMor : Mor (V.prod W) W where

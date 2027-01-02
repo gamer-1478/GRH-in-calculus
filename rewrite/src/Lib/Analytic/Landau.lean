@@ -101,7 +101,8 @@ lemma taylor_term_eq {G : ℂ → ℂ} (hc : c ∈ interior (integrableExpSet (f
     rw [← mul_pow]; congr 1; ring
   have e2 : cexp ((c : ℂ) * (-(v : ℂ))) = cexp (-(c : ℂ) * v) := by congr 1; ring
   rw [e2, ← e1]
-  sorry -- regroup `(k!)⁻¹ * (a^k * ((-v)^k * e)) = a^k (-v)^k / k! * e` (pure `ring` after unfolding the cast)
+  -- both sides are `(σ - c)^k (-v)^k e^{-cv} / k!`, grouped differently
+  ring
 
 /-- **Analytic continuation past `c` gives convergence to the left of `c`.** If the transform agrees
 near `c` with `G`, holomorphic on the disc of radius `R` about `c`, then it converges at every real

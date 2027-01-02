@@ -50,7 +50,7 @@ lemma New.prod_euler_factor_ne_zero {M : ℕ} {s : ℂ} (h_re : s.re ≠ 0) :
         Complex.norm_natCast_cpow_of_pos hp.pos, neg_re] at this
     have h_zero : -s.re = 0 := by
       rw [← Real.rpow_zero (p : ℝ)] at h_norm
-      exact (Real.rpow_right_inj (mod_cast hp.pos) (mod_cast hp.ne_one)).1 (h_norm.trans (Real.rpow_zero _).symm)
+      exact (Real.rpow_right_inj (mod_cast hp.pos) (mod_cast hp.ne_one)).1 h_norm
     exact h_re (neg_eq_zero.1 h_zero)
 
 /-- Every character mod `N` is the pull-back of a primitive character of its conductor. -/
@@ -65,7 +65,12 @@ lemma New.gammaFactor_changeLevel {M L : ℕ} (hM : M ∣ L) (ψ : DirichletChar
     (changeLevel hM ψ).gammaFactor s = ψ.gammaFactor s := by
   have h : changeLevel hM ψ (-1) = ψ (-1) := by
     simpa [hM] using ψ.changeLevel_eq_cast_of_dvd hM (-1)
-  simp only [gammaFactor, DirichletCharacter.Even, h]
+  have he : (changeLevel hM ψ).Even ↔ ψ.Even := by
+    simp only [DirichletCharacter.Even, h]
+  unfold gammaFactor
+  by_cases hψ : ψ.Even
+  · rw [if_pos (he.2 hψ), if_pos hψ]
+  · rw [if_neg (mt he.1 hψ), if_neg hψ]
 
 /-- **Reflection of zeros of the completed function.** For primitive `ψ`, the functional equation
 `Λ(1 − s, ψ⁻¹) = (nonzero constant) · Λ(s, ψ)` makes a zero of `Λ(·, ψ)` at `s` a zero of

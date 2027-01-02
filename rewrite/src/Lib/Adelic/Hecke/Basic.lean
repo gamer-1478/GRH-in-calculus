@@ -445,7 +445,7 @@ lemma heckeFun_comp {J : Subgroup G'} {F : G' → A} (a : G' →* G)
   have h_point : (fun g ↦ F g • ρ g v) = fun g ↦ (fun y ↦ f y • π y v) (a g) :=
     funext fun g ↦ by rw [hF_eq, hρ]
   rw [heckeFun_apply hF, heckeFun_apply h_fin, h_point]
-  exact cosetIntegral_comp a (smul_apply_mul_right hf hv) ha hK
+  exact cosetIntegral_comp (φ := fun y ↦ f y • π y v) a (smul_apply_mul_right hf hv) ha hK
 
 /-- Let `f (g * k) = f g` for `k ∈ K`. If `f` lives on finitely many cosets `g K`, so does its left
 translate `g ↦ f (x⁻¹ * g)`. -/

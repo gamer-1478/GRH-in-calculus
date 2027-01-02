@@ -69,7 +69,7 @@ lemma HasLeadingTerm.prod (h_lead : ∀ i : ι, HasLeadingTerm (F i) (δ i) (G i
   classical
   induction t using Finset.induction_on with
   | empty =>
-    have h_one : HasLeadingTerm (monomial (0 : ℕ →₀ ℕ) (1 : R)) 0 1 := of_monomial
+    have h_one : HasLeadingTerm (monomial (0 : ℕ →₀ ℕ) (1 : R)) 0 1 := HasLeadingTerm.of_monomial
     rwa [prod_empty, sum_empty, prod_empty]
   | insert i s hi ih =>
     rw [prod_insert hi, sum_insert hi, prod_insert hi]
@@ -83,7 +83,7 @@ lemma HasLeadingTerm.sum (h_lead : ∀ i : ι, HasLeadingTerm (F i) (δ i) (G i)
       (hd : columnOrder.toSyn (δ j) ≤ columnOrder.toSyn d) : (F i).coeff d = 0 :=
     coeff_eq_zero_of_lt (((h_lead i).degree_le.trans_lt (h_lt i hi hij)).trans_le hd)
   refine ⟨degree_le_iff.mpr fun d hd ↦ not_lt.mp fun h_above ↦ ?_, ?_⟩
-  · refine mem_support_iff.mp hd ?_
+  · refine MvPolynomial.mem_support_iff.mp hd ?_
     rw [coeff_sum]
     refine sum_eq_zero fun i hi ↦ ?_
     rcases eq_or_ne i j with rfl | hij
@@ -101,7 +101,7 @@ lemma HasLeadingTerm.finsuppProd_pow {u : ℕ → MvPolynomial ℕ R} {b : ℕ �
   have h_pow (j : ℕ) : HasLeadingTerm (u j ^ n j) (Finsupp.single j (n j)) (b j ^ n j) := by
     have h := HasLeadingTerm.prod (t := range (n j)) (F := fun _ ↦ u j)
       (δ := fun _ ↦ Finsupp.single j 1) (G := fun _ ↦ b j) fun _ ↦ hu_lead j
-    rwa [prod_const, sum_const, prod_const, card_range, Finsupp.smul_single, smul_eq_mul,
+    rwa [Finset.prod_const, Finset.sum_const, Finset.prod_const, card_range, Finsupp.smul_single, smul_eq_mul,
       mul_one] at h
   have h := HasLeadingTerm.prod (t := n.support) (F := fun j ↦ u j ^ n j)
     (δ := fun j ↦ Finsupp.single j (n j)) (G := fun j ↦ b j ^ n j) h_pow
@@ -162,6 +162,7 @@ lemma diagramWeight_eq_columnWeight [Fintype Φ] (N : Φ → ℕ) (κ : Φ → �
   rw [Fintype.sum_sigma, ← Fin.sum_univ_eq_sum_range fun h ↦ κ τ h • ∑ i ∈ range h,
     Finsupp.single (τ, i) 1]
   exact Finset.sum_congr rfl fun h _ ↦ by
+    dsimp only
     rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
 
 omit [DecidableEq m] in
@@ -198,7 +199,7 @@ lemma hasLeadingTerm_rowExpansion_minor_border {k e : ℕ} (I : Fin k → {a : m
         fun s : Fin k ↦ (I s).val :=
       funext fun s : Fin k ↦ dif_pos s.isLt
     rw [h_rows, Finsupp.single_zero]
-    have h_const : HasLeadingTerm (C (minor S I) : MvPolynomial ℕ _) 0 (minor S I) := of_monomial
+    have h_const : HasLeadingTerm (C (minor S I) : MvPolynomial ℕ _) 0 (minor S I) := HasLeadingTerm.of_monomial
     rwa [← rowExpansion_minor_of_ne] at h_const
   · set K : Fin (k + 1) → m := fun s ↦ if hs : (s : ℕ) < k then (I ⟨s, hs⟩).val else x with hK
     have hK_last : K (last k) = x := dif_neg (by simp)
@@ -236,7 +237,7 @@ lemma hasLeadingTerm_rowExpansion_minor_border {k e : ℕ} (I : Fin k → {a : m
       rfl
     rw [h_expand, ← h_last]
     refine HasLeadingTerm.sum (F := fun b : Fin (k + 1) ↦ monomial (Finsupp.single b.val 1) (cof b))
-      (δ := fun b : Fin (k + 1) ↦ Finsupp.single b.val 1) (G := cof) (fun _ ↦ of_monomial) (last k)
+      (δ := fun b : Fin (k + 1) ↦ Finsupp.single b.val 1) (G := cof) (fun _ ↦ HasLeadingTerm.of_monomial) (last k)
       (fun b _ hb ↦ ?_) (fun h ↦ absurd (mem_univ _) h)
     have h_lt : (b : ℕ) < k := val_lt_last hb
     refine columnOrder_lt_of_eq_above k _ (fun j hj ↦ ?_) ?_
@@ -371,7 +372,7 @@ lemma exists_bordering (h : J → ℕ) (hγ : γ ∈ interlacing ((columnWeight 
         rw [prod_univ_add, mul_comm]
         congr 1
         · have h_tail (s : Fin (e j)) : ¬ (Fin.natAdd (k j) s : ℕ) < k j := by simp
-          simp only [h_tail, ↓reduceDIte, prod_const, card_univ, Fintype.card_fin]
+          simp only [h_tail, ↓reduceDIte, Finset.prod_const, card_univ, Fintype.card_fin]
         · exact prod_congr rfl fun s _ ↦ by
             rw [dif_pos (show (Fin.castAdd (e j) s : ℕ) < k j from s.isLt)]
             rfl
@@ -395,7 +396,7 @@ lemma _root_.Matrix.det_pow_eq_det_sub_mul_geom_sum {N : ℕ} (x : Fin (N + 1) �
   have h_entry (a : Fin (N + 1)) (j : Fin N) :
       (x a - x i) * ∑ k ∈ Ico (p j.castSucc) (p j.succ), x a ^ k * x i ^ (p j.succ - 1 - k) =
         x a ^ p j.succ - x i ^ (p j.succ - p j.castSucc) * x a ^ p j.castSucc := by
-    rw [mul_comm, geom_sum₂_Ico_mul (x a) (x i) (h_mono j), mul_comm (x i ^ _)]
+    rw [mul_comm, (Commute.all (x a) (x i)).geom_sum₂_Ico_mul (h_mono j), mul_comm (x i ^ _)]
   refine det_eq_of_forall_col_eq_smul_add_pred (fun j ↦ x i ^ (p j.succ - p j.castSucc))
     (fun _ ↦ rfl) fun a j ↦ ?_
   simp only [of_apply, cons_val_succ, h_entry]
@@ -436,13 +437,13 @@ lemma alternant_succ {N : ℕ} (hl_anti : Antitone l) (i : Fin (N + 1)) (x : Fin
   let x' : Fin N → ℂ := x ∘ i.succAbove
   let D (g : Fin N → ℕ) : ℂ := det (of fun a j : Fin N ↦ x' a ^ g j)
   let A (j : Fin N) : Finset ℕ := Ico (p j.castSucc) (p j.succ)
-  let Σm : Matrix (Fin N) (Fin N) ℂ :=
+  let Sm : Matrix (Fin N) (Fin N) ℂ :=
     of fun a j ↦ ∑ k ∈ A j, x' a ^ k * x i ^ (p j.succ - 1 - k)
   -- expand every geometric sum, by linearity in the columns
-  have h_multi : Σm.det = ∑ g ∈ Fintype.piFinset A, (∏ j, x i ^ (p j.succ - 1 - g j)) * D g := by
-    have h_cols : Σmᵀ = fun j ↦ ∑ k ∈ A j, x i ^ (p j.succ - 1 - k) • fun a ↦ x' a ^ k := by
+  have h_multi : Sm.det = ∑ g ∈ Fintype.piFinset A, (∏ j, x i ^ (p j.succ - 1 - g j)) * D g := by
+    have h_cols : Smᵀ = fun j ↦ ∑ k ∈ A j, x i ^ (p j.succ - 1 - k) • fun a ↦ x' a ^ k := by
       funext j a
-      simp only [Σm, transpose_apply, of_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+      simp only [Sm, transpose_apply, of_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
         mul_comm]
     rw [← det_transpose, h_cols]
     change (detRowAlternating : (Fin N → ℂ) [⋀^Fin N]→ₗ[ℂ] ℂ).toMultilinearMap
@@ -456,7 +457,7 @@ lemma alternant_succ {N : ℕ} (hl_anti : Antitone l) (i : Fin (N + 1)) (x : Fin
     rfl
   -- shear, then expand along the row `i`, which has one nonzero entry
   have h_left : alternant x l = (-1) ^ (i : ℕ) * x i ^ l N *
-      ((∏ a : Fin N, (x' a - x i)) * Σm.det) := by
+      ((∏ a : Fin N, (x' a - x i)) * Sm.det) := by
     have h_alt : alternant x l = det (of fun a j : Fin (N + 1) ↦ x a ^ p j) := if_pos h_top
     rw [h_alt, det_pow_eq_det_sub_mul_geom_sum x i p h_mono, det_succ_row _ i,
       Fintype.sum_eq_single 0]
@@ -480,7 +481,7 @@ lemma alternant_succ {N : ℕ} (hl_anti : Antitone l) (i : Fin (N + 1)) (x : Fin
       · simpa only [Finsupp.coe_tsub, Pi.sub_apply] using h_iff.mpr hN
     · rw [if_neg hN, alternant, if_neg, mul_zero]
       simpa only [Finsupp.coe_tsub, Pi.sub_apply] using mt h_iff.mp hN
-  have h_bij : x i ^ l N * Σm.det =
+  have h_bij : x i ^ l N * Sm.det =
       ∑ γ ∈ interlacing l, x i ^ Finsupp.degree γ * alternant x' (l - γ) := by
     let v (g : Fin N → ℕ) (k : ℕ) : ℕ :=
       if hk : k < N then l k - (g (Fin.rev ⟨k, hk⟩) - (Fin.rev ⟨k, hk⟩ : ℕ)) else l k
@@ -508,9 +509,9 @@ lemma alternant_succ {N : ℕ} (hl_anti : Antitone l) (i : Fin (N + 1)) (x : Fin
       simp only [H, G, v, Finsupp.onFinset_apply, dif_pos j.rev.isLt, Fin.eta, rev_rev]
       have := hl_anti (Nat.le_succ (j.rev : ℕ))
       omega
-    have h_mul : x i ^ l N * Σm.det =
+    have h_mul : x i ^ l N * Sm.det =
         ∑ g ∈ Fintype.piFinset A, x i ^ (l N + ∑ j, (p j.succ - 1 - g j)) * D g := by
-      rw [h_multi, mul_sum]
+      rw [h_multi, Finset.mul_sum]
       exact sum_congr rfl fun g _ ↦ by rw [pow_add, prod_pow_eq_pow_sum, mul_assoc]
     rw [h_mul, h_right]
     refine sum_nbij' G H (fun g hg ↦ ?_) (fun γ hγ ↦ ?_) h_HG (fun γ hγ ↦ ?_) (fun g hg ↦ ?_)
@@ -561,6 +562,7 @@ lemma alternant_succ {N : ℕ} (hl_anti : Antitone l) (i : Fin (N + 1)) (x : Fin
       change _ = x i ^ Finsupp.degree (G g) * D (H (G g))
       rw [h_HG g hg, h_deg]
   rw [h_left, ← h_bij]
+  simp only [x', Function.comp_apply]
   ring
 
 end New.GL
@@ -612,7 +614,7 @@ private lemma coeff_shear_eq_zero [DecidableEq Φ] (hf : f ∈ nabla R c l) (t :
   let Y : m × ℕ → Polynomial B := fun z ↦
     if c z.1 = t then
       if z.2 = i then Polynomial.X * Polynomial.C (X z) + Polynomial.C (X (z.1, i + 1))
-      else if z.2 = i + 1 then -Polynomial.C (X (z.1, i)) else Polynomial.C (X z)
+      else if z.2 = i + 1 then -Polynomial.C (X (z.1, i) : B) else Polynomial.C (X z)
     else Polynomial.C (X z)
   have h_i : i + 1 ≠ i := Nat.succ_ne_self i
   have h_mul : borelMul c b y = fun z ↦ Polynomial.toLaurent (Y z) := by
@@ -620,7 +622,7 @@ private lemma coeff_shear_eq_zero [DecidableEq Φ] (hf : f ∈ nabla R c l) (t :
     simp only [borelMul]
     by_cases hr : c r = t
     swap
-    · rw [sum_eq_single j]
+    · rw [Finset.sum_eq_single j]
       · simp [b, y, Y, hr, Cs, Polynomial.toLaurent_C]
       · intro k _ hkj
         simp [b, hr, hkj]
@@ -629,7 +631,7 @@ private lemma coeff_shear_eq_zero [DecidableEq Φ] (hf : f ∈ nabla R c l) (t :
     simp only [h_b]
     by_cases hj : j = i + 1
     swap
-    · rw [sum_eq_single j]
+    · rw [Finset.sum_eq_single j]
       · by_cases hji : j = i
         · have h_Y : Y (r, j) = Polynomial.X * Polynomial.C (X (r, i)) +
               Polynomial.C (X (r, i + 1)) := by simp [Y, hr, hji]
@@ -654,10 +656,9 @@ private lemma coeff_shear_eq_zero [DecidableEq Φ] (hf : f ∈ nabla R c l) (t :
         refine sum_eq_zero fun k hk' ↦ ?_
         rw [mem_range] at hk'
         have h_M : M k (i + 1) = 0 := by
-          simp only [M, if_neg (show k ≠ i + 1 by omega), if_neg (show ¬ (k = i ∧ i + 1 = i + 1) by
-            omega)]
+          simp [M, show k ≠ i + 1 by omega, show k ≠ i by omega]
         rw [h_M, mul_zero]
-      have h_Y : Y (r, i + 1) = -Polynomial.C (X (r, i)) := by simp [Y, hr, h_i]
+      have h_Y : Y (r, i + 1) = -Polynomial.C (X (r, i) : B) := by simp [Y, hr, h_i]
       have h_y0 : y (r, i) = Cs (X (r, i)) + qq * Cs (X (r, i + 1)) := by simp [y, hr]
       have h_y1 : y (r, i + 1) = Cs (X (r, i + 1)) := by simp [y, h_i]
       have h_M0 : M i (i + 1) = -1 := by simp [M, h_i.symm]
@@ -680,7 +681,7 @@ private lemma coeff_shear_eq_zero [DecidableEq Φ] (hf : f ∈ nabla R c l) (t :
     have h_one (z0 : Φ × ℕ) (u : S) :
         (l.prod fun (z : Φ × ℕ) (n : ℕ) ↦ (if z = z0 then u else 1) ^ n) = u ^ l z0 := by
       simp only [ite_pow, one_pow]
-      rw [Finsupp.prod, prod_ite_eq']
+      rw [Finsupp.prod, Finset.prod_ite_eq']
       split_ifs with h
       · rfl
       · rw [Finsupp.notMem_support_iff.mp h, pow_zero]
@@ -729,7 +730,7 @@ private lemma coeff_shear_eq_zero [DecidableEq Φ] (hf : f ∈ nabla R c l) (t :
   have h_poly : H * Polynomial.X ^ (F.natDegree + d) = F.reverse * Polynomial.X ^ a := by
     apply Polynomial.toLaurent_injective
     rw [map_mul, map_mul, Polynomial.toLaurent_X_pow, Polynomial.toLaurent_X_pow, h_semi, h_eval,
-      Polynomial.toLaurent_reverse]
+      LaurentPolynomial.toLaurent_reverse]
     have h_cancel : qq ^ d * LaurentPolynomial.T ((F.natDegree + d : ℕ) : ℤ) =
         LaurentPolynomial.T (F.natDegree : ℤ) := by
       rw [LaurentPolynomial.T_pow, ← LaurentPolynomial.T_add]
@@ -850,7 +851,7 @@ lemma degree_rowExpansion_mem_interlacing (hf : f ∈ nabla R c l) :
         rw [mul_pow, map_mul, map_mul, map_pow, map_pow, map_natCast]
         ring
       rw [h, Polynomial.finsetSum_coeff]
-      simp only [Polynomial.coeff_C_mul_X_pow, sum_ite_eq, mem_range]
+      simp only [Polynomial.coeff_C_mul_X_pow, Finset.sum_ite_eq, mem_range]
       split_ifs with hs
       · rfl
       · rw [Nat.choose_eq_zero_of_lt (by omega), Nat.cast_zero, mul_zero]
@@ -863,9 +864,11 @@ lemma degree_rowExpansion_mem_interlacing (hf : f ∈ nabla R c l) :
           monomial (n.erase i + Finsupp.single (i + 1) s + Finsupp.single i (n i - s))
             ((θ (F.coeff n)).coeff k * ((n i).choose s : MatrixPoly {a // a ≠ x} R)) := by
         rw [X_pow_eq_monomial, X_pow_eq_monomial, ← map_natCast (C (σ := ℕ)
-          (R := MatrixPoly {a // a ≠ x} R)), monomial_mul, one_mul, mul_comm (monomial _ (1 : _) *
-          monomial _ (1 : _)), monomial_mul, one_mul, ← mul_assoc, mul_comm (C _) (monomial _ _),
-          mul_assoc, ← map_mul, mul_comm (monomial _ _), C_mul_monomial, mul_one, add_assoc]
+          (R := MatrixPoly {a // a ≠ x} R))]
+        simp only [C_apply, monomial_mul]
+        congr 1
+        · abel
+        · ring
       rw [h_mono, coeff_monomial]
       by_cases hs : n i < s
       · have h_ne : ¬ (n = γ ∧ k = 0) := fun ⟨h1, h2⟩ ↦ by
@@ -921,19 +924,20 @@ lemma degree_rowExpansion_mem_interlacing (hf : f ∈ nabla R c l) :
         columnOrder_lt_of_eq_above (i + 1) n
           (fun j hj ↦ (h2 j (by omega) (by omega)).symm) (by omega)
       exact absurd (le_degree (m := columnOrder) hn) (not_le.mpr h_above)
-    rw [h_image, Polynomial.coeff_mul, finsetSum_coeff]
+    rw [h_image, Polynomial.coeff_mul, MvPolynomial.coeff_sum]
     have h_each : ∀ z ∈ antidiagonal (γ i),
-        (((θ (F.coeff n)).map C).coeff z.1 * (Polynomial.C (monomial (n.erase i) 1) *
-          (Polynomial.X * Polynomial.C (X (i + 1)) + Polynomial.C (X i)) ^ n i).coeff z.2).coeff δ =
+        (((θ (F.coeff n)).map C).coeff z.1 * ((Polynomial.C (monomial (n.erase i) 1) *
+          (Polynomial.X * Polynomial.C (X (i + 1)) + Polynomial.C (X i)) ^ n i :
+            Polynomial (MvPolynomial ℕ (MatrixPoly {a // a ≠ x} R)))).coeff z.2).coeff δ =
         if z = (0, γ i) then (if n = γ then F.coeff γ else 0) else 0 := by
       intro z hz
-      rw [mem_antidiagonal] at hz
+      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hz
       rw [Polynomial.coeff_map, Polynomial.coeff_C_mul, h_binom, h_part z.1 z.2 hz]
       have h_z : z = (0, γ i) ↔ z.1 = 0 := by
         rw [Prod.ext_iff]
         exact ⟨And.left, fun h ↦ ⟨h, by omega⟩⟩
       simp only [h_z, and_comm, ite_and]
-    rw [sum_congr rfl h_each, sum_ite_eq', if_pos (mem_antidiagonal.mpr (zero_add _))]
+    rw [sum_congr rfl h_each, Finset.sum_ite_eq', if_pos (Finset.HasAntidiagonal.mem_antidiagonal.mpr (zero_add _))]
   have h_coeff : (((shear c (c x) i f).map ((rowExpansion x : MatrixPoly m R ≃ₐ[R] _).toRingEquiv
       |>.toRingHom)).coeff (γ i)).coeff δ = F.coeff γ := by
     have h : (shear c (c x) i f).map ((rowExpansion x : MatrixPoly m R ≃ₐ[R] _).toRingEquiv
@@ -941,10 +945,10 @@ lemma degree_rowExpansion_mem_interlacing (hf : f ∈ nabla R c l) :
     have h_sum : Θ F = ∑ n ∈ F.support, Θ (monomial n (F.coeff n)) := by
       rw [← map_sum, ← F.as_sum]
     rw [h, h_sum, Polynomial.finsetSum_coeff, MvPolynomial.coeff_sum, sum_congr rfl h_term,
-      sum_ite_eq', if_pos (mem_support_iff.mpr h_G)]
+      Finset.sum_ite_eq', if_pos (MvPolynomial.mem_support_iff.mpr h_G)]
   apply h_G
-  rw [← h_coeff, Polynomial.coeff_map, coeff_shear_eq_zero hf (c x) i (γ i) (by omega), map_zero,
-    MvPolynomial.coeff_zero_apply]
+  rw [← h_coeff, Polynomial.coeff_map, coeff_shear_eq_zero hf (c x) i (γ i) (by omega), map_zero]
+  rfl
 
 /-- A semi-invariance identity may be checked on generic arrays. -/
 private lemma mem_nabla_of_generic {m : Type} {c : m → Φ} {G : MatrixPoly m R}
@@ -1063,7 +1067,7 @@ lemma HasLeadingTerm.leadingCoeff_mem_nabla
     refine HasLeadingTerm.sum (δ := fun n ↦ n) h_each γ
       (fun n hn hne ↦ lt_of_le_of_ne (le_degree (m := columnOrder) hn)
         (columnOrder.toSyn.injective.ne hne)) fun h ↦ ?_
-    rw [notMem_support_iff.mp h, map_zero, zero_mul]
+    rw [MvPolynomial.notMem_support_iff.mp h, map_zero, zero_mul]
   have h_semi : eval₂Hom (C.comp ρ1) u F =
       C (W * l.prod fun (p : Φ × ℕ) (k : ℕ) ↦ b0 (p.1, p.2, p.2) ^ k) *
         MvPolynomial.map ρ0 F := by
@@ -1139,7 +1143,7 @@ lemma HasLeadingTerm.rowExpansion_combination {ι : Type} {γ : ℕ →₀ ℕ} 
       ∑ i ∈ a.support, a i • (rowExpansion y (p i)).coeff d := by
     rw [h_map, MvPolynomial.coeff_sum]
     exact sum_congr rfl fun i _ ↦ coeff_smul _ _ _
-  refine ⟨degree_le_iff.mpr fun d hd ↦ not_lt.mp fun h_above ↦ mem_support_iff.mp hd ?_, ?_⟩
+  refine ⟨degree_le_iff.mpr fun d hd ↦ not_lt.mp fun h_above ↦ MvPolynomial.mem_support_iff.mp hd ?_, ?_⟩
   · rw [h_coeff]
     refine sum_eq_zero fun i _ ↦ ?_
     rw [coeff_eq_zero_of_lt ((h_lead i).degree_le.trans_lt h_above), smul_zero]
@@ -1165,7 +1169,7 @@ lemma linearIndependent_of_hasLeadingTerm {Γ : Finset (ℕ →₀ ℕ)} {ι : �
   have h_all : ∑ w ∈ s, v w = 0 := by
     have h := congrArg (fun f ↦ (rowExpansion y f).coeff (γ : ℕ →₀ ℕ)) h_rel
     simp only [map_sum, map_smul, MvPolynomial.coeff_sum, coeff_smul, map_zero,
-      MvPolynomial.coeff_zero_apply] at h
+      MvPolynomial.coeff_zero] at h
     exact h
   have h_other : ∀ w ∈ s, w ∉ Set.range (Sigma.mk γ) → v w = 0 := by
     intro w hws hw_out
@@ -1359,7 +1363,7 @@ lemma exists_isStdMinorFamily {Φ J m : Type} [Fintype m] [Fintype J] (c : m →
         funext a
         have h_map : ((γ : ℕ →₀ ℕ).mapDomain fun i : ℕ ↦ (c y, i)) (c y, a) =
             (γ : ℕ →₀ ℕ) a :=
-          Finsupp.mapDomain_apply (Prod.mk_right_injective _) _ _
+          Finsupp.mapDomain_apply_of_injective (Prod.mk_right_injective _) _ _
         rw [Pi.sub_apply, Finsupp.curry_apply, h_weight γ, Finsupp.add_apply, h_map,
           Nat.add_sub_cancel_left]
       rw [h_low]
@@ -1369,7 +1373,7 @@ lemma exists_isStdMinorFamily {Φ J m : Type} [Fintype m] [Fintype J] (c : m →
           ∑ i : ι γ, ∏ j : J, ∏ s : Fin (k γ j), x (I γ i j s) := by
       rw [Fintype.sum_sigma]
       refine sum_congr rfl fun γ _ ↦ ?_
-      rw [mul_sum]
+      rw [Finset.mul_sum]
       exact sum_congr rfl fun i _ ↦ h_entries γ (I γ i) x
     have h_only : interlacing 0 = {0} := by
       ext γ
@@ -1385,7 +1389,7 @@ lemma exists_isStdMinorFamily {Φ J m : Type} [Fintype m] [Fintype J] (c : m →
       funext a
       simp
     simp only [Finsupp.coe_tsub, h_zero]
-    rw [mul_left_comm, sum_mul]
+    rw [mul_left_comm, Finset.sum_mul]
     congr 1
     exact sum_congr rfl fun γ _ ↦ by rw [mul_assoc, h_rest]
 

@@ -23,7 +23,7 @@ open scoped Classical in
 def affineChart (V : ProjVar k ι) (i : ι) : AffSys k ι :=
   ⟨insert (X i - 1) (V.eqns.image Form.poly)⟩
 
-lemma affineChart_isSol {A : Type*} [CommRing A] [Algebra k A] (V : ProjVar k ι) (i : ι)
+lemma affineChart_isSol {A : Type} [CommRing A] [Algebra k A] (V : ProjVar k ι) (i : ι)
     (v : ι → A) : (affineChart V i).IsSol v ↔ V.IsSol v ∧ v i = 1 := by
   classical
   simp only [AffSys.IsSol, affineChart, Finset.forall_mem_insert, Finset.forall_mem_image,
@@ -31,7 +31,7 @@ lemma affineChart_isSol {A : Type*} [CommRing A] [Algebra k A] (V : ProjVar k ι
   exact and_comm
 
 /-- Over a local ring every point is, after rescaling, a solution of one of the affine charts. -/
-lemma exists_affineChart_representative {A : Type*} [CommRing A] [Algebra k A] {V : ProjVar k ι}
+lemma exists_affineChart_representative {A : Type} [CommRing A] [Algebra k A] {V : ProjVar k ι}
     {v : ι → A} (hv : V.IsPoint v) :
     ∃ (i : ι) (w : ι → A), Proportional v w ∧ (affineChart V i).IsSol w := by
   obtain ⟨i, hi⟩ := hv.2
@@ -52,19 +52,19 @@ def universalPoint (V : ProjVar k ι) : ι → coveringRing V :=
   fun j _ ↦ Ideal.Quotient.mk _ (X j)
 
 /-- A solution of the `i`-th chart is a homomorphism from its coordinate ring. -/
-def chartEval {A : Type*} [CommRing A] [Algebra k A] (V : ProjVar k ι) (i : ι) (w : ι → A)
+def chartEval {A : Type} [CommRing A] [Algebra k A] (V : ProjVar k ι) (i : ι) (w : ι → A)
     (hw : (affineChart V i).IsSol w) : chartRing V i →ₐ[k] A :=
   Ideal.Quotient.liftₐ _ (aeval w) fun p hp ↦ by
     have : Ideal.span ((affineChart V i).eqns : Set (MvPolynomial ι k)) ≤
         RingHom.ker (aeval (R := k) w).toRingHom := Ideal.span_le.2 fun q hq ↦ hw q hq
     exact this hp
 
-lemma chartEval_mk_X {A : Type*} [CommRing A] [Algebra k A] (V : ProjVar k ι) (i : ι)
+lemma chartEval_mk_X {A : Type} [CommRing A] [Algebra k A] (V : ProjVar k ι) (i : ι)
     (w : ι → A) (hw : (affineChart V i).IsSol w) (j : ι) :
     chartEval V i w hw (Ideal.Quotient.mk _ (X j)) = w j := aeval_X w j
 
 /-- Every point with values in a local ring comes from the universal vector. -/
-theorem exists_algHom_coveringRing {A : Type*} [CommRing A] [Algebra k A] {V : ProjVar k ι}
+theorem exists_algHom_coveringRing {A : Type} [CommRing A] [Algebra k A] {V : ProjVar k ι}
     {v : ι → A} (hv : V.IsPoint v) :
     ∃ u : coveringRing V →ₐ[k] A, Proportional v fun j ↦ u (universalPoint V j) := by
   obtain ⟨i, w, hp, hw⟩ := exists_affineChart_representative hv
@@ -77,7 +77,7 @@ theorem exists_algHom_coveringRing {A : Type*} [CommRing A] [Algebra k A] {V : P
 
 /-- **Valuative criterion.** A point over a field can be rescaled to have all entries in a given
 valuation ring and one entry equal to `1`: divide by a coordinate of largest size. -/
-theorem exists_integral_representative [Finite ι] {K : Type*} [Field K] (O : ValuationSubring K)
+theorem exists_integral_representative [Finite ι] {K : Type} [Field K] (O : ValuationSubring K)
     (v : ι → K) (hv : ∃ i, v i ≠ 0) :
     ∃ (i : ι) (w : ι → K), Proportional v w ∧ w i = 1 ∧ ∀ j, w j ∈ O := by
   have := Fintype.ofFinite ι
@@ -99,7 +99,7 @@ theorem exists_integral_representative [Finite ι] {K : Type*} [Field K] (O : Va
 
 /-- Properness: a point over a field, with the ground ring integral, is the image of the universal
 vector under a homomorphism with values in the valuation ring. -/
-theorem exists_algHom_coveringRing_mem [Finite ι] {K : Type*} [Field K] [Algebra k K]
+theorem exists_algHom_coveringRing_mem [Finite ι] {K : Type} [Field K] [Algebra k K]
     (O : ValuationSubring K) (hk : ∀ c : k, algebraMap k K c ∈ O) {V : ProjVar k ι} {v : ι → K}
     (hv : V.IsPoint v) :
     ∃ u : coveringRing V →ₐ[k] K, (∀ t, u t ∈ O) ∧
@@ -142,7 +142,7 @@ theorem isCompact_unit_solutions [Algebra k ℂ] [Fintype ι] (V : ProjVar k ι)
 /-! ## Closed subsystems -/
 
 /-- Membership of the image of a point in a closed subsystem is the vanishing of an ideal. -/
-lemma exists_ideal_le_ker_iff_isSol {S : Type*} [CommRing S] [Algebra k S] (Z : AffSys k σ)
+lemma exists_ideal_le_ker_iff_isSol {S : Type} [CommRing S] [Algebra k S] (Z : AffSys k σ)
     (x : σ → S) : ∃ I : Ideal S, I.FG ∧ ∀ (T : Type) [CommRing T] [Algebra k T] (φ : S →ₐ[k] T),
       I ≤ RingHom.ker φ ↔ Z.IsSol fun i ↦ φ (x i) := by
   classical
