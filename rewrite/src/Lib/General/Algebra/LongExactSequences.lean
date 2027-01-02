@@ -47,7 +47,7 @@ def AllBijective {ι : Sort*} {A B : ι → Type*} (f : ∀ i : ι, A i → B i)
 def BijectiveUpTo (r : ℕ) : Prop :=
   ∀ n : ℕ, (2 * n < r → Injective (f n)) ∧ (2 * n + 1 < r → Surjective (f n))
 
-variable {f}
+variable {f} {n : ℕ}
 
 lemma BijectiveUpTo.injective (h : BijectiveUpTo f r) (hn : 2 * n < r) : Injective (f n) :=
   (h n).1 hn
@@ -82,7 +82,7 @@ lemma BijectiveUpTo.congr {g : ∀ n : ℕ, A' n → B' n} {a : (i : ℕ) → A 
 namespace LongExactSeq
 
 /-- The sequence moved by one place. -/
-abbrev rotate (L : LongExactSeq) : LongExactSeq where
+def rotate (L : LongExactSeq) : LongExactSeq where
   A
     | 0 => PUnit
     | n + 1 => L.C n
@@ -102,7 +102,7 @@ abbrev rotate (L : LongExactSeq) : LongExactSeq where
         intro y
         constructor
         · intro h
-          exact ⟨PUnit.unit, (L.injective_f (by rw [h, map_zero])).symm⟩
+          exact ⟨PUnit.unit, (L.injective_f (by rw [h]; exact (map_zero (L.f 0)).symm)).symm⟩
         · rintro ⟨_, rfl⟩; simp
     | n + 1 => L.exact_delta_f n
   exact_g_delta := L.exact_f_g
@@ -110,14 +110,14 @@ abbrev rotate (L : LongExactSeq) : LongExactSeq where
 
 def rotateMap {L L' : LongExactSeq} (c : (n : ℕ) → L.C n →+ L'.C n) :
     (n : ℕ) → L.rotate.A n →+ L'.rotate.A n
-  | 0 => 0
+  | 0 => by exact 0
   | n + 1 => c n
 
 lemma Hom.rotate {L L' : LongExactSeq} {a : (n : ℕ) → L.A n →+ L'.A n}
     {b : (n : ℕ) → L.B n →+ L'.B n} {c : (n : ℕ) → L.C n →+ L'.C n} (h : Hom L L' a b c) :
     L.rotate.Hom L'.rotate (rotateMap c) a b where
   comm_f
-    | 0 => fun _ ↦ by simp [LongExactSeq.rotate, rotateMap]
+    | 0 => fun _ ↦ by simp only [LongExactSeq.rotate, rotateMap]; exact map_zero (a 0)
     | n + 1 => h.comm_delta n
   comm_g := h.comm_f
   comm_delta := h.comm_g
