@@ -63,7 +63,7 @@ lemma totient_mul_totient_le_finrank (d n : ℕ) [NeZero n] {M : Type} [Field M]
       (by rwa [← hx.eq_orderOf, ← hy.eq_orderOf]), ← hx.eq_orderOf, ← hy.eq_orderOf]
   have h_prim : IsPrimitiveRoot (x * y) (n * d) := h_order ▸ IsPrimitiveRoot.orderOf (x * y)
   have h_pos : 0 < n * d := Nat.mul_pos (NeZero.pos n) (NeZero.pos d)
-  have h_deg := minpoly.natDegree_le (K := ℚ) (x * y)
+  have h_deg := minpoly.natDegree_le (A := ℚ) (x * y)
   rwa [← cyclotomic_eq_minpoly_rat h_prim h_pos, natDegree_cyclotomic,
     Nat.totient_mul h_cop, mul_comm] at h_deg
 
@@ -106,7 +106,7 @@ instance : NeZero d := ⟨by grind [Fact]⟩
 /-- `u + v i√d = 0` forces `u = v = 0`: real and imaginary parts. -/
 lemma coords_eq_zero {u v : ℚ} (huv : (u : ℂ) + v * (I * √d) = 0) : u = 0 ∧ v = 0 := by
   have hd : (√d : ℝ) ≠ 0 := by
-    simp [Real.sqrt_eq_zero', NeZero.pos d]
+    simp [Real.sqrt_eq_zero', NeZero.pos d, NeZero.ne d]
   have h_re := congrArg Complex.re huv
   have h_im := congrArg Complex.im huv
   simp [hd, NeZero.ne d] at h_re h_im
@@ -164,7 +164,8 @@ lemma leftMulMatrix_coords (u v : ℚ) :
     linear_combination (v : QuadField d) * sqrtNegD_sq d
   ext i j
   rw [Algebra.leftMulMatrix_eq_repr_mul]
-  fin_cases j
+  have hj : j = 0 ∨ j = 1 := by fin_cases j <;> simp
+  rcases hj with rfl | rfl
   · rw [h0]; fin_cases i <;> simp
   · rw [h1]; fin_cases i <;> simp
 
@@ -284,7 +285,9 @@ lemma star_betaK : star (betaK d) = 1 - betaK d := by
   have h : ((star (betaK d) : 𝓞 (QuadField d)) : QuadField d) = star (betaK d : QuadField d) := by
     simp
   have h2 : star (2 : QuadField d) = 2 := by norm_num
-  rw [h, map_sub, map_one, coe_betaK, star_div₀, star_add, star_one, star_sqrtNegD, h2]
+  rw [h]
+  simp only [map_sub, map_one, coe_betaK]
+  rw [star_div₀, star_add, star_one, star_sqrtNegD, h2]
   ring
 
 /-- `β (1 − β) = (d + 1)/4`, the norm of `β`. -/
@@ -292,18 +295,19 @@ lemma betaK_mul_one_sub : betaK d * (1 - betaK d) = (((d + 1) / 4 : ℕ) : 𝓞 
   obtain ⟨c, hc⟩ := four_dvd_d_add_one d
   have h_d : (d : QuadField d) + 1 = 4 * c := by exact_mod_cast congrArg (Nat.cast (R := QuadField d)) hc
   refine RingOfIntegers.ext ?_
-  rw [hc, Nat.mul_div_cancel_left c four_pos, map_mul, map_sub, map_one, map_natCast, coe_betaK]
+  rw [hc, Nat.mul_div_cancel_left c four_pos]
+  simp only [map_mul, map_sub, map_one, map_natCast, coe_betaK]
   linear_combination (-1 / 4 : QuadField d) * sqrtNegD_sq d + (1 / 4 : QuadField d) * h_d
 
 /-- The element √−d = 2β − 1 of the ring of integers. -/
 abbrev sqrtNegDInt : 𝓞 (QuadField d) := 2 * betaK d - 1
 
 lemma coe_sqrtNegDInt : (sqrtNegDInt d : QuadField d) = sqrtNegD d := by
-  rw [map_sub, map_mul, map_one, map_ofNat, coe_betaK]; ring
+  simp only [map_sub, map_mul, map_one, map_ofNat, coe_betaK]; ring
 
 /-- For `d ≡ 3 mod 4`, `(2β − 1)² = -d`. -/
 lemma sqrtNegDInt_sq : sqrtNegDInt d ^ 2 = -d :=
-  RingOfIntegers.ext (by rw [map_pow, coe_sqrtNegDInt, sqrtNegD_sq, map_neg, map_natCast])
+  RingOfIntegers.ext (by simp only [map_pow, coe_sqrtNegDInt, sqrtNegD_sq, map_neg, map_natCast])
 
 /-- For a prime `d`, every integer of `K` lies on the lattice `ℤ + ℤβ`: trace and norm are
 integers, so `(2u)² + d (2v)² ∈ 4ℤ`. -/
@@ -312,7 +316,7 @@ lemma exists_int_coords [hd : Fact d.Prime] (z : 𝓞 (QuadField d)) :
   obtain ⟨u, v, huv⟩ := exists_coords d (z : QuadField d)
   have h_to_int {q : ℚ} (hq : IsIntegral ℤ (q : QuadField d)) : ∃ k : ℤ, (k : ℚ) = q := by
     have : IsIntegral ℤ q :=
-      (isIntegral_algebraMap_iff (algebraMap ℚ (QuadField d)).injective).1 (by simpa using hq)
+      isIntegral_algebraMap_iff.1 (by rw [eq_ratCast (algebraMap ℚ (QuadField d)) q]; exact hq)
     simpa using IsIntegrallyClosed.isIntegral_iff.1 this
   have h_star : ((star z : 𝓞 (QuadField d)) : QuadField d) = u - v * sqrtNegD d := by
     have h : ((star z : 𝓞 (QuadField d)) : QuadField d) = star (z : QuadField d) := by simp
@@ -321,13 +325,17 @@ lemma exists_int_coords [hd : Fact d.Prime] (z : 𝓞 (QuadField d)) :
     rw [h, huv, star_add, star_mul', h_rat, h_rat, star_sqrtNegD]; ring
   obtain ⟨m, hm⟩ := h_to_int (q := 2 * u) (by
     have h := z.isIntegral_coe.add (star z).isIntegral_coe
-    rw [huv, h_star] at h
-    convert h using 1; push_cast; ring)
+    simp only [huv, h_star] at h
+    convert h using 1
+    · exact Subsingleton.elim _ _
+    · push_cast; ring)
   obtain ⟨N, hN⟩ := h_to_int (q := u ^ 2 + d * v ^ 2) (by
     have h := z.isIntegral_coe.mul (star z).isIntegral_coe
-    rw [huv, h_star] at h
-    convert h using 1; push_cast
-    linear_combination (v : QuadField d) ^ 2 * sqrtNegD_sq d)
+    simp only [huv, h_star] at h
+    convert h using 1
+    · exact Subsingleton.elim _ _
+    · push_cast
+      linear_combination (v : QuadField d) ^ 2 * sqrtNegD_sq d)
   obtain ⟨n, hn⟩ : ∃ n : ℤ, (n : ℚ) = 2 * v := by
     set q : ℚ := 2 * v with hq
     have h_eq : (d : ℚ) * q ^ 2 = ((4 * N - m ^ 2 : ℤ) : ℚ) := by
@@ -365,7 +373,7 @@ lemma exists_int_coords [hd : Fact d.Prime] (z : 𝓞 (QuadField d)) :
   have hn' : (n : QuadField d) = 2 * v := by exact_mod_cast congrArg (Rat.cast : ℚ → QuadField d) hn
   have ha' : (m : QuadField d) - n = 2 * a := by exact_mod_cast congrArg (Int.cast (R := QuadField d)) ha
   refine ⟨a, n, RingOfIntegers.ext ?_⟩
-  rw [map_add, map_mul, map_intCast, map_intCast, coe_betaK, huv]
+  simp only [map_add, map_mul, map_intCast, coe_betaK, huv]
   linear_combination (-1 / 2 : QuadField d) * hm' - (sqrtNegD d / 2) * hn'
     + (1 / 2 : QuadField d) * ha'
 
@@ -384,7 +392,7 @@ lemma different_eq_span_and_adjoin_betaK [PrimeSevenModEight d] :
   have hd0 : (d : QuadField d) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne d)
   have hs0 : s ≠ 0 := fun h0 ↦ hd0 (by simpa [h0, eq_comm] using hs_sq)
   have h_dual_mem (x : QuadField d) :
-      x ∈ traceDual ℤ ℚ (1 : Submodule (𝓞 (QuadField d)) (QuadField d)) ↔
+      x ∈ Submodule.traceDual ℤ ℚ (1 : Submodule (𝓞 (QuadField d)) (QuadField d)) ↔
         ∀ w : 𝓞 (QuadField d), ∃ k : ℤ,
           (k : ℚ) = Algebra.trace ℚ (QuadField d) (x * w) := by
     rw [Submodule.mem_traceDual]
@@ -394,7 +402,7 @@ lemma different_eq_span_and_adjoin_betaK [PrimeSevenModEight d] :
     · rintro hx _ hw
       obtain ⟨w, rfl⟩ := Submodule.mem_one.1 hw
       simpa using hx w
-  have h_inv : s⁻¹ ∈ traceDual ℤ ℚ (1 : Submodule (𝓞 (QuadField d)) (QuadField d)) := by
+  have h_inv : s⁻¹ ∈ Submodule.traceDual ℤ ℚ (1 : Submodule (𝓞 (QuadField d)) (QuadField d)) := by
     refine (h_dual_mem _).2 fun w ↦ ⟨?_, ?_⟩
     · exact (exists_int_coords d w).choose_spec.choose
     · set a := (exists_int_coords d w).choose
@@ -405,20 +413,23 @@ lemma different_eq_span_and_adjoin_betaK [PrimeSevenModEight d] :
         have h_s : s⁻¹ = -s / d := by
           rw [inv_eq_of_mul_eq_one_right]
           rw [mul_div_assoc', mul_neg, hs_sq, neg_neg, div_self hd0]
-        rw [hw, map_add, map_mul, map_intCast, map_intCast, coe_betaK, ← hs, h_s]
+        rw [hw]
+        simp only [map_add, map_mul, map_intCast, coe_betaK]
+        rw [← hs, h_s]
         push_cast
         field_simp
         linear_combination (-(b : QuadField d)) * hs_sq
       rw [h_prod, hs, trace_coords]
       ring
   have h_mul (x : QuadField d)
-      (hx : x ∈ traceDual ℤ ℚ (1 : Submodule (𝓞 (QuadField d)) (QuadField d))) :
+      (hx : x ∈ Submodule.traceDual ℤ ℚ (1 : Submodule (𝓞 (QuadField d)) (QuadField d))) :
       ∃ w : 𝓞 (QuadField d), (w : QuadField d) = s * x := by
     obtain ⟨u, v, rfl⟩ := exists_coords d x
     rw [h_dual_mem] at hx
     obtain ⟨m, hm⟩ := hx 1
     obtain ⟨k, hk⟩ := hx (betaK d)
-    rw [map_one, mul_one, trace_coords] at hm
+    simp only [map_one, mul_one] at hm
+    rw [trace_coords] at hm
     have h_beta : (u + v * sqrtNegD d) * (betaK d : QuadField d) =
         (((u - d * v) / 2 : ℚ) : QuadField d) + (((u + v) / 2 : ℚ) : QuadField d) * sqrtNegD d := by
       rw [coe_betaK]
@@ -431,7 +442,8 @@ lemma different_eq_span_and_adjoin_betaK [PrimeSevenModEight d] :
       have : (k : ℚ) = u - d * v := by rw [hk]; ring
       exact_mod_cast congrArg (Rat.cast : ℚ → QuadField d) this
     refine ⟨(k - m : ℤ) + (m : ℤ) * betaK d, ?_⟩
-    rw [map_add, map_mul, map_intCast, map_intCast, coe_betaK, ← hs]
+    simp only [map_add, map_mul, map_intCast, coe_betaK]
+    rw [← hs]
     push_cast
     linear_combination hk' + ((s - 1) / 2) * hm' - (v : QuadField d) * hs_sq
   refine IsFractionRing.coeSubmodule_injective (𝓞 (QuadField d)) (QuadField d) ?_
@@ -446,7 +458,8 @@ lemma different_eq_span_and_adjoin_betaK [PrimeSevenModEight d] :
     refine Submodule.mem_div_iff_forall_mul_mem.2 fun x hx ↦ ?_
     obtain ⟨w, hw⟩ := h_mul x hx
     refine Submodule.mem_one.2 ⟨c * w, ?_⟩
-    rw [map_mul, hw, Algebra.smul_def, mul_assoc]
+    simp only [map_mul, hw]
+    rw [Algebra.smul_def, mul_assoc]
 
 end QuadField
 
@@ -475,8 +488,8 @@ maximal ideal. -/
 lemma exists_natCast_mem : ∃ w : FinPlace F, (p : 𝓞 F) ∈ w.asIdeal := by
   have h_top : span {(p : 𝓞 F)} ≠ ⊤ := fun h ↦ by
     have h1 := congrArg absNorm h
-    rw [absNorm_span_natCast, absNorm_top, pow_eq_one_iff
-      (Module.finrank_pos (R := ℤ) (M := 𝓞 F)).ne'] at h1
+    rw [absNorm_span_natCast, absNorm_top, pow_eq_one_iff,
+      or_iff_left (Module.finrank_pos (R := ℤ) (M := 𝓞 F)).ne'] at h1
     exact hp.1.one_lt.ne' h1
   obtain ⟨M, hM, h_le⟩ := Ideal.exists_le_maximal _ h_top
   have h_mem : (p : 𝓞 F) ∈ M := h_le (mem_span_singleton_self _)
@@ -487,7 +500,7 @@ lemma exists_natCast_mem : ∃ w : FinPlace F, (p : 𝓞 F) ∈ w.asIdeal := by
 variable {F p} (w : FinPlace F)
 
 lemma charP_quotient (hw : (p : 𝓞 F) ∈ w.asIdeal) : CharP (𝓞 F ⧸ w.asIdeal) p := by
-  have : Nontrivial (𝓞 F ⧸ w.asIdeal) := Ideal.Quotient.nontrivial w.isPrime.ne_top
+  have : Nontrivial (𝓞 F ⧸ w.asIdeal) := Ideal.Quotient.nontrivial_iff.2 w.isPrime.ne_top
   refine (CharP.charP_iff_prime_eq_zero hp.1).2 ?_
   rw [← map_natCast (Ideal.Quotient.mk w.asIdeal)]
   exact eq_zero_iff_mem.2 hw
@@ -613,7 +626,8 @@ lemma eq_map_betaK_pow_iff (hp_ne_two : p ≠ 2) (φ : 𝓞 (QuadField d) →+* 
     have h : ((2 : ℕ) : ZMod p) ≠ 0 := fun h ↦
       hp_ne_two ((Nat.prime_dvd_prime_iff_eq hp.1 Nat.prime_two).1
         ((ZMod.natCast_eq_zero_iff 2 p).1 h))
-    simpa using (isUnit_iff_ne_zero.2 h).map (ZMod.castHom (dvd_refl p) R)
+    have h2 := (isUnit_iff_ne_zero.2 h).map (ZMod.castHom (dvd_refl p) R)
+    rwa [map_natCast, Nat.cast_ofNat] at h2
   rw [← h_iter, ← h_beta, sub_left_inj, h_unit.mul_right_inj]
 
 end QuadField
@@ -674,8 +688,10 @@ lemma two_pow_dvd_or_of_pow_eq_one {q : ℤ} {o s : ℕ} (ho : 0 < o)
     (pow_dvd_pow 2 s.le_succ).trans h
   obtain ⟨k, m, hm, rfl⟩ := Nat.exists_eq_two_pow_mul_odd ho.ne'
   have h_geo (a : ℤ) (ha : Odd a) : Odd (∑ i ∈ range m, a ^ i) := by
-    rw [odd_sum_iff_odd_card_odd, filter_true_of_mem fun i _ ↦ ha.pow, card_range]
-    exact hm
+    have h_split : ∑ i ∈ range m, a ^ i = ∑ i ∈ range m, (a ^ i - 1) + (m : ℤ) := by
+      rw [Finset.sum_sub_distrib]; simp
+    rw [h_split]
+    exact (Finset.even_sum _ fun i _ ↦ ha.pow.sub_odd odd_one).add_odd (by exact_mod_cast hm)
   have h_minus : q ^ m - 1 = (q - 1) * ∑ i ∈ range m, q ^ i := by
     rw [mul_comm, geom_sum_mul]
   have h_plus : q ^ m + 1 = (q + 1) * ∑ i ∈ range m, (-q) ^ i := by
@@ -801,7 +817,7 @@ lemma q_eq_iff_chiK_ne_neg_one (hw : (p : 𝓞 (QuadField d)) ∈ w.asIdeal) [Pr
   rcases eq_or_ne p 2 with rfl | hp2
   · have h_two : chiK d 2 = 1 := chiK_two
     have h_even : (2 : ℤ) ∣ (c : ℤ) := by omega
-    exact iff_of_true ⟨0, by simpa using h_even⟩ (by rw [h_two]; decide)
+    exact iff_of_true ⟨0, by simpa using h_even⟩ (by rw [Nat.cast_ofNat, h_two]; decide)
   have h_four : (4 : ZMod p) * c = d + 1 := by exact_mod_cast congrArg (Nat.cast (R := ZMod p)) h4c
   have h2 : (2 : ZMod p) ≠ 0 := by
     have h : ((2 : ℕ) : ZMod p) ≠ 0 := fun h ↦
@@ -844,7 +860,7 @@ lemma span_eq_or_exists_span_eq_mul (hw : (p : 𝓞 (QuadField d)) ∈ w.asIdeal
     have h_J : absNorm J = p := by
       rw [h_q, sq] at h_mul
       exact Nat.eq_of_mul_eq_mul_left hp.1.pos h_mul
-    have h_irr : Irreducible (absNorm J) := h_J ▸ Nat.irreducible_iff_nat_prime p |>.2 hp.1
+    have h_irr : Irreducible (absNorm J) := h_J ▸ (Nat.irreducible_iff_nat_prime p).2 hp.1
     have h_prime : Prime J := (irreducible_of_irreducible_absNorm h_irr).prime
     exact .inr ⟨ofPrime h_prime, hJ, h_q, h_J⟩
   · have h_J : absNorm J = 1 := by
