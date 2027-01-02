@@ -3,12 +3,13 @@
 Files in `rewrite/src` that Lean 4.35 with the pinned Mathlib accepted in a real `lake build`, with the date of the check
 and the sorry count at that time. A file goes here only after its module built (its `.olean` was written).
 
-Last full check: 2027-01-02. 55 of 125 files compile. See [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md) for the rest.
+Last full check: 2027-01-02. 61 of 138 files compile. See [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md) for the rest.
 
 | File | Checked on | Sorries |
 |---|---|---|
 | `Lib/Adelic/Adeles/AdditiveCharacter.lean` | 2027-01-02 | 0 |
 | `Lib/Adelic/Adeles/Basic.lean` | 2027-01-02 | 0 |
+| `Lib/Adelic/Adeles/StrongApproximation.lean` | 2027-01-02 | 0 |
 | `Lib/Adelic/Hecke/Basic.lean` | 2027-01-02 | 0 |
 | `Lib/Adelic/Hecke/ClassSums.lean` | 2027-01-02 | 0 |
 | `Lib/Adelic/QuotientMeasure/Basic.lean` | 2027-01-02 | 0 |
@@ -38,12 +39,15 @@ Last full check: 2027-01-02. 55 of 125 files compile. See [DOES_NOT_COMPILE.md](
 | `Lib/General/Combinatorics.lean` | 2027-01-02 | 0 |
 | `Lib/General/Geometry/DenseComplexPoints.lean` | 2027-01-02 | 2 |
 | `Lib/General/Geometry/EtaleCharts.lean` | 2027-01-02 | 1 |
+| `Lib/General/Geometry/GaloisCovers.lean` | 2027-01-02 | 1 |
 | `Lib/General/Geometry/GeometricPoints.lean` | 2027-01-02 | 1 |
 | `Lib/General/Geometry/LineBundles.lean` | 2027-01-02 | 1 |
 | `Lib/General/Geometry/PointsOfProperSchemes.lean` | 2027-01-02 | 0 |
 | `Lib/General/Geometry/ProjectiveSpace.lean` | 2027-01-02 | 2 |
 | `Lib/General/Geometry/SerreTheorem.lean` | 2027-01-02 | 1 |
+| `Lib/General/Geometry/SmoothnessCriterion.lean` | 2027-01-02 | 1 |
 | `Lib/General/Groups/BesselGroups.lean` | 2027-01-02 | 0 |
+| `Lib/General/Groups/CharacterTheory.lean` | 2027-01-02 | 0 |
 | `Lib/General/Groups/CongruenceSubgroups.lean` | 2027-01-02 | 0 |
 | `Lib/General/Groups/IndexOfProduct.lean` | 2027-01-02 | 0 |
 | `Lib/General/LinearAlgebra/Eigenvalues.lean` | 2027-01-02 | 0 |
@@ -56,9 +60,11 @@ Last full check: 2027-01-02. 55 of 125 files compile. See [DOES_NOT_COMPILE.md](
 | `Lib/General/Measure/IntegralOperators.lean` | 2027-01-02 | 0 |
 | `Lib/General/NumberTheory/EmbeddingsAndDifferent.lean` | 2027-01-02 | 0 |
 | `Lib/General/NumberTheory/FrobeniusOrbits.lean` | 2027-01-02 | 0 |
+| `Lib/General/NumberTheory/ImaginaryQuadraticField.lean` | 2027-01-02 | 0 |
 | `Lib/General/Topology.lean` | 2027-01-02 | 0 |
 | `Lib/Speed.lean` | 2027-01-02 | 0 |
 | `Lib/Weil/Construction/HeisenbergModel.lean` | 2027-01-02 | 2 |
+| `Lib/Weil/Construction/WeilOperators.lean` | 2027-01-02 | 0 |
 | `Lib/Weil/DualPair/Kronecker.lean` | 2027-01-02 | 0 |
 | `New/Spanning/MainTerm/SieveSystem.lean` | 2027-01-02 | 0 |
 | `Statements.lean` | 2027-01-02 | 0 |
