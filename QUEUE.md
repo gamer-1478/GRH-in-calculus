@@ -6,15 +6,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 
 # To do and running
 
-## [~] Q004: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (6 files, 2717 lines, below 660 files) — needs Q002, Q003 — running
-- src/Lib/ClassField/Places/GaloisDefs.lean
-- src/Lib/ClassField/Places/Ideles.lean
-- src/Lib/ClassField/GaloisCohomology/ContinuousCocycles.lean
-- src/Lib/ClassField/Places/ProfiniteGalois.lean
-- src/Lib/ClassField/Places/DecompositionCyclotomic.lean
-- src/Lib/ClassField/Places/ValuationSubrings.lean
-
-## [ ] Q007: Lib/Adelic/Adeles + Lib/Adelic/Unitary + Lib/Adelic/Witt (3 files, 1990 lines, below 586 files) — needs Q004, Q005, Q006
+## [~] Q007: Lib/Adelic/Adeles + Lib/Adelic/Unitary + Lib/Adelic/Witt (3 files, 1990 lines, below 586 files) — needs Q004, Q005, Q006 — running
 - src/Lib/Adelic/Adeles/IdeleModulus.lean
 - src/Lib/Adelic/Witt/WittTheorem.lean
 - src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean
@@ -23,7 +15,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Shimura/ComplexTheta/AppellHumbertData.lean
 - src/Lib/Shimura/ComplexTheta/DimensionFormula.lean
 
-## [ ] Q009: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (3 files, 1849 lines, below 508 files) — needs Q002, Q004
+## [~] Q009: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (3 files, 1849 lines, below 508 files) — needs Q002, Q004 — running
 - src/Lib/ClassField/Places/LocalFields.lean
 - src/Lib/ClassField/GaloisCohomology/ShapiroCorestriction.lean
 - src/Lib/ClassField/GaloisCohomology/KummerCyclicClasses.lean
@@ -1106,6 +1098,14 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q004: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (6 files, 2717 lines, below 660 files) — needs Q002, Q003
+- src/Lib/ClassField/Places/GaloisDefs.lean
+- src/Lib/ClassField/Places/Ideles.lean
+- src/Lib/ClassField/GaloisCohomology/ContinuousCocycles.lean
+- src/Lib/ClassField/Places/ProfiniteGalois.lean
+- src/Lib/ClassField/Places/DecompositionCyclotomic.lean
+- src/Lib/ClassField/Places/ValuationSubrings.lean
 
 ## [x] Q204: Lib/Adelic/QuotientMeasure (1 files, 98 lines, below 12 files) — needs Q001 — pull request #1
 - src/Lib/Adelic/QuotientMeasure/MovingTheQuotient.lean
