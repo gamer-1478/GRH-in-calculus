@@ -39,10 +39,6 @@ Claim one by marking it [~] and pushing that one-line commit to main. Take the f
 - src/Lib/Weil/Fock/WeightedNorms.lean
 - src/Lib/Adelic/Reduction/MinkowskiTheorems.lean
 
-## [~] Q014: Lib/CM/Sigma (2 files, 1911 lines, below 463 files) — needs Q004, Q008 — running
-- src/Lib/CM/Sigma/Basic.lean
-- src/Lib/CM/Sigma/ThetaSections.lean
-
 ## [ ] Q015: Lib/DiscreteSeries/Haar (4 files, 2156 lines, below 435 files) — needs Q007
 - src/Lib/DiscreteSeries/Haar/CayleyChart.lean
 - src/Lib/DiscreteSeries/Haar/GramCoordinates.lean
@@ -1331,3 +1327,6 @@ Claim one by marking it [~] and pushing that one-line commit to main. Take the f
 - src/Lib/Base.lean
 - src/Lib/Speed.lean
 
+## [x] Q014: Lib/CM/Sigma (2 files, 1911 lines, below 463 files) — needs Q004, Q008
+- src/Lib/CM/Sigma/Basic.lean
+- src/Lib/CM/Sigma/ThetaSections.lean

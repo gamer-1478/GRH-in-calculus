@@ -1180,3 +1180,10 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** σ is an explicit q-product; identities by Liouville; uniformisation by open+closed range of g/Δ.
 - **Literature:** Silverman, Advanced Topics I.6; Serre, A Course in Arithmetic VII; MIT 18.783 notes 15.
 - **Sorries:** 0 (not compiled).
+
+### src/Lib/CM/Sigma/ThetaSections.lean  (chunk Q014)
+- **Original exports:** all kept, same names and statements: `theta_mem`, `theta_sq`, `theta_neg`, `weierstrass_equation`, `theta_add_mul_theta_sub`, `sigma_sq_eq_translatedX_mul_theta_sq`, `monomialDeg`, `monomialSection`, `spanningExponents`, `sections_le_span_monomialSection`, `exists_mul_eq_of_mem_sections`, isogeny and multiplier lemmas, `taylorVia` derivative lemmas.
+- **New exports:** `New.CMLattice.mul_mem_sections`, `pow_mem_sections`, `θ_eq`, `theta_add_of_mem`, `theta_add_t`, `sigma_add_t`, `sigma_t_pow_four`, `multiplier_mul_self`, `riemannForm_mul_of_isIsogeny`, `two_torsion_cases`, `linearIndependent_of_distinct_orders`.
+- **Model:** θ explicit; identities by Liouville; spanning by distinct vanishing orders against the dimension m.
+- **Literature:** Silverman AEC VI; Wikipedia, Weierstrass elliptic function.
+- **Sorries:** 0 (not compiled).

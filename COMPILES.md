@@ -3,7 +3,7 @@
 Files in `rewrite/src` that Lean 4.35 with the pinned Mathlib accepted in a real `lake build`, with the date of the check
 and the sorry count at that time. A file goes here only after its module built (its `.olean` was written).
 
-Last full check: 2027-01-02. 55 of the 125 files written by then compile. Another 16 have been added since and are not built yet. See [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md) for the rest.
+Last full check: 2027-01-02. 55 of the 125 files written by then compile. Another 18 have been added since and are not built yet. See [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md) for the rest.
 
 | File | Checked on | Sorries |
 |---|---|---|

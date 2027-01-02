@@ -1,13 +1,13 @@
 # Files that share a lot with their originals
 
 Every chat updates its own files here. Numbers: `python3 -I overlap/analyse.py [prefix] [--decls]` (text comparison, compiles nothing).
-Last full count: 2 January 2027, 141 files.
+Last full count: 2 January 2027, 143 files.
 
 **Two tests**
 - **Identical lines:** share of code lines that also occur in the original. Re-wrapping a line hides a copy from this test.
 - **Near-copied proofs:** theorem and lemma proofs of 40+ tokens that are at least 80% similar to a proof in the original file, compared word by word with line breaks ignored. Renamed theorems are caught too. This is the number that matters.
 
-The count is **126 near-copied proofs in 47 files**. The line test misses 95 of them, in 43 files. Another 80 definitions in 47 files are near-copies; the script reports them separately (`defs`), because shared definitions are often kept on purpose so that later files still fit.
+The count is **127 near-copied proofs in 48 files**. The line test misses 96 of them, in 44 files. Another 81 definitions in 48 files are near-copies; the script reports them separately (`defs`), because shared definitions are often kept on purpose so that later files still fit.
 
 **How to read the reasons**
 - **Statements:** the overlap is theorem statements, names and definitions, kept on purpose so other files still fit. Harmless.
@@ -67,6 +67,7 @@ All of these count as **copied** until someone redoes them or marks them forced.
 | Lib/General/Algebra/AbsIntegrallyClosed | 50% | 1: `exists_root_of_coeffs_subset_range` (43, 95%) |  |
 | Lib/General/NumberTheory/PadicLimitsValuation | 26% | 1: `Selmer.dvd_iff_ellVal_le` (42, 100%) |  |
 | Lib/Adelic/QuotientMeasure/IwasawaUnfolding | 37% | 1: `New.lintegral_tsum_enorm_block` (41, 87%) |  |
+| Lib/CM/Sigma/ThetaSections | 16% | 1: `sigma_add_two_t` (94, 80%) | One eight-line evaluation of the sign and exponent at the period 2t; probably forced, not yet tried another way. |
 
 ## Many shared lines, but no near-copied proofs
 
