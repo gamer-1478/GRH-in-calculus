@@ -8,21 +8,18 @@ Last full check: 2027-01-02, Lean 4.35, pinned Mathlib. Status is one of:
 
 When a file compiles, move its row to [COMPILES.md](COMPILES.md).
 
-## Fails on its own errors (11)
+## Fails on its own errors (8)
 
 | File | Sorries | Last error |
 |---|---|---|
-| `Lib/Adelic/Adeles/AdditiveCharacter.lean` | 0 | line 359 (3 errors): Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce |
-| `Lib/Adelic/Hecke/ClassSums.lean` | 0 | line 1410 (11 errors): Tactic `rewrite` failed: Did not find an occurrence of the pattern |
-| `Lib/Adelic/QuotientMeasure/IwasawaUnfolding.lean` | 0 | line 647 (6 errors): unsolved goals |
-| `Lib/Adelic/QuotientMeasure/UnfoldingInStages.lean` | 0 | line 354 (4 errors): unsolved goals |
-| `Lib/GLn/SchurModule/SchurMatrix.lean` | 0 | line 1313 (53 errors): Tactic `rfl` failed: The left-hand side |
-| `Lib/General/Analysis/FourierTransforms.lean` | 1 | line 319 (4 errors): typeclass instance problem is stuck |
-| `Lib/General/Analysis/HolomorphicIntegrals.lean` | 1 | line 781 (7 errors): Tactic `rewrite` failed: Did not find an occurrence of the pattern |
-| `Lib/General/Geometry/EtaleCharts.lean` | 1 | line 503 (2 errors): Type mismatch |
-| `Lib/General/Geometry/SerreTheorem.lean` | 1 | line 168 (5 errors): Invalid projection: Type of |
-| `Lib/General/LinearAlgebra/IntegralLattices.lean` | 0 | line 856 (29 errors): Application type mismatch: The argument |
-| `Lib/General/Measure/IntegralOperators.lean` | 0 | line 488 (18 errors): Type mismatch |
+| `Lib/Adelic/Unitary/Defs.lean` | 0 | line 482 (8 errors): Ambiguous term |
+| `Lib/General/Analysis/PackingAndSobolev.lean` | 0 | line 112 (1 errors): `simp` made no progress |
+| `Lib/General/Geometry/GeometricPoints.lean` | 1 | line 124 (5 errors): Invalid field `fun_mul`: The environment does not contain `Function.fun_mul`, so it is not possible to project the field |
+| `Lib/General/Geometry/PointsOfProperSchemes.lean` | 0 | line 109 (9 errors): Application type mismatch: The argument |
+| `Lib/General/Measure/HaarModulus.lean` | 0 | line 542 (11 errors): Tactic `rewrite` failed: Did not find an occurrence of the pattern |
+| `Lib/General/NumberTheory/EmbeddingsAndDifferent.lean` | 0 | line 498 (9 errors): Ambiguous term |
+| `Lib/Weil/Construction/HeisenbergModel.lean` | 2 | line 763 (4 errors): Unknown identifier `integrated_translate_vacElem` |
+| `New/Spanning/MainTerm/SieveSystem.lean` | 0 | line 312 (6 errors): unsolved goals |
 
 ## Imported but not written yet (24)
 
@@ -54,85 +51,77 @@ another file) cannot compile until its chunk is written.
 - `New/UpperBound/Seesaw/SeesawIdentity.lean`
 - `New/UpperBound/Size/ArchimedeanSize.lean`
 
-## Blocked or not built (78)
+## Blocked or not built (70)
 
 | File | Sorries | Status | Blocked by |
 |---|---|---|---|
-| `Lib/Adelic/Adeles/StrongApproximation.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, `Lib.General.Analysis.FourierTransforms` |
-| `Lib/Adelic/Unitary/Defs.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/Analytic/EntireLFunction.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/Analytic/Landau.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/Analytic/PrimeNumberTheorem/Tauberian.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/Analytic/Primes.lean` | 7 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/Analytic/QuadraticTwist.lean` | 30 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/Cohomology/Etale/Basic.lean` | 52 | blocked | `Lib.General.Geometry.EtaleCharts` |
-| `Lib/Cohomology/Etale/BijectiveComparisons.lean` | 14 | blocked | `Lib.General.Geometry.EtaleCharts` |
-| `Lib/Cohomology/Etale/DenseSubfunctors.lean` | 12 | blocked | `Lib.General.Geometry.EtaleCharts` |
-| `Lib/Cohomology/Etale/RelativeChains.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts` |
-| `Lib/Cohomology/Hodge/CupProduct.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts` |
-| `Lib/Cohomology/Hodge/Site.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts` |
-| `Lib/Cohomology/LerayHirsch.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts` |
+| `Lib/Adelic/Adeles/StrongApproximation.lean` | 0 | blocked | `Lib.Adelic.Unitary.Defs`, `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `Lib/Analytic/EntireLFunction.lean` | 0 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `Lib/Analytic/Landau.lean` | 0 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean` | 0 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `Lib/Analytic/PrimeNumberTheorem/Tauberian.lean` | 0 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion.lean` | 0 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `Lib/Analytic/Primes.lean` | 7 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `Lib/Analytic/QuadraticTwist.lean` | 30 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `Lib/Cohomology/Etale/Basic.lean` | 52 | blocked | `Lib.General.Geometry.GeometricPoints` |
+| `Lib/Cohomology/Etale/BijectiveComparisons.lean` | 14 | blocked | `Lib.General.Geometry.GeometricPoints` |
+| `Lib/Cohomology/Etale/DenseSubfunctors.lean` | 12 | blocked | `Lib.General.Geometry.GeometricPoints` |
+| `Lib/Cohomology/Etale/RelativeChains.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints` |
+| `Lib/Cohomology/Hodge/CupProduct.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints` |
+| `Lib/Cohomology/Hodge/Site.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints` |
+| `Lib/Cohomology/LerayHirsch.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints` |
 | `Lib/DiscreteSeries/FlenstedJensen/FlagDensities.lean` | 0 | blocked | missing `Lib.CM.Sigma.Basic`, missing `Lib.DiscreteSeries.Holomorphic.MaximalCompactMinors`, missing `Lib.Weil.Construction.WeilData` |
 | `Lib/DiscreteSeries/Holomorphic/HighestVectorExtension.lean` | 0 | blocked | missing `Lib.CM.Sigma.Basic`, missing `Lib.DiscreteSeries.Holomorphic.MaximalCompactMinors`, missing `Lib.Weil.Construction.WeilData` |
-| `Lib/GLn/SchurModule/TensorModel.lean` | 0 | blocked | `Lib.GLn.SchurModule.SchurMatrix`, `Lib.General.Analysis.HolomorphicIntegrals`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs` |
+| `Lib/GLn/SchurModule/TensorModel.lean` | 0 | blocked | missing `Lib.DiscreteSeries.FlenstedJensen.Defs` |
 | `Lib/General/Algebra/BlockFittingBound.lean` | 0 | blocked | missing `Lib.Adelic.Witt.WittTheorem` |
 | `Lib/General/Algebra/FittingIdealsAndLengths.lean` | 9 | blocked | missing `Lib.Adelic.Witt.WittTheorem` |
 | `Lib/General/Algebra/IntegralPowerSeries.lean` | 0 | blocked | missing `Lib.CM.Sigma.Basic` |
-| `Lib/General/Algebra/LevelModulus.lean` | 4 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
+| `Lib/General/Algebra/LevelModulus.lean` | 4 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
 | `Lib/General/Algebra/ResidueSums.lean` | 1 | blocked | missing `Lib.DiscreteSeries.FlenstedJensen.Defs` |
 | `Lib/General/Algebra/SeriesBounds.lean` | 0 | blocked | missing `Lib.CM.FormalGroup.IntegralParameter` |
 | `Lib/General/Algebra/SharpMinors.lean` | 0 | blocked | missing `Lib.Adelic.Witt.WittTheorem` |
 | `Lib/General/Analysis/MeanValueAndTaylor.lean` | 0 | blocked | missing `Lib.CM.Sigma.Basic` |
-| `Lib/General/Analysis/PackingAndSobolev.lean` | 0 | blocked | `Lib.General.Measure.IntegralOperators` |
-| `Lib/General/Geometry/GaloisCovers.lean` | 1 | blocked | `Lib.General.Geometry.EtaleCharts` |
-| `Lib/General/Geometry/GeometricPoints.lean` | 1 | blocked | `Lib.General.Geometry.EtaleCharts` |
-| `Lib/General/Geometry/PointsOfProperSchemes.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts` |
-| `Lib/General/Geometry/SmoothnessCriterion.lean` | 1 | blocked | `Lib.General.Analysis.HolomorphicIntegrals`, `Lib.General.Geometry.EtaleCharts` |
-| `Lib/General/Groups/CharacterTheory.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
+| `Lib/General/Geometry/GaloisCovers.lean` | 1 | blocked | `Lib.General.Geometry.GeometricPoints` |
+| `Lib/General/Geometry/SmoothnessCriterion.lean` | 1 | blocked | `Lib.General.Geometry.PointsOfProperSchemes` |
+| `Lib/General/Groups/CharacterTheory.lean` | 0 | blocked | `Lib.Adelic.Unitary.Defs` |
 | `Lib/General/Groups/ProfiniteCharacters.lean` | 0 | blocked | missing `Lib.ClassField.GaloisCohomology.ContinuousCocycles` |
 | `Lib/General/LinearAlgebra/BlockEmbeddings.lean` | 0 | blocked | missing `Lib.Weil.DualPair.Defs`, missing `Lib.Weil.Unramified.HeckeGL` |
-| `Lib/General/LinearAlgebra/GramDeterminant.lean` | 0 | blocked | `Lib.General.Analysis.HolomorphicIntegrals`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs` |
+| `Lib/General/LinearAlgebra/GramDeterminant.lean` | 0 | blocked | missing `Lib.DiscreteSeries.FlenstedJensen.Defs` |
 | `Lib/General/LinearAlgebra/HermiteForm.lean` | 0 | blocked | missing `Lib.Adelic.Witt.WittTheorem` |
 | `Lib/General/LinearAlgebra/IdempotentRadical.lean` | 0 | blocked | missing `Lib.GaloisRep.BaseChange.Defs` |
 | `Lib/General/LinearAlgebra/MatricesNearIdentity.lean` | 0 | blocked | missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.Shimura.ComplexTheta.AppellHumbertData` |
 | `Lib/General/LinearAlgebra/MatrixNormBounds.lean` | 0 | blocked | missing `Lib.GLn.SchurModule.GramMatrix` |
 | `Lib/General/LinearAlgebra/MatrixPolynomials.lean` | 0 | blocked | missing `Lib.GaloisRep.BaseChange.Defs` |
-| `Lib/General/LinearAlgebra/MinorProducts.lean` | 0 | blocked | `Lib.General.Analysis.HolomorphicIntegrals`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs` |
+| `Lib/General/LinearAlgebra/MinorProducts.lean` | 0 | blocked | missing `Lib.DiscreteSeries.FlenstedJensen.Defs` |
 | `Lib/General/LinearAlgebra/PartnerAlgebra.lean` | 0 | blocked | missing `Lib.Adelic.Unitary.ComponentsAndBlockSums`, missing `Lib.Adelic.Witt.WittTheorem` |
 | `Lib/General/LinearAlgebra/PolarDecomposition.lean` | 0 | blocked | missing `Lib.DiscreteSeries.Holomorphic.MaximalCompactMinors`, missing `Lib.Weil.Construction.WeilData` |
 | `Lib/General/LinearAlgebra/TensorChains.lean` | 0 | not built | build ran out of memory (over 13 GB after 17 min) and was stopped |
-| `Lib/General/Measure/HaarModulus.lean` | 0 | blocked | `Lib.General.LinearAlgebra.IntegralLattices` |
 | `Lib/General/Measure/QuadricDisintegration.lean` | 0 | blocked | missing `Lib.Adelic.Witt.WittTheorem` |
 | `Lib/General/NumberTheory/CMFields.lean` | 0 | blocked | missing `Lib.Adelic.Adeles.IdeleModulus` |
-| `Lib/General/NumberTheory/CoefficientInclusion.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
+| `Lib/General/NumberTheory/CoefficientInclusion.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
 | `Lib/General/NumberTheory/CoefficientRings.lean` | 0 | blocked | missing `Lib.Adelic.Witt.WittTheorem` |
-| `Lib/General/NumberTheory/EmbeddingsAndDifferent.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/General/NumberTheory/GaussValuation.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
-| `Lib/General/NumberTheory/ImaginaryQuadraticField.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `Lib/General/NumberTheory/LargeResidueField.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
-| `Lib/General/NumberTheory/PadicLimitsValuation.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
+| `Lib/General/NumberTheory/GaussValuation.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
+| `Lib/General/NumberTheory/ImaginaryQuadraticField.lean` | 0 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `Lib/General/NumberTheory/LargeResidueField.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
+| `Lib/General/NumberTheory/PadicLimitsValuation.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
 | `Lib/General/NumberTheory/SUnitsAndClassNumber.lean` | 0 | blocked | missing `Lib.CM.Sigma.Basic`, missing `Lib.ClassField.Places.Ideles` |
-| `Lib/Weil/Construction/HeisenbergModel.lean` | 2 | blocked | `Lib.General.Analysis.HolomorphicIntegrals` |
-| `Lib/Weil/Construction/WeilOperators.lean` | 0 | blocked | `Lib.General.Analysis.HolomorphicIntegrals` |
-| `Main.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, `Lib.General.Analysis.HolomorphicIntegrals`, `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Determinant.Twist.LongForms`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
-| `New/Main.lean` | 2 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, `Lib.General.Analysis.HolomorphicIntegrals`, `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Determinant.Twist.LongForms`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
-| `New/Reduction/Data/AdmissibleData.lean` | 2 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
-| `New/Reduction/Data/Existence.lean` | 16 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
-| `New/Reduction/Data/FieldsAndPlaces.lean` | 26 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, missing `Lib.ClassField.Places.DecompositionCyclotomic` |
-| `New/Reduction/Data/LevelAndTwists.lean` | 10 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
-| `New/Reduction/Data/Magnitudes.lean` | 15 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
-| `New/Reduction/Data/Sizes.lean` | 6 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
-| `New/Reduction/IntegralTargetForms.lean` | 2 | blocked | `Lib.General.Analysis.HolomorphicIntegrals`, `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Determinant.Chain.NormOfChain` |
+| `Lib/Weil/Construction/WeilOperators.lean` | 0 | blocked | `Lib.Weil.Construction.HeisenbergModel` |
+| `Main.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints`, `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Determinant.Twist.LongForms`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
+| `New/Main.lean` | 2 | blocked | `Lib.General.Geometry.GeometricPoints`, `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Determinant.Twist.LongForms`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
+| `New/Reduction/Data/AdmissibleData.lean` | 2 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
+| `New/Reduction/Data/Existence.lean` | 16 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
+| `New/Reduction/Data/FieldsAndPlaces.lean` | 26 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.ClassField.Places.DecompositionCyclotomic` |
+| `New/Reduction/Data/LevelAndTwists.lean` | 10 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
+| `New/Reduction/Data/Magnitudes.lean` | 15 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
+| `New/Reduction/Data/Sizes.lean` | 6 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
+| `New/Reduction/IntegralTargetForms.lean` | 2 | blocked | `Lib.General.Geometry.GeometricPoints`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Determinant.Chain.NormOfChain` |
 | `New/Reduction/Lattices/Colength.lean` | 0 | blocked | missing `Lib.Adelic.Witt.WittTheorem` |
-| `New/Reduction/Lattices/Heights.lean` | 0 | blocked | `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
-| `New/Reduction/Lattices/TwistedLattice.lean` | 0 | blocked | `Lib.General.Analysis.HolomorphicIntegrals`, `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules` |
-| `New/Reduction/MainInequality.lean` | 2 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, `Lib.General.Analysis.HolomorphicIntegrals`, `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Determinant.Twist.LongForms`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
-| `New/Reduction/OneSidedBound.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, `Lib.General.Analysis.HolomorphicIntegrals`, `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Determinant.Twist.LongForms`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
-| `New/Reduction/PrimeSums.lean` | 2 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
-| `New/Reduction/ShortAndEnough.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter`, `Lib.General.Analysis.HolomorphicIntegrals`, `Lib.General.Geometry.EtaleCharts`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
-| `New/Reduction/Zeros/Criterion.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `New/Reduction/Zeros/PrimeError.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `New/Reduction/Zeros/PrimeNumberTheorem.lean` | 0 | blocked | `Lib.Adelic.Adeles.AdditiveCharacter` |
-| `New/Spanning/MainTerm/SieveSystem.lean` | 0 | blocked | `Lib.General.Measure.IntegralOperators` |
+| `New/Reduction/Lattices/Heights.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.GaloisRep.Main.SelmerModules` |
+| `New/Reduction/Lattices/TwistedLattice.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules` |
+| `New/Reduction/MainInequality.lean` | 2 | blocked | `Lib.General.Geometry.GeometricPoints`, `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Determinant.Twist.LongForms`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
+| `New/Reduction/OneSidedBound.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints`, `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Determinant.Twist.LongForms`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
+| `New/Reduction/PrimeSums.lean` | 2 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `New.Derivatives.Vacuum.IntegralVacuum` |
+| `New/Reduction/ShortAndEnough.lean` | 0 | blocked | `Lib.General.Geometry.GeometricPoints`, `Lib.General.NumberTheory.EmbeddingsAndDifferent`, missing `Lib.Adelic.Witt.WittTheorem`, missing `Lib.ClassField.Places.DecompositionCyclotomic`, missing `Lib.DiscreteSeries.FlenstedJensen.Defs`, missing `Lib.GaloisRep.Main.SelmerModules`, missing `New.Derivatives.Vacuum.IntegralVacuum`, missing `New.Determinant.Chain.NormOfChain`, missing `New.Spanning.SecondMoment.SpanningTheorem`, missing `New.UpperBound.Divisibility.LocalDivisibility`, missing `New.UpperBound.Seesaw.SeesawIdentity`, missing `New.UpperBound.Size.ArchimedeanSize` |
+| `New/Reduction/Zeros/Criterion.lean` | 0 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `New/Reduction/Zeros/PrimeError.lean` | 0 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
+| `New/Reduction/Zeros/PrimeNumberTheorem.lean` | 0 | blocked | `Lib.General.NumberTheory.EmbeddingsAndDifferent` |
