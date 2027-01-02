@@ -1551,7 +1551,7 @@ lemma IsTest.quotient (h : IsTest A) {J : Ideal A} (hJ : J.IsRadical) : IsTest (
   have hs : Function.Surjective (Ideal.Quotient.mk J) := Ideal.Quotient.mk_surjective
   exact { IsAbsIntegrallyClosed.of_surjective hs with
     isComparableRing := (h.isComparableRing_of_associated fun y ↦
-      let ⟨x, hx⟩ := hs y; ⟨x, hx ▸ Associated.refl _⟩).id
+      let ⟨x, hx⟩ := hs y; ⟨x, by rw [← hx]⟩).id
     isReduced := (Ideal.isRadical_iff_quotient_reduced J).1 hJ }
 
 /-- Local rings of test rings are valuation rings of algebraically closed fields. -/
@@ -1582,7 +1582,7 @@ instance : CoeffAction k (moduleCoeff F) where
   act :=
     { toFun := fun r ↦ End.of
         { app := fun A ↦ AddCommGrpCat.ofHom
-            { toFun := fun x ↦ ⟨r • x.down⟩
+            { toFun := fun x ↦ ⟨(r • (show F.obj A from x.down) : F.obj A)⟩
               map_zero' := by sorry -- `r • 0 = 0` under `ULift`
               map_add' := fun x y ↦ by sorry } -- `smul_add`
           naturality := fun A B f ↦ by sorry } -- `F.map f` is `k`-linear
@@ -1605,7 +1605,9 @@ def restrictAlg : CommAlg k' ⥤ CommAlg k where
   obj A :=
     letI : Algebra k A := ((algebraMap k' A).comp (algebraMap k k')).toAlgebra
     CommAlgCat.of k A
-  map f :=
+  map {A B} f :=
+    letI : Algebra k A := ((algebraMap k' A).comp (algebraMap k k')).toAlgebra
+    letI : Algebra k B := ((algebraMap k' B).comp (algebraMap k k')).toAlgebra
     CommAlgCat.ofHom
       { f.hom.toRingHom with
         commutes' := fun r ↦ f.hom.commutes (algebraMap k k' r) }
@@ -1642,16 +1644,20 @@ def specAlg : CommAlg k ⥤ (SpaceOver R)ᵒᵖ where
       CommRingCat.hom_ext (RingHom.ext fun r ↦ f.hom.commutes (algebraMap R k r))
     rw [← e]
     exact (reprFunctor.map_comp _ _).symm)).op
-  map_id A := Quiver.Hom.unop_inj (Over.OverMorphism.ext
-    (reprFunctor.map_id (Opposite.op (CommRingCat.of A))))
-  map_comp _ _ := Quiver.Hom.unop_inj (Over.OverMorphism.ext (reprFunctor.map_comp _ _))
+  map_id A := by
+    apply Quiver.Hom.unop_inj
+    exact Over.OverMorphism.ext (reprFunctor.map_id (Opposite.op (CommRingCat.of A)))
+  map_comp f g := by
+    apply Quiver.Hom.unop_inj
+    exact Over.OverMorphism.ext (reprFunctor.map_comp (CommRingCat.ofHom g.hom.toRingHom).op
+      (CommRingCat.ofHom f.hom.toRingHom).op)
 
 /-- Yoneda: an `A`-point of `Z` over `R` is a map `Spec A → Z` over `Spec R`. -/
 def algPointsEquiv (Z : SpaceOver R) (A : CommAlg k) :
     (((specAlg k R).obj A).unop ⟶ Z) ≃ (algPointsOf k R Z).obj A where
   toFun g := ⟨uliftCoyonedaEquiv g.left, by
     change uliftCoyonedaEquiv (g.left ≫ Z.hom) = _
-    rw [Over.w g]
+    erw [Over.w g]
     change ULift.up (structureHom k R A ≫ 𝟙 _) = _
     rw [Category.comp_id]⟩
   invFun z := Over.homMk (pointMap z.1) (by
@@ -1895,7 +1901,7 @@ lemma H.delta_coind_surjective (N F : AbFunctor C) (n : ℕ) :
     Function.Surjective (H.delta (coind_shortExact F) N n) := by
   intro x
   have := H.subsingleton_coind N F n
-  exact ((H.coeffSeq (coind_shortExact F) N).exact_delta_f n x).1 (Subsingleton.elim _ _)
+  exact ((H.coeffSeq (coind_shortExact F) N).exact_delta_f n x).1 (@Subsingleton.elim _ this _ _)
 
 /-- Induction on classes: degree zero, then connecting maps. -/
 lemma H.dimension_shift_induction {P : ∀ {F : AbFunctor C} {n : ℕ}, H N F n → Prop}
@@ -2070,7 +2076,7 @@ lemma coindUnit_coindMap (β : F ⟶ G) : coindUnit F ≫ coindMap β = β ≫ c
   ext A x
   refine funext fun B ↦ funext fun f ↦ funext fun χ ↦ ?_
   exact congrArg (fun t ↦ (χ : CharacterModule (G.obj B)) t)
-    (NatTrans.naturality_apply β f x).symm
+    (NatTrans.naturality_apply β f x)
 
 /-- A map of rules induces a map of the cokernels of their coinduced embeddings. -/
 def coindQuot (β : F ⟶ G) : abCoker (coindUnit F) ⟶ abCoker (coindUnit G) :=
@@ -2093,9 +2099,11 @@ lemma H.yoneda_push {p q n : ℕ} (x : H N F p) (y : H F G q) (β : G ⟶ G') (h
   | zero =>
     obtain ⟨g, rfl⟩ := (H.mk₀_bijective (N := F) (F := G)).surjective y
     rw [H.comp_mk₀, H.push_mk₀, H.comp_mk₀, H.push_comp]
+    rfl
   | succ q ih =>
     obtain ⟨a, rfl⟩ := H.delta_coind_surjective F G q y
-    rw [H.push_delta_coind, H.comp_delta, H.comp_delta, H.push_delta_coind]
+    rw [H.push_delta_coind, H.comp_delta, H.comp_delta]
+    erw [H.push_delta_coind]
     exact congrArg _ (ih _ _)
 
 private lemma H.comp_comp {p q : ℕ} (x : H N F p) (y : H F G q) :
@@ -2138,7 +2146,7 @@ def IsShortExact.extClass {F₁ F₂ F₃ : AbFunctor C} {α : F₁ ⟶ F₂} {�
 lemma H.delta_eq_yoneda {F₁ F₂ F₃ : AbFunctor C} {α : F₁ ⟶ F₂} {β : F₂ ⟶ F₃}
     (h : IsShortExact α β) {n : ℕ} (x : H N F₃ n) :
     H.delta h N n x = H.yoneda x h.extClass rfl :=
-  ((H.comp_delta h x (H.mk₀ (𝟙 F₃))).trans (by rw [H.comp_mk₀, H.push_id])).symm
+  ((H.comp_delta h x (H.mk₀ (𝟙 F₃))).trans (by rw [H.comp_mk₀, H.push_id]; rfl)).symm
 
 /-- Extension classes are natural in maps of short exact sequences. -/
 lemma H.extClass_natural {S₁ S₂ S₃ T₁ T₂ T₃ : AbFunctor C} {α : S₁ ⟶ S₂} {β : S₂ ⟶ S₃}
@@ -2316,8 +2324,9 @@ lemma IsExactFunctor.map_add {M N : D ⥤ AddCommGrpCat.{1}} (f g : M ⟶ N) :
     obtain ⟨u, hu⟩ := (hΦ.exact b _).1 hw
     have hu' : u = (Φ.map p₁).app b z := by
       have := congrArg (fun s ↦ (Φ.map p₁).app b s) hu
-      simp only [_root_.map_sub, r, e₁₁, e₂₁, IsExactFunctor.map_zero, Φ.map_id] at this
-      exact this.trans (sub_zero _)
+      simp only [_root_.map_sub, r, e₁₁, e₂₁, IsExactFunctor.map_zero, Φ.map_id, Category.assoc,
+        Limits.comp_zero] at this
+      simpa using this
     rw [← hu', hu]
     exact (sub_add_cancel _ _).symm
   have es : d ≫ t = f + g := by ext a x; rfl
@@ -2409,12 +2418,19 @@ private lemma H.mapExact_delta_step (n : ℕ)
               ⟨((e ≫ abCoker.π (coindUnit F₁)).app A).hom, fun z hz ↦ hker A z hz⟩
               (β.app A z) = (e ≫ abCoker.π (coindUnit F₁)).app A z :=
           AddMonoidHom.liftOfRightInverse_comp_apply _ _ _ _ z
-        change AddMonoidHom.liftOfRightInverse _ _ _ _ (F₃.map u (β.app A z)) =
-          (abCoker (coindUnit F₁)).map u (AddMonoidHom.liftOfRightInverse _ _ _ _ (β.app A z))
+        change AddMonoidHom.liftOfRightInverse (β.app B).hom (surjInv (h.surj B))
+              (surjInv_eq (h.surj B))
+              ⟨((e ≫ abCoker.π (coindUnit F₁)).app B).hom, fun z hz ↦ hker B z hz⟩
+              (F₃.map u (β.app A z)) =
+          (abCoker (coindUnit F₁)).map u (AddMonoidHom.liftOfRightInverse (β.app A).hom
+            (surjInv (h.surj A)) (surjInv_eq (h.surj A))
+            ⟨((e ≫ abCoker.π (coindUnit F₁)).app A).hom, fun z hz ↦ hker A z hz⟩ (β.app A z))
         rw [← NatTrans.naturality_apply β, hc, hc, NatTrans.naturality_apply] }
   have h₂ : β ≫ c = e ≫ abCoker.π (coindUnit F₁) := by
     ext A z
-    exact AddMonoidHom.liftOfRightInverse_comp_apply _ _ _ _ z
+    exact AddMonoidHom.liftOfRightInverse_comp_apply (β.app A).hom (surjInv (h.surj A))
+      (surjInv_eq (h.surj A))
+      ⟨((e ≫ abCoker.π (coindUnit F₁)).app A).hom, fun z hz ↦ hker A z hz⟩ z
   -- the chosen lift `y` of `δx` differs from `c x` by a class coming from the coinduced rule
   set w := H.delta h N n x with hw
   set y := surjInv (H.delta_coind_surjective N F₁ n) w with hy
@@ -2425,11 +2441,14 @@ private lemma H.mapExact_delta_step (n : ℕ)
   obtain ⟨u, hu⟩ := ((H.coeffSeq (coind_shortExact F₁) N).exact_g_delta n
     (y - H.push N c n x)).1 (show H.delta (coind_shortExact F₁) N n (y - H.push N c n x) = 0 by
       rw [_root_.map_sub, hyw, hcw, sub_self])
+  change H N (coind F₁) n at u
   change H.push N (abCoker.π (coindUnit F₁)) n u = y - H.push N c n x at hu
   have hsplit : y = H.push N c n x + H.push N (abCoker.π (coindUnit F₁)) n u := by
     rw [hu, add_sub_cancel]
   change H.delta ((coind_shortExact F₁).map_of_exact Φ) (Φ.obj N) n (y.mapExactFunctor Φ) = _
-  rw [hsplit, hadd, hpush, hpush, _root_.map_add]
+  rw [hsplit, hadd]
+  erw [hpush, hpush]
+  rw [_root_.map_add]
   have z₀ : H.delta ((coind_shortExact F₁).map_of_exact Φ) (Φ.obj N) n
       (H.push (Φ.obj N) (Φ.map (abCoker.π (coindUnit F₁))) n (u.mapExactFunctor Φ)) = 0 :=
     (H.coeffSeq ((coind_shortExact F₁).map_of_exact Φ) (Φ.obj N)).exact_g_delta n
@@ -2520,7 +2539,10 @@ lemma H.mapExactFunctor_comp {p q : ℕ} (x : H N F p) (y : H F G q) {n : ℕ} (
   induction q generalizing G with
   | zero =>
     obtain ⟨g, rfl⟩ := (H.mk₀_bijective (N := F) (F := G)).surjective y
-    rw [H.comp_mk₀, H.mapExactFunctor_push, H.mapExactFunctor_mk₀, H.comp_mk₀]
+    rw [H.comp_mk₀]
+    erw [H.mapExactFunctor_push]
+    rw [H.mapExactFunctor_mk₀, H.comp_mk₀]
+    rfl
   | succ q ih =>
     obtain ⟨a, rfl⟩ := H.delta_coind_surjective F G q y
     rw [H.comp_delta, H.mapExactFunctor_delta, ih, H.mapExactFunctor_delta, H.comp_delta]
@@ -2703,8 +2725,7 @@ lemma pull_trans (a : N' ⟶ c.functor ⋙ N) (α' : N'' ⟶ c'.functor ⋙ N') 
       (H.push _ (c'.functor.whiskerLeft c.coeffHom ≫ c'.coeffHom) n
         (H.restrict (c'.functor ⋙ c.functor) n x))
   rw [← H.restrict_map, ← H.restrict_push, H.restrict_restrict, H.map_comp, H.push_comp,
-    H.map_push]
-  rfl
+    H.map_push, ← H.map_push, ← H.map_push] <;> rfl
 
 /-- A natural change `η` of the test functor may be put in the coefficients or in the source. -/
 lemma pull_whiskerRight {φ ψ : C' ⥤ C} (η : φ ⟶ ψ) (β : ψ ⋙ F ⟶ F') (α : N' ⟶ φ ⋙ N) :
