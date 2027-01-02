@@ -45,7 +45,8 @@ lemma New.exists_integral_comp_quotMeasure_eq_smul [T2Space H]
     (measurable_subtype_coe.comp measurable_snd).mul (hπ.measurable.comp measurable_fst)
   have hκ_int (f : G → ℝ≥0∞) (hf : Measurable f) :
       ∫⁻ g, f g ∂κ = ∫⁻ r in D, ∑' γ : Γ, f (γ * π r) ∂ν := by
-    rw [lintegral_map hf h_map, lintegral_prod _ (hf.comp h_map).aemeasurable]
+    rw [lintegral_map hf h_map,
+      lintegral_prod (fun p : H × Γ ↦ f ((p.2 : G) * π p.1)) (hf.comp h_map).aemeasurable]
     simp only [lintegral_count]
   have hκ : κ.IsMulRightInvariant := by
     refine ⟨hπ_surj.forall.2 fun a ↦ Measure.ext_of_lintegral _ fun f hf ↦ ?_⟩
@@ -81,7 +82,8 @@ lemma New.exists_integral_comp_quotMeasure_eq_smul [T2Space H]
         Set.indicator_of_notMem (fun hm ↦ hγ (h_uni γ hm.2)) _]
       have h_val : F (γ₀ * π r) = F (π r) := hF_inv γ₀ γ₀.2 _
       have h_mem' : (γ₀ : G) * π r ∈ E := h_mem
-      simp [Set.indicator, h_val, h_mem']
+      classical
+      simp [Set.indicator_apply, h_val, h_mem']
     have h_eval := hκ_int _ (measurable_one.indicator hA)
     rw [lintegral_indicator_one hA, lintegral_congr h_point,
       lintegral_indicator_one ((hF.comp hπ.measurable) hs), hd] at h_eval
@@ -117,21 +119,23 @@ lemma New.integral_quotMeasure_stages [T2Space H] {Z : Type*} [MeasurableSpace Z
         h_slice_meas.comp measurable_prodMk_left
       have h_set : MeasurableSet (Prod.mk z ⁻¹' ((fun p : Z × H ↦ F (i p.2 * T p.1)) ⁻¹' s)) :=
         measurable_prodMk_left (h_strip hs)
-      rw [lintegral_eq_tsum_tile hD h_one, ← lintegral_tsum fun δ : Λ ↦
+      rw [lintegral_eq_tsum_tile hD h_one, ← lintegral_tsum (f := fun (δ : Λ) (x : H) ↦
+        (F ⁻¹' s ∩ E).indicator (1 : G → ℝ≥0∞) (i (δ • x) * T z)) fun δ : Λ ↦
         (h_sec.comp (measurable_const_smul δ)).aemeasurable, ← lintegral_indicator_one h_set]
       refine lintegral_congr fun a ↦ ?_
       have h_act (δ : Λ) : i (δ • a : H) * T z = (e δ : G) * (i a * T z) := by
         have h_coe : (e δ : G) = i δ := rfl
         rw [h_coe, Subgroup.smul_def, smul_eq_mul, map_mul, mul_assoc]
       simp only [h_act]
-      rw [e.toEquiv.tsum_eq fun γ : Γ ↦
+      erw [e.toEquiv.tsum_eq fun γ : Γ ↦
         (F ⁻¹' s ∩ E).indicator (1 : G → ℝ≥0∞) (γ * (i a * T z))]
       obtain ⟨γ₀, h_mem, h_uni⟩ := h_oneE (i a * T z)
       rw [tsum_eq_single γ₀ fun γ hγ ↦
         Set.indicator_of_notMem (fun hm ↦ hγ (h_uni γ hm.2)) _]
       have h_val : F (γ₀ * (i a * T z)) = F (i a * T z) := hF_inv γ₀ γ₀.2 _
       have h_mem' : (γ₀ : G) * (i a * T z) ∈ E := h_mem
-      simp [Set.indicator, h_val, h_mem']
+      classical
+      simp [Set.indicator_apply, h_val, h_mem']
     rw [Measure.map_apply hF hs, Measure.map_apply h_strip hs, Measure.restrict_apply (hF hs),
       Measure.prod_apply (h_strip hs), ← lintegral_indicator_one hA,
       ← hT.lintegral_comp (measurable_one.indicator hA),
@@ -373,6 +377,7 @@ lemma New.integral_quotMeasure_eq_zero_of_mean (hF_inv : Γ.FixesLeft F) (hF : C
         h_cont.measurable h_inv
       refine h_move.trans ⟨h_cont.aemeasurable, h_cont.aemeasurable, ?_⟩
       rw [Measure.map_smul, Measure.map_smul, h_back.map_eq]
+      all_goals exact h_cont.aemeasurable
     have h_prod : Integrable (Function.uncurry fun (s : H) (b : C) ↦ F (s * translator x b * x))
         ((haar.restrict D).prod κ) := by
       have h_each (b : C) :
