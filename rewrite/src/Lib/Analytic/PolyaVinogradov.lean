@@ -49,7 +49,7 @@ lemma sum_norm_sq_fourier (f : ZMod q → ℂ) :
     refine Finset.sum_congr rfl fun x _ ↦ ?_
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun y _ ↦ ?_
-    rw [← key a x y, map_mul]
+    rw [← key a x y, map_mul (starRingEnd ℂ)]
     ring
   apply Complex.ofReal_injective
   rw [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_sum, Complex.ofReal_natCast]
@@ -112,7 +112,8 @@ lemma four_mul_min_le_norm_stdAddChar_sub_one {k : ZMod q} {x : ℝ} (hx : (k.va
     rw [stdAddChar_apply, toCircle_eq_circleExp, Circle.coe_exp, mul_comm _ I, hx,
       show (2 * π * (q * x / q) : ℝ) = 2 * π * x by field_simp,
       norm_exp_I_mul_ofReal_sub_one, show 2 * π * x / 2 = π * x by ring,
-      Real.norm_of_nonneg (by positivity [Real.sin_nonneg_of_nonneg_of_le_pi (by positivity [pi_pos]) (by nlinarith [pi_pos])])]
+      Real.norm_of_nonneg (mul_nonneg zero_le_two (Real.sin_nonneg_of_nonneg_of_le_pi
+        (mul_nonneg pi_pos.le hx0) (by nlinarith [mul_nonneg pi_pos.le (sub_nonneg.2 hx1)])))]
   -- Jordan: `sin (π y) ≥ 2 y` for `y ∈ [0, 1/2]`; and `sin (π x) = sin (π (1 − x))`.
   have jordan {y : ℝ} (hy0 : 0 ≤ y) (hy : y ≤ 1 / 2) : 2 * y ≤ Real.sin (π * y) := by
     have := Real.mul_le_sin (x := π * y) (by positivity) (by nlinarith [pi_pos])
@@ -124,7 +125,7 @@ lemma four_mul_min_le_norm_stdAddChar_sub_one {k : ZMod q} {x : ℝ} (hx : (k.va
     rw [min_eq_left (by linarith)]
     linarith
   · have := jordan (y := 1 - x) (by linarith) (by linarith)
-    rw [min_eq_right (by linarith), show π * (1 - x) = π - π * x by ring, Real.sin_pi_sub] at this
+    rw [show π * (1 - x) = π - π * x by ring, Real.sin_pi_sub] at this
     rw [min_eq_right (by linarith)]
     linarith
 
@@ -223,7 +224,8 @@ lemma norm_sum_le_of_isPrimitive (hχ : χ.IsPrimitive) (hq : q ≠ 1) (X : ℕ)
           · exact norm_sum_stdAddChar_pow_le (ne_of_mem_erase hb) X
       _ = f b.val := one_mul _
   have h0 : χ⁻¹ 0 * ∑ v ∈ Ioc 0 X, stdAddChar (0 : ZMod q) ^ v = 0 := by
-    simp [MulChar.map_zero' (χ⁻¹) hq]
+    haveI : Nontrivial (ZMod q) := ZMod.nontrivial_iff.2 hq
+    simp [MulChar.map_nonunit (χ⁻¹) not_isUnit_zero]
   have h_img : (univ.erase (0 : ZMod q)).image ZMod.val = Ico 1 q := by
     ext n
     simp only [mem_image, mem_erase, mem_univ, and_true, mem_Ico]
@@ -232,7 +234,10 @@ lemma norm_sum_le_of_isPrimitive (hχ : χ.IsPrimitive) (hq : q ≠ 1) (X : ℕ)
       exact ⟨Nat.one_le_iff_ne_zero.2 ((val_ne_zero b).2 hb), b.val_lt⟩
     · rintro ⟨h1, h2⟩
       refine ⟨(n : ZMod q), ?_, val_natCast_of_lt h2⟩
-      intro h; rw [h, ZMod.val_zero] at *; simp at h1 ; omega
+      intro h
+      have hv := congrArg ZMod.val h
+      rw [val_natCast_of_lt h2, ZMod.val_zero] at hv
+      omega
   have h_sum_f : ∑ b ∈ univ.erase (0 : ZMod q), f b.val = q * ∑ n ∈ Ico 1 q, (n : ℝ)⁻¹ := by
     rw [← Finset.sum_image (f := f) (fun a _ b _ h ↦ ZMod.val_injective q h), h_img]
     simp only [f, ← Finset.mul_sum, Finset.sum_add_distrib]
@@ -272,20 +277,21 @@ lemma card_divisors_le_two_mul_sqrt (r : ℕ) : (#r.divisors : ℝ) ≤ 2 * √r
     have he0 : 0 < e := Nat.pos_of_ne_zero fun h ↦ hr (by simp [h])
     rcases le_sqrt_of_eq_mul (rfl : d * e = d * e) with h | h
     · exact mem_union_left _ (mem_Ioc.2 ⟨hd0, h⟩)
-    · exact mem_union_right _ (mem_image.2 ⟨e, mem_Ioc.2 ⟨he0, h⟩, Nat.mul_div_cancel_left e hd0⟩)
+    · exact mem_union_right _ (mem_image.2 ⟨e, mem_Ioc.2 ⟨he0, h⟩, Nat.mul_div_cancel d he0⟩)
   have hc := (card_le_card hsub).trans (card_union_le _ _)
   have hc2 : #((Ioc 0 r.sqrt).image (fun d ↦ r / d)) ≤ r.sqrt := by
-    simpa using card_image_le (s := Ioc 0 r.sqrt) (f := fun d ↦ r / d)
+    simpa using Finset.card_image_le (s := Ioc 0 r.sqrt) (f := fun d ↦ r / d)
   have : (#r.divisors : ℝ) ≤ 2 * r.sqrt := by
     have : #r.divisors ≤ 2 * r.sqrt := by simp at hc; omega
     exact_mod_cast this
-  exact this.trans (by gcongr; exact_mod_cast Nat.sqrt_le_real_sqrt)
+  exact this.trans (by gcongr; exact_mod_cast Real.nat_sqrt_le_real_sqrt)
 
 omit [NeZero q] in
 /-- Möbius sieve: `∑_{d ∣ n} μ(d) = [n = 1]`. -/
 lemma sum_moebius_divisors (n : ℕ) : ∑ d ∈ n.divisors, (μ d : ℤ) = if n = 1 then 1 else 0 := by
-  have := congrArg (fun f : ArithmeticFunction ℤ ↦ f n) (moebius_mul_coe_zeta (R := ℤ))
-  simpa [coe_mul_zeta_apply, one_apply] using this
+  have := congrArg (fun f : ArithmeticFunction ℤ ↦ f n) moebius_mul_coe_zeta
+  simp only [coe_mul_zeta_apply, one_apply] at this
+  exact this
 
 omit [NeZero q] in
 /-- If `χ` (mod `q = M r`) is induced by `ψ` (mod `M`), then `χ(v) = ψ(v) ∑_{d ∣ gcd(v, r)} μ(d)`. -/
@@ -301,7 +307,7 @@ lemma apply_eq_sum_moebius_smul_of_changeLevel_eq {M r : ℕ} {ψ : DirichletCha
     simp [this, (hcop.1 hv).2]
   · have hχ0 : χ v = 0 := by simpa using (χ.apply_eq_zero_iff v).2 hv
     split_ifs with hg
-    · have : ψ v = 0 := (ψ.apply_eq_zero_iff v).2 fun h ↦ hv (hcop.2 ⟨h, hg⟩)
+    · have : ψ v = 0 := by simpa using (ψ.apply_eq_zero_iff v).2 fun h ↦ hv (hcop.2 ⟨h, hg⟩)
       simp [hχ0, this]
     · simp [hχ0]
 
@@ -326,7 +332,7 @@ lemma sum_eq_sum_divisors_of_changeLevel_eq {M r : ℕ} {ψ : DirichletCharacter
     ext d; simp [Nat.dvd_gcd_iff, hr0, and_comm]
   simp_rw [apply_eq_sum_moebius_smul_of_changeLevel_eq hr h_ind, h_gcd]
   rw [Finset.sum_comm' (t' := r.divisors) (s' := fun d ↦ {v ∈ Ioc 0 X | d ∣ v})
-    (by intro v d; simp [and_comm, and_left_comm])]
+    (by intro v d; simp <;> tauto)]
   refine Finset.sum_congr rfl fun d hd ↦ ?_
   rw [filter_dvd_Ioc_eq_image_mul (Nat.pos_of_mem_divisors hd), Finset.sum_image
     (fun a _ b _ h ↦ Nat.eq_of_mul_eq_mul_left (Nat.pos_of_mem_divisors hd) h)]
@@ -345,7 +351,6 @@ theorem polya_vinogradov (hχ : χ ≠ 1) (X : ℕ) :
     calc _ ≤ 1 * 1 * (√M * (1 + Real.log M)) := by
           rw [norm_mul, norm_mul]
           gcongr
-          · exact hμ
           · exact ψ.norm_le_one _
           · exact norm_sum_le_of_isPrimitive hψ hM1 _
       _ ≤ √M * (1 + Real.log q) := by
