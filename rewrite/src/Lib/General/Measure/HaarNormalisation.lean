@@ -151,6 +151,7 @@ lemma New.measurableSet_toZModPow_fibre (k : ℕ) (a : ZMod (p ^ k)) :
       = (fun x ↦ -(a.val : ℤ_[p]) + x) ⁻¹' (PadicInt.toZModPow (p := p) k ⁻¹' {0}) := by
     ext x
     simp [neg_add_eq_zero, eq_comm]
+    rw [eq_comm (a := (0 : ZMod (p ^ k))), neg_add_eq_zero]
   rw [h_shift]
   exact h0.preimage (measurable_const_add _)
 
@@ -164,6 +165,7 @@ lemma New.measureReal_toZModPow_fibre (k : ℕ) (a : ZMod (p ^ k)) :
         = (fun x ↦ -(b.val : ℤ_[p]) + x) ⁻¹' (PadicInt.toZModPow (p := p) k ⁻¹' {0}) := by
       ext x
       simp [neg_add_eq_zero, eq_comm]
+      rw [eq_comm (a := (0 : ZMod (p ^ k))), neg_add_eq_zero]
     rw [Measure.real, Measure.real, h_shift, measure_preimage_add]
   have h_total : ∑ b : ZMod (p ^ k), μ.real (PadicInt.toZModPow (p := p) k ⁻¹' {b}) = 1 := by
     rw [sum_measureReal_preimage_singleton Finset.univ
