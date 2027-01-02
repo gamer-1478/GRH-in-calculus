@@ -113,7 +113,8 @@ def cutGL (he : IsIdempotentElem e) : GL n A →* GL n A :=
         have h2 : (1 - e) * e = 0 := by rw [mul_comm, h1]
         have h3 : (1 - e) * (1 - e) = 1 - e := by rw [mul_sub, mul_one, h2, sub_zero]
         simp only [Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-          Matrix.one_mul, Matrix.mul_one, he.eq, h1, h2, h3, zero_smul, add_zero, zero_add] }
+          smul_add, Matrix.one_mul, Matrix.mul_one, he.eq, h1, h2, h3, zero_smul, add_zero,
+          zero_add] }
 
 lemma val_mul_cutGL_inv_mul (he : IsIdempotentElem e) (c d : GL n A) :
     (c * cutGL he (c⁻¹ * d)).val = e • d.val + (1 - e) • c.val := by
@@ -121,6 +122,7 @@ lemma val_mul_cutGL_inv_mul (he : IsIdempotentElem e) (c d : GL n A) :
   rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, ← Matrix.mul_assoc, c.mul_inv,
     Matrix.one_mul, Matrix.mul_one]
 
+open Matrix in
 /-- The same patching on the unitary group of the identity form. -/
 def U.cutAt (he : IsIdempotentElem e) [StarRing A] (hs : star e = e) :
     U (1 : Matrix n n A) →* U (1 : Matrix n n A) :=
@@ -136,7 +138,7 @@ def U.cutAt (he : IsIdempotentElem e) [StarRing A] (hs : star e = e) :
     change (e • g.val.val + (1 - e) • 1)ᴴ * 1 * (e • g.val.val + (1 - e) • 1) = 1
     simp only [Matrix.mul_one, conjTranspose_add, conjTranspose_smul, conjTranspose_one, hs, hs',
       Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.one_mul,
-      he.eq, h1, h2, h3, hg, zero_smul, add_zero, zero_add]
+      smul_add, he.eq, h1, h2, h3, hg, zero_smul, add_zero, zero_add]
     rw [← add_smul, add_sub_cancel, one_smul]
 
 end New
@@ -167,9 +169,10 @@ lemma New.IsValuationPair.directed_span_pivot {A n : Type*} [CommRing A] {R : Su
     rw [h_patch, h_patch]
     simp only [Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
       Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    have hee : e.val * e.val - e.val = 0 := by rw [he, sub_self]
     linear_combination
       ((V d * y * V d') p p + (V c * y * V c') p p - (V d * y * V c') p p
-        - (V c * y * V d') p p) * (show e.val * e.val - e.val = 0 by rw [he, sub_self])
+        - (V c * y * V d') p p) * hee
   rw [sup_le_iff] at h_le
   refine ⟨(c * cutGL he' (c⁻¹ * d), c' * cutGL he' (c'⁻¹ * d')), ?_, ?_⟩
   · exact h_le.1.trans_eq (congrArg (fun z ↦ R ∙ z) h_entry.symm)
@@ -189,7 +192,8 @@ lemma New.IsValuationPair.exists_pivot_dvd {A n : Type*} [CommRing A] {R : Subri
   set d : A := ((map R.subtype a).val * y * (map R.subtype b).val) p p with hd
   have h_y (i j : n) : y i j ∈ R ∙ d := by
     have h := (span_singleton_le_iff_mem _ _).1 (hc (i, j))
-    simpa [-val_map_apply, GeneralLinearGroup.swap, Matrix.map_swap] using h
+    rw [GeneralLinearGroup.map_swap, GeneralLinearGroup.map_swap] at h
+    simpa [GeneralLinearGroup.swap] using h
   refine ⟨a, b, fun i j ↦ mem_span_singleton.1 ?_⟩
   change _ ∈ R ∙ d
   rw [mul_apply]
@@ -231,11 +235,15 @@ lemma New.exists_eq_mul_diagonal_mul_of_pivot_dvd {A n : Type*} [CommRing A] {R 
   have hLval : (map R.subtype L).val = 1 - vecMulVec (fun i ↦ (c i : A)) (Pi.single p 1) := by
     ext i j
     change R.subtype ((1 - vecMulVec c (Pi.single p 1) : Matrix n n R) i j) = _
-    simp [vecMulVec_apply, one_apply, Pi.single_apply, apply_ite]
+    by_cases hij : i = j <;> by_cases hjp : j = p <;>
+      simp [vecMulVec_apply, one_apply, Pi.single_apply, hij, hjp] <;>
+      try (split_ifs <;> simp_all)
   have hQval : (map R.subtype Q).val = 1 - vecMulVec (Pi.single p 1) (fun j ↦ (r j : A)) := by
     ext i j
     change R.subtype ((1 - vecMulVec (Pi.single p 1) r : Matrix n n R) i j) = _
-    simp [vecMulVec_apply, one_apply, Pi.single_apply, apply_ite]
+    by_cases hij : i = j <;> by_cases hip : i = p <;>
+      simp [vecMulVec_apply, one_apply, Pi.single_apply, hij, hip] <;>
+      try (split_ifs <;> simp_all)
   have hN_apply (i j : n) :
       N i j = M i j - c i * M p j - (M i p - c i * M p p) * r j := by
     have h_left : (map R.subtype L).val * M = M - vecMulVec (fun i ↦ (c i : A)) (M p) := by
@@ -257,7 +265,7 @@ lemma New.exists_eq_mul_diagonal_mul_of_pivot_dvd {A n : Type*} [CommRing A] {R 
     · subst hj
       simp [e, hN_apply, hrp, c, if_neg hi, hw]
     · have h1 : M i p - (w i p : A) * M p p = 0 := by rw [hw, sub_self]
-      simp [e, hN_apply, c, if_neg hi, h1, toBlock_apply]
+      simp [e, hN_apply, c, if_neg hi, h1, toBlock_apply, Subring.smul_def]
   -- enlarge `k`, `l` by the identity on the pivot
   have extend (g : GL {i : n // i ≠ p} R) : ∃ G : GL n R, (map R.subtype G).val =
       (fromBlocks 1 0 0 (map R.subtype g).val).submatrix e.symm e.symm := by
@@ -411,7 +419,7 @@ lemma IsHeckeFunction.heckeFun_adjoint (hf : IsHeckeFunction (intGL n O.toSubrin
     letI K : Subgroup (GL n F) := intGL n O.toSubring
     IsHeckeFunction K (fun g : GL n F ↦ σ (f g⁻¹)) ∧
       B (heckeFun π K f v) v' = B v (heckeFun π' K (fun g : GL n F ↦ σ (f g⁻¹)) v') := by
-  obtain ⟨h_fin, h_inv⟩ := hf
+  have ⟨h_fin, h_inv⟩ := hf
   set K : Subgroup (GL n F) := intGL n O.toSubring with hK
   set fstar : GL n F → A := fun g ↦ σ (f g⁻¹) with hfstar
   have h_bi : ∀ g, ∀ k ∈ K, ∀ k' ∈ K, fstar (k * g * k') = fstar g := by
@@ -422,13 +430,13 @@ lemma IsHeckeFunction.heckeFun_adjoint (hf : IsHeckeFunction (intGL n O.toSubrin
     obtain ⟨k, hk, hg⟩ := exists_invTransposeGL_inv_eq (isValuationPair_valuationSubring O) g⁻¹
     rw [inv_inv] at hg
     have hk' : invTransposeGL k ∈ K := (invTransposeGL_mem_intGL k).2 hk
-    have h_fix : π' k v' = v' := mem_levelSpace.1 hv' ⟨k, hk⟩
-    have h_fix' : π (invTransposeGL k)⁻¹ v = v := mem_levelSpace.1 hv ⟨_, inv_mem hk'⟩
+    have h_fix : π' k v' = v' := by simpa using mem_levelSpace.1 hv' ⟨k, hk⟩
+    have h_fix' : π (invTransposeGL k)⁻¹ v = v := by simpa using mem_levelSpace.1 hv ⟨_, inv_mem hk'⟩
     refine ⟨?_, ?_⟩
     · have h : (invTransposeGL g)⁻¹ = k⁻¹ * g * (invTransposeGL k)⁻¹ := by
         rw [hg]; group
       change σ (f (invTransposeGL g)⁻¹) = σ (f g)
-      rw [h, h_inv _ _ (inv_mem hk) _ (inv_mem hk')]
+      rw [h, (h_inv _ _ (inv_mem hk')).1, (h_inv _ _ (inv_mem hk)).2]
     · have h_move (h : GL n F) (x : W) (y : W') : B x (π' h y) = B (π h⁻¹ x) y := by
         have h1 := hB h⁻¹ x (π' h y)
         rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at h1
@@ -439,15 +447,16 @@ lemma IsHeckeFunction.heckeFun_adjoint (hf : IsHeckeFunction (intGL n O.toSubrin
   obtain ⟨h_star_fin, h_sum⟩ : HasFiniteCosets K fstar ∧
       heckeFun π' K fstar v' = ∑ q ∈ h_fin.toFinset,
         fstar (invTransposeGL q.out) • π' (invTransposeGL q.out) v' :=
-    heckeFun_eq_sum_pullback (fun g k hk ↦ by simpa using h_bi g 1 (one_mem _) k hk) hv'
+    heckeFun_eq_sum_pullback (fun g k ↦ by simpa using h_bi g 1 (one_mem _) k k.2) hv'
       h_fin.toFinset invTransposeGL (fun g _ ↦ ⟨invTransposeGL.symm g, by simp⟩)
       (fun a b ↦ by rw [← map_inv, ← map_mul, hK, invTransposeGL_mem_intGL])
       (by
-        intro g hg
-        rw [(h_term g).1] at hg
-        have hfg : f g ≠ 0 := fun h ↦ hg (by rw [h, map_zero])
-        simpa [h_inv] using hfg)
-  refine ⟨⟨h_star_fin, h_bi⟩, ?_⟩
+        intro q hq
+        rw [(h_term q.out).1]
+        have hfq : f q.out = 0 := by simpa using hq
+        rw [hfq, map_zero])
+  refine ⟨⟨h_star_fin, fun g k hk ↦ ⟨by simpa using h_bi g 1 (one_mem _) k hk,
+    by simpa using h_bi g k hk 1 (one_mem _)⟩⟩, ?_⟩
   rw [h_sum, heckeFun_eq_sum_toFinset h_fin, map_sum, LinearMap.sum_apply, map_sum]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
   rw [LinearMap.map_smulₛₗ, LinearMap.smul_apply, map_smul, (h_term q.out).1, (h_term q.out).2]
@@ -461,10 +470,8 @@ lemma IsHeckeFunction.heckeFun_heckeFun_eq_finsum {K : Subgroup (GL n F)} (hf : 
     funext x
     refine finsum_eq_sum_of_support_subset _ fun q hq ↦ ?_
     simpa using left_ne_zero_of_mul hq
-  have h_left : ∀ g, ∀ k ∈ K, f (k * g) = f g := fun g k hk ↦ by
-    simpa using hf.2 g k hk 1 (one_mem _)
   rw [h_fin]
-  exact heckeFun_heckeFun hf.1 h_left hv hf'.1
+  exact heckeFun_heckeFun hf.1 (fun g k ↦ (hf.2 g k k.2).1) hv hf'.1
 
 /-- Gelfand's trick: the convolution of `f'` with `f` at `x` is the convolution of `f` with `f'` at
 `x`, via the permutation `q ↦ x b (q.outᵀ)⁻¹` of cosets. -/
@@ -486,31 +493,28 @@ lemma IsHeckeFunction.heckeFun_comm (hf : IsHeckeFunction (intGL n O.toSubring) 
     Quotient.congr (invTransposeGL.toEquiv.trans (.mulLeft (x * b))) fun g g' ↦ by
       rw [leftRel_apply, leftRel_apply, ← h_coset g g']
       change _ ↔ (x * b * invTransposeGL g)⁻¹ * (x * b * invTransposeGL g') ∈ K
-      rw [_root_.mul_inv_rev, mul_assoc, inv_mul_cancel_left]
+      rw [_root_.mul_inv_rev, mul_assoc, _root_.inv_mul_cancel_left]
   have e_mk (g : GL n F) : e ↑g = ↑(x * b * invTransposeGL g) := rfl
   refine .trans (finsum_congr fun q ↦ ?_) (finsum_comp_equiv e)
   obtain ⟨k, hk⟩ : ∃ k : K, (e q).out = x * b * invTransposeGL q.out * k := by
     have h := mk_out_eq_mul K (x * b * invTransposeGL q.out)
     rwa [← e_mk, out_eq'] at h
-  have h_left (g : GL n F) (a : GL n F) (ha : a ∈ K) : f (a * g) = f g := by
-    simpa using hf.2 g a ha 1 (one_mem _)
-  have h_right (g : GL n F) (a : GL n F) (ha : a ∈ K) : f' (g * a) = f' g := by
-    simpa using hf'.2 g 1 (one_mem _) a ha
-  have h_left' (g : GL n F) (a : GL n F) (ha : a ∈ K) : f' (a * g) = f' g := by
-    simpa using hf'.2 g a ha 1 (one_mem _)
+  have h_left (g : GL n F) (a : GL n F) (ha : a ∈ K) : f (a * g) = f g := (hf.2 g a ha).2
+  have h_right (g : GL n F) (a : GL n F) (ha : a ∈ K) : f' (g * a) = f' g := (hf'.2 g a ha).1
+  have h_left' (g : GL n F) (a : GL n F) (ha : a ∈ K) : f' (a * g) = f' g := (hf'.2 g a ha).2
   have h1 : f' (x * b * invTransposeGL q.out * k) = f' (q.out⁻¹ * x) := by
     have h : invTransposeGL (q.out⁻¹ * x)⁻¹ = invTransposeGL x⁻¹ * invTransposeGL q.out := by
       rw [_root_.mul_inv_rev, inv_inv, map_mul]
-    rw [← hf'.apply_invTransposeGL_inv (q.out⁻¹ * x), h_right _ _ k.2, h, h_tr, mul_assoc,
-      mul_assoc, ← mul_assoc x, h_left' _ _ hb']
+    rw [← hf'.apply_invTransposeGL_inv (q.out⁻¹ * x), h_right _ _ k.2, h, h_tr]
+    simp only [mul_assoc]
+    rw [h_left' _ _ hb']
   have h2 : f ((x * b * invTransposeGL q.out * k)⁻¹ * x) = f q.out := by
     have h : (x * b * invTransposeGL q.out * k)⁻¹ * x =
         (k : GL n F)⁻¹ * (invTransposeGL q.out)⁻¹ * b⁻¹ := by group
     have h3 : f ((invTransposeGL q.out)⁻¹) = f q.out := by
       rw [← map_inv]
       exact hf.apply_invTransposeGL_inv q.out
-    have h4 (g : GL n F) : f (g * b⁻¹) = f g := by
-      simpa using hf.2 g 1 (one_mem _) b⁻¹ (inv_mem hb)
+    have h4 (g : GL n F) : f (g * b⁻¹) = f g := (hf.2 g b⁻¹ (inv_mem hb)).1
     rw [h, h4, h_left _ _ (inv_mem k.2), h3]
   rw [hk, h1, h2, mul_comm]
 
@@ -713,6 +717,9 @@ lemma splitGram_mul_splitGram_eq_one {T' : 𝔰.Form A} (h_inv : T * T' = 1) :
   simp [fromCols_mul_fromRows, fromCols_mul_fromBlocks, fromBlocks_mul_fromRows,
     fromRows_mul_fromCols, fromBlocks_multiply, fromBlocks_add, mul_fromCols, fromRows_mul,
     fromBlocks_one, h_inv]
+  rw [← fromBlocks_one]
+  congr 1
+  ext (i | i | i) (j | j | j) <;> simp [one_apply]
 
 lemma IsIntMatrix.isInt_splitGram (hT : IsIntMatrix R T) : IsIntMatrix R T.splitGram := by
   intro i j
@@ -755,7 +762,7 @@ lemma mem_unitaryLevel [IsStarStable R] (hJ : IsUnimodular R J) (hu : u.val ∈ 
   have h_inv : ((x.val⁻¹ : GL n A) : Matrix n n A) =
       J⁻¹ * ((x.val : Matrix n n A)ᴴ * J) := by
     have h : J * ((x.val⁻¹ : GL n A) : Matrix n n A) = (x.val : Matrix n n A)ᴴ * J :=
-      form_mul_inv_eq x
+      U.form_mul_inv_eq x
     rw [← h, ← Matrix.mul_assoc, nonsing_inv_mul _ hJ_det, Matrix.one_mul]
   refine mem_unitaryLevel_def.2 ⟨mem_intGL.2 ⟨hx_int, ?_⟩, h_cong⟩
   change IsIntMatrix R ((x.val⁻¹ : GL n A) : Matrix n n A)
@@ -773,7 +780,8 @@ lemma splitGram (hT : IsUnimodular R T) : IsUnimodular R T.splitGram := by
   ext i j
   have h (a b) : star (g.val b a) = g.val a b := congrFun₂ hT_herm a b
   rcases i with i | i | i <;> rcases j with j | j | j <;>
-    simp [New.Shape.Form.splitGram, Floors.hyperbolicGram, one_apply, h, apply_ite, eq_comm]
+    simp [New.Shape.Form.splitGram, Floors.hyperbolicGram, one_apply, h, apply_ite, eq_comm] <;>
+    try (split_ifs <;> simp_all)
 
 end IsUnimodular
 
@@ -844,16 +852,18 @@ lemma liftIntegralFn_mul {B : Type*} [CommRing B] (π : R →+* B) [Fintype m] [
     (f : Matrix m n B → ℂ) (a : GL n R) (b : GL m R) :
     liftIntegralFn π f ((b.map R.subtype).val * M * (a.map R.subtype).val) =
       liftIntegralFn π (fun S : Matrix m n B ↦ f ((b.map π).val * S * (a.map π).val)) M := by
-  have h_int {ι : Type _} [Fintype ι] [DecidableEq ι] (g : GL ι R) :
-      GeneralLinearGroup.map R.subtype g ∈ intGL ι R :=
-    mem_intGL.2 ⟨fun i j ↦ (g.val i j).2, fun i j ↦ by
-      rw [← map_inv]; exact ((g⁻¹).val i j).2⟩
+  have h_int_a : GeneralLinearGroup.map R.subtype a ∈ intGL n R :=
+    mem_intGL.2 ⟨fun i j ↦ (a.val i j).2, fun i j ↦ by
+      rw [← map_inv]; exact ((a⁻¹).val i j).2⟩
+  have h_int_b : GeneralLinearGroup.map R.subtype b ∈ intGL m R :=
+    mem_intGL.2 ⟨fun i j ↦ (b.val i j).2, fun i j ↦ by
+      rw [← map_inv]; exact ((b⁻¹).val i j).2⟩
   by_cases hM : IsIntMatrix R M
   · obtain ⟨M₀, rfl⟩ : ∃ M₀ : Matrix m n R, M = M₀.map R.subtype :=
       ⟨of fun i j ↦ ⟨M i j, hM i j⟩, rfl⟩
     simp only [GeneralLinearGroup.val_map_apply, ← Matrix.map_mul, liftIntegralFn_map_subtype]
   · rw [liftIntegralFn_of_not_isIntMatrix π _ hM, liftIntegralFn_of_not_isIntMatrix π _]
-    exact fun h ↦ hM (h.of_intGL_mul_mul (h_int a) (h_int b))
+    exact fun h ↦ hM (h.of_intGL_mul_mul h_int_a h_int_b)
 
 omit [Fintype n] in
 lemma single_mem_intVectors (j : n) : Pi.single j 1 ∈ intVectors R n := fun i ↦ by
