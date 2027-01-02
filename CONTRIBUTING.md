@@ -81,7 +81,7 @@ python3 -I overlap/analyse.py Lib/Cyclotomic --decls
 ```
 
 - The first should not report a missing paper or an import cycle for your files.
-- In the second, the `same` column counts proofs that are nearly unchanged from the original. If it lists any proofs, ask your agent to redo them with its own argument.
+- In the second, the `near` column counts proofs that are nearly unchanged from the original, even if they were re-wrapped or renamed. If it lists any proofs, ask your agent to redo them with its own argument.
 
 ### 6. Send a pull request
 
