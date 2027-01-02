@@ -121,7 +121,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Adelic/AutomorphicForms/Basic.lean
 - src/Lib/Adelic/TraceFormula/LevelAlgebra.lean
 
-## [ ] Q029: Lib/Cyclotomic (1 files, 462 lines, below 298 files) — needs nothing
+## [~] Q029: Lib/Cyclotomic (1 files, 462 lines, below 298 files) — needs nothing — running (pull request #2, waiting for merge)
 - src/Lib/Cyclotomic/Voronoi.lean
 
 ## [ ] Q030: Lib/GaloisRep/Main (2 files, 641 lines, below 297 files) — needs Q016, Q024, Q026, Q029
@@ -1012,7 +1012,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/OneLift/HeckeValues/PeriodAtOne.lean
 - src/New/OneLift/HeckeValues/AlgebraicPartSize.lean
 
-## [ ] Q204: Lib/Adelic/QuotientMeasure (1 files, 98 lines, below 12 files) — needs Q001
+## [~] Q204: Lib/Adelic/QuotientMeasure (1 files, 98 lines, below 12 files) — needs Q001 — running (pull request #1, waiting for merge)
 - src/Lib/Adelic/QuotientMeasure/MovingTheQuotient.lean
 
 ## [ ] Q205: New/Spanning/SecondMoment + New/Spanning/Unfolding (2 files, 1125 lines, below 11 files) — needs Q125, Q153, Q176, Q191, Q192, Q193, Q198, Q204
