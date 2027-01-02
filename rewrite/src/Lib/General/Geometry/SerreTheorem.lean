@@ -74,16 +74,24 @@ def LineBundle.map (φ : k →+* k') {V : ProjVar k ι} (L : LineBundle V κ) :
     regular := fun T v hv i j hi hj ↦ by
       unfold LandsIn at hi hj
       rw [hF] at hi hj
-      exact (hD T v _).2 (L.regular _ v ((V.isPoint_map_iff φ T v).1 hv) i j hi hj)
+      have hi' : LandsIn (A := (T.restrict φ).A) v (L.chart i) := hi
+      have hj' : LandsIn (A := (T.restrict φ).A) v (L.chart j) := hj
+      exact (hD T v (L.transition i j)).2
+        (L.regular (T.restrict φ) v ((V.isPoint_map_iff φ T v).1 hv) i j hi' hj')
     transition_self := fun T v hv i hi ↦ by
       unfold LandsIn at hi
       rw [hF] at hi
-      rw [hE]; exact L.transition_self _ v ((V.isPoint_map_iff φ T v).1 hv) i hi
+      have hi' : LandsIn (A := (T.restrict φ).A) v (L.chart i) := hi
+      rw [hE T v (L.transition i i)]
+      exact L.transition_self (T.restrict φ) v ((V.isPoint_map_iff φ T v).1 hv) i hi'
     transition_trans := fun T v hv i j l hi hj hl ↦ by
       unfold LandsIn at hi hj hl
       rw [hF] at hi hj hl
-      simp only [hE]
-      exact L.transition_trans _ v ((V.isPoint_map_iff φ T v).1 hv) i j l hi hj hl }
+      have hi' : LandsIn (A := (T.restrict φ).A) v (L.chart i) := hi
+      have hj' : LandsIn (A := (T.restrict φ).A) v (L.chart j) := hj
+      have hl' : LandsIn (A := (T.restrict φ).A) v (L.chart l) := hl
+      rw [hE T v (L.transition i j), hE T v (L.transition j l), hE T v (L.transition i l)]
+      exact L.transition_trans (T.restrict φ) v ((V.isPoint_map_iff φ T v).1 hv) i j l hi' hj' hl' }
 
 end New
 
