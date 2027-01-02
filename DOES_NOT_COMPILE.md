@@ -49,11 +49,10 @@ another file) cannot compile until its chunk is written.
 - `New/UpperBound/Seesaw/SeesawIdentity.lean`
 - `New/UpperBound/Size/ArchimedeanSize.lean`
 
-## Blocked or not built (65)
+## Blocked or not built (64)
 
 | File | Sorries | Status | Blocked by |
 |---|---|---|---|
-| `Lib/Analytic/DirichletTheta.lean` | 1 | not built |  |
 | `Lib/Analytic/EntireLFunction.lean` | 0 | blocked | `Lib.General.NumberTheory.ImaginaryQuadraticField` |
 | `Lib/Analytic/Landau.lean` | 0 | blocked | `Lib.General.NumberTheory.ImaginaryQuadraticField` |
 | `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth.lean` | 0 | blocked | `Lib.General.NumberTheory.ImaginaryQuadraticField` |
