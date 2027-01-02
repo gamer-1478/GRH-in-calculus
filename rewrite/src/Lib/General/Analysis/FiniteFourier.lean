@@ -104,8 +104,10 @@ lemma sum_addChar_dotProduct (hψ : ψ.IsPrimitive) (z : a → R) :
   · obtain ⟨i, hi⟩ := Function.ne_iff.1 hz
     obtain ⟨t, ht⟩ := DFunLike.ne_iff.1 (hψ hi)
     rw [mulShift_apply, AddChar.one_apply] at ht
+    rw [Nat.cast_zero]
     -- translating by `t e_i` rotates every phase by `ψ (z_i t) ≠ 1`
-    refine sum_eq_zero_of_rotation _ (Equiv.addLeft (Pi.single i t)) ht fun x ↦ ?_
+    refine sum_eq_zero_of_rotation _ (Equiv.addLeft (Pi.single (M := fun _ ↦ R) i t)) ht
+      fun x ↦ ?_
     rw [Equiv.coe_addLeft, dotProduct_add, dotProduct_single, map_add_eq_mul]
 
 /-- Orthogonality on matrices: `tr(ρ v)` is the dot product of the entries. -/
@@ -118,9 +120,10 @@ lemma sum_addChar_trace_mul (hψ : ψ.IsPrimitive) (ρ : Matrix a N R) :
       exact hρ (Matrix.ext h)
     obtain ⟨t, ht⟩ := DFunLike.ne_iff.1 (hψ hij)
     rw [mulShift_apply, AddChar.one_apply] at ht
+    rw [Nat.cast_zero]
     refine sum_eq_zero_of_rotation _ (Equiv.addLeft (single j i t)) ht fun v ↦ ?_
     have htr : (ρ * single j i t).trace = ρ i j * t := by
-      rw [trace_mul_comm, trace_single_mul, mul_comm]
+      rw [trace_mul_comm, trace_single_mul, smul_eq_mul, mul_comm]
     rw [Equiv.coe_addLeft, Matrix.mul_add, trace_add, map_add_eq_mul, htr]
 
 /-- **Fourier inversion**: `F² = |V| · (reflection)`. -/
@@ -138,7 +141,7 @@ lemma Exchange.matrixFourier_matrixFourier (hψ : ψ.IsPrimitive) (f : Matrix N 
   unfold matrixFourier
   simp only [sum_mul, mul_assoc]
   rw [sum_comm]
-  simp only [← mul_sum, hcol, mul_ite, mul_zero, sum_ite_eq', mem_univ, if_true]
+  simp only [← mul_sum, hcol, mul_ite, mul_zero, Finset.sum_ite_eq', mem_univ, if_true]
 
 /-- The characters `y ↦ ψ (tr (y u))` span all functions. -/
 lemma exists_sum_smul_addChar_trace_eq (hψ : ψ.IsPrimitive) (f : Matrix N a R → ℂ) :
@@ -162,7 +165,7 @@ lemma exists_mul_eq_zero_of_not_isUnit (z : Matrix a a R) (hz : ¬IsUnit z) :
     have h0 : z * (D - E) = 0 := by rw [Matrix.mul_sub]; exact sub_eq_zero.2 hDE
     exact sub_eq_zero.1 (Matrix.ext (h _ h0))
   obtain ⟨W, hW⟩ := Finite.injective_iff_surjective.1 hinj 1
-  exact isUnit_of_right_inverse hW
+  exact IsUnit.of_mul_eq_one _ hW
 
 /-- Covariance: `Ŝ(y) = χ⁻¹(det y) Ŝ(1)` if `S (g d) = χ (det g) S d`. -/
 lemma Exchange.matrixFourier_eq_inv_det_mul (hχ : IsPrimitiveMulChar χ) (S : Matrix a a R → ℂ)
@@ -189,7 +192,7 @@ lemma Exchange.matrixFourier_eq_inv_det_mul (hχ : IsPrimitiveMulChar χ) (S : M
     have hzu : z *ᵥ u = 0 := by
       funext l
       have := congrFun (congrFun hD l) j
-      simpa [mulVec, dotProduct, u, mul_apply] using this
+      simpa [mulVec, dotProduct, u, Matrix.mul_apply] using this
     have hfix : z * g = z := by
       rw [show g = 1 + vecMulVec u w from rfl, Matrix.mul_add, Matrix.mul_one, mul_vecMulVec, hzu]
       simp
@@ -229,6 +232,7 @@ lemma Exchange.star_matrixFourier_det_mul (hψ : ψ.IsPrimitive) (hχ : IsPrimit
     rw [Matrix.neg_mul, trace_neg, map_neg_eq_conj]
     rfl
   rw [star_mul', hχc, hψc]
+  simp only [det_one, map_one]
   ring
 
 lemma Exchange.matrixFourier_eq_and_star_mul_eq (hψ : ψ.IsPrimitive) (hχ : IsPrimitiveMulChar χ)
