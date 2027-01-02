@@ -373,6 +373,7 @@ def comp (f : Mor X Y) (g : Mor Y Z) : Mor X Z where
     have h := f.glue T v hv _ _ hp.1 hq.1
     have hq2 : LandsIn (fun j ↦ (f.tup p.1 j).eval v) (g.chart q.2) :=
       ((g.chart q.2).isUnit_eval_iff_of_proportional h).1 hq.2
+    simp only [Form.eval_subst]
     refine (g.glue T _ (f.maps T v hv _ hp.1) _ _ hp.2 hq2).trans ?_
     obtain ⟨u, hu, e⟩ := h
     refine ⟨u ^ g.deg q.2, hu.pow _, funext fun j ↦ ?_⟩
@@ -748,9 +749,10 @@ lemma picClass_inv_mul : (L.inv.mul L).picClass = (one X).picClass := by
         LandsIn v (L.chart p.1) ∧ LandsIn v (L.chart p.2) := by
     intro T v _ p h
     simpa only [LandsIn, Form.eval_mul, IsUnit.mul_iff] using h
-  refine (picClass_eq_iff _ _).2 ⟨{ ρ := κ × κ
-      r := fun p ↦ (L.chart p.1).mul (L.chart p.2), e := _root_.id, f := fun _ ↦ ()
-      u := fun p ↦ L.transition p.2 p.1
+  refine (picClass_eq_iff _ _).2 ⟨{
+      ρ := κ × κ,
+      r := fun p ↦ (L.chart p.1).mul (L.chart p.2), e := _root_.id, f := fun _ ↦ (),
+      u := fun p ↦ L.transition p.2 p.1,
       cover := (L.inv.mul L).cover, le := ?_, unit := ?_, compat := ?_ }⟩
   · intro T v hv p h
     exact ⟨h, by simp [one, LandsIn]⟩
@@ -800,12 +802,13 @@ lemma _root_.New.LineBundle.IsIsomorphic.pull {κ μ : Type} {L : LineBundle X �
       LandsIn v ((f.chart p.2).mul ((I.r p.1).subst (f.tup p.2) (f.deg p.2) (f.deg_tup p.2))) →
       LandsIn v (f.chart p.2) ∧ LandsIn (f.app p.2 v) (I.r p.1) := by
     intro T v _ p h
-    simpa only [LandsIn, Mor.app, Form.eval_mul, Form.eval_subst, IsUnit.mul_iff] using h
-  refine ⟨{ ρ := I.ρ × f.κ
+    simp only [LandsIn, Form.eval_mul, Form.eval_subst, IsUnit.mul_iff] at h
+    exact h
+  refine ⟨{ ρ := I.ρ × f.κ,
             r := fun p ↦ (f.chart p.2).mul
-              ((I.r p.1).subst (f.tup p.2) (f.deg p.2) (f.deg_tup p.2))
-            e := fun p ↦ (I.e p.1, p.2), f := fun p ↦ (I.f p.1, p.2)
-            u := fun p ↦ (I.u p.1).subst (f.tup p.2) (f.deg p.2) (f.deg_tup p.2)
+              ((I.r p.1).subst (f.tup p.2) (f.deg p.2) (f.deg_tup p.2)),
+            e := fun p ↦ (I.e p.1, p.2), f := fun p ↦ (I.f p.1, p.2),
+            u := fun p ↦ (I.u p.1).subst (f.tup p.2) (f.deg p.2) (f.deg_tup p.2),
             cover := ?_, le := ?_, unit := ?_, compat := ?_ }⟩
   · intro T v hv
     obtain ⟨c, hc⟩ := f.cover T v hv
