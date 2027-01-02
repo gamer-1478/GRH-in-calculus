@@ -109,7 +109,7 @@ variable {E : Type*} [Field E] [NumberField E] [IsCMField E]
 embedding `φ`, conjugation of `E` is conjugation of `ℂ`. -/
 lemma mem_maximalRealSubfield_iff_star_eq {x : E} : x ∈ maximalRealSubfield E ↔ star x = x := by
   have h_emb (φ : E →+* ℂ) : φ (star x) = (starRingEnd ℂ) (φ x) :=
-    complexEmbedding_complexConj φ x
+    complexEmbedding_complexConj E φ x
   constructor
   · intro h
     obtain ⟨φ⟩ : Nonempty (E →+* ℂ) := inferInstance
@@ -178,9 +178,9 @@ lemma exists_coords_maximalRealSubfield (x : E) :
     ring
   ext i j
   rw [leftMulMatrix_eq_repr_mul]
-  fin_cases j
-  · rw [h0]; fin_cases i <;> simp
-  · rw [h1]; fin_cases i <;> simp
+  match j with
+  | 0 => rw [h0]; fin_cases i <;> simp
+  | 1 => rw [h1]; fin_cases i <;> simp
 
 /-- The trace from a CM field to its maximal real subfield is `x + x̄`: the trace of the matrix. -/
 lemma trace_maximalRealSubfield_eq_add_star (x : E) :
@@ -275,7 +275,7 @@ lemma exists_basis_of_skew_unit {i y : 𝓞 E} (hi_sq : i * i = -1) (hi_star : s
     rw [star_add, star_mul', h_real, h_real, star_zero, hy_star] at h'
     have hb : algebraMap _ (𝓞 E) b * i = 0 := by linear_combination h - h'
     have hb0 : algebraMap (𝓞 (maximalRealSubfield E)) (𝓞 E) b = 0 := by
-      linear_combination (-i) * hb - algebraMap _ (𝓞 E) b * hi_sq
+      linear_combination (-i) * hb + algebraMap _ (𝓞 E) b * hi_sq
     have ha0 : algebraMap (𝓞 (maximalRealSubfield E)) (𝓞 E) a = 0 := by
       linear_combination h - y * hb0
     exact ⟨(FaithfulSMul.algebraMap_injective _ (𝓞 E)) (ha0.trans (map_zero _).symm),
@@ -308,6 +308,7 @@ lemma det_fromBlocks_two_eq {ι : Type*} [Fintype ι] [DecidableEq ι] (T S : Ma
       fromBlocks 2 0 T (-1) := by
     rw [fromBlocks_multiply, ← h]
     congr 1 <;> noncomm_ring
+    all_goals simp [two_smul, one_add_one_eq_two]
   have h_det := congrArg Matrix.det h_mul
   rw [det_mul, det_fromBlocks_zero₂₁, det_one, one_mul, det_fromBlocks_zero₁₂, det_neg, det_one,
     mul_one, mul_comm (2 : Matrix ι ι ℤ).det] at h_det
@@ -365,8 +366,7 @@ lemma abs_discr_eq_discr_maximalRealSubfield_sq [HasPrimitiveRoot5040 E] :
     rfl
   have h_gram (k k' : ι) (j l : Fin 2) (a : 𝓞 (maximalRealSubfield E))
       (ha : tr (B j * B l) = a) : traceMatrix ℤ b (k, j) (k', l) = (G * M a) k k' := by
-    rw [traceMatrix_apply, traceForm_apply, ← trace_trace (R := ℤ)
-      (S := 𝓞 (maximalRealSubfield E))]
+    rw [traceMatrix_apply, traceForm_apply, ← trace_trace_of_basis c B]
     simp only [b, Basis.smulTower_apply]
     rw [smul_mul_smul_comm, map_smul, smul_eq_mul, ← htr, ha, h_pair]
   let e : ι ⊕ ι ≃ ι × Fin 2 :=
@@ -434,7 +434,6 @@ lemma exists_mixedEquiv_maximalRealSubfield {E : Type*} [Field E] [CMType E] :
   let ψ : maximalRealSubfield E →+* ℂ := (Φ v).comp (algebraMap (maximalRealSubfield E) E)
   have hψ : ComplexEmbedding.IsReal ψ := RingHom.ext fun x ↦ x.2 (Φ v)
   have h_place : (τ v).1 = InfinitePlace.mk ψ := by
-    change (InfinitePlace.mk ψ) = _ at *
     simp [ψ, τ, ← comap_mk, mk_Φ]
   have h_emb : (τ v).1.embedding = ψ := by rw [h_place, embedding_mk_eq_of_isReal hψ]
   have h_val : (embedding_of_isReal (τ v).2 a : ℂ) = ψ a := by
@@ -495,7 +494,7 @@ lemma roots_map_conjugate {E : Type*} [Field E] [IsTotallyComplex E] (P : E[X]) 
     simp [coeff_map, conjugate_coe_eq]
   have h_split := (IsAlgClosed.splits (P.map σ)).eq_prod_roots
   have h_lead : (starRingEnd ℂ) (P.map σ).leadingCoeff ≠ 0 :=
-    (map_ne_zero _).2 (leadingCoeff_ne_zero.2 ((Polynomial.map_ne_zero_iff σ.injective).2 hP))
+    (_root_.map_ne_zero _).2 (leadingCoeff_ne_zero.2 ((Polynomial.map_ne_zero_iff σ.injective).2 hP))
   have h_factor : (P.map σ).map (starRingEnd ℂ) = C ((starRingEnd ℂ) (P.map σ).leadingCoeff) *
       (((P.map σ).roots.map star).map fun r ↦ X - C r).prod := by
     conv_lhs => rw [h_split]
