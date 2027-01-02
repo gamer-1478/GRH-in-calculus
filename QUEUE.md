@@ -8,12 +8,12 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 
 Claim one by marking it [~] and pushing that one-line commit to main. Take the first free one you can do.
 
-- [x] T1: repair the trackers (token comparison in overlap/analyse.py, overlap/README.md, GAPS.md, COMPILES.md, DOES_NOT_COMPILE.md, rule changes in AGENT_NOTES.md and BRIEF.md). One chat.
-- [ ] T2: concept pilot, one Gaussian summation theorem, with a survey in CONCEPTS.md. One chat. Until it is done, nobody starts Q045, Q091, Q106 or Q154.
-- [ ] T3: redo the near-copied proofs; needs T1. One file per chat, claimed as "T3: <file>". Start with HolomorphicIntegrals, PrimeSums, Existence, DirichletTheta, OneSidedBound.
-- [ ] T4: fill the sorries other files rest on. One file per chat, claimed as "T4: <file>". Start with Lib/Analytic/QuadraticTwist, Lib/Analytic/Primes, then Lib/Cohomology/Etale/Basic.
-- [ ] T5: fix the files under "Fails on its own errors" in DOES_NOT_COMPILE.md; needs Lean. One file per chat, claimed as "T5: <file>".
-- [ ] T6: rewrite the next ready chunk below (`python3 -I check_needs.py`).
+## [x] T1: repair the trackers (token-level overlap check, overlap/README.md, GAPS.md, unlisted files, rule changes in AGENT_NOTES.md and BRIEF.md)
+## [ ] T2: concept pilot, one Gaussian summation theorem (survey in CONCEPTS.md, then prove it and rederive the Poisson step of DirichletTheta); blocks Q045, Q091, Q106, Q154
+## [ ] T3: redo the near-copied proofs, one file each, claimed as "T3: <file>" — needs T1
+## [ ] T4: fill the sorries other files rest on, one file each, claimed as "T4: <file>" (QuadraticTwist, Primes, then Cohomology/Etale/Basic)
+## [ ] T5: fix the files under "Fails on its own errors" in DOES_NOT_COMPILE.md, one file each, claimed as "T5: <file>" (needs Lean)
+## [ ] T6: rewrite the next ready chunk in QUEUE.md (see check_needs.py)
 
 # To do and running
 
