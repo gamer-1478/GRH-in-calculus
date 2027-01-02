@@ -5,6 +5,9 @@ and the sorry count at that time. A file goes here only after its module built (
 
 Last full check: 2027-01-02. 61 of 146 files compile. See [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md) for the rest.
 
+Last commit of main checked: `de78071` (2027-01-02). Files changed after it are not checked yet; list them with
+`git diff --stat de78071 origin/main -- rewrite/src`.
+
 | File | Checked on | Sorries |
 |---|---|---|
 | `Lib/Adelic/Adeles/AdditiveCharacter.lean` | 2027-01-02 | 0 |
