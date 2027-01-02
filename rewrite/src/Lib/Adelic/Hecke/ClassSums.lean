@@ -172,7 +172,9 @@ lemma card_classAut_out (g : G) :
   have h_periods : rightStabilizer (fun g ↦ β * f g) = rightStabilizer f := by
     ext k
     exact forall_congr' fun g ↦ mul_right_inj' hβ
-  simp only [classIntegral, h_periods, classSum, mul_finsum, mul_smul_comm]
+  simp only [classIntegral]
+  rw [h_periods]
+  simp only [classSum, mul_finsum, mul_smul_comm]
 
 /-- If `K` fixes `f` under right translation, the integral is the class sum. -/
 lemma classIntegral_eq_classSum (hK : K ≤ rightStabilizer f) :
@@ -227,6 +229,7 @@ lemma classSum_comp_mul_right (a : G) (h_mem : ∀ x : G, x ∈ L ↔ a * x * a�
     have h_word : a * ((c.out * a)⁻¹ * s * (c.out * a)) * a⁻¹ = c.out⁻¹ * s * c.out := by group
     rw [mem_classAut, mem_classAut, h_mem, h_word]
   have h_e : DoubleCoset.mk Γ L (e c).out = e c := DoubleCoset.out_eq' _
+  beta_reduce
   rw [h_e]
   change _ = (Nat.card (classAut Γ L (DoubleCoset.mk Γ L (c.out * a)).out) : ℚ)⁻¹ •
     ψ (DoubleCoset.mk Γ L (c.out * a))
@@ -260,6 +263,7 @@ lemma card_classes_eq_classSum [HasFiniteType Γ K] (h_free : ∀ g : G, classAu
     (Nat.card (DoubleCosets Γ K) : ℝ) = classSum Γ K 1 := by
   simp [classSum_eq_sum, h_free]
 
+open scoped Pointwise in
 /-- If all stabilisers are trivial and `K` fixes `f`, the integral of `f` is a sum of values of `f`,
 one for each class. -/
 lemma classIntegral_mem_nsmul [HasFiniteType Γ K] (h_free : ∀ g : G, classAut Γ K g = ⊥)
@@ -452,6 +456,7 @@ lemma classSum_eq_relIndex_smul [H : HasFiniteType Γ K] [J : HasFiniteType Γ K
   have hf : classSum Γ K f = classSum Γ K fun x ↦ φ (DoubleCoset.mk Γ K x) := by
     refine finsum_congr fun c ↦ ?_
     have h_c : φ (DoubleCoset.mk Γ K c.out) = f c.out := by rw [DoubleCoset.out_eq' c]
+    beta_reduce
     rw [h_c]
   have h_red : (fun x ↦ φ (DoubleCoset.mk Γ K (DoubleCoset.mk Γ L x).out)) =
       fun x ↦ φ (DoubleCoset.mk Γ K x) := funext fun x ↦ by rw [mk_out_of_le hLK]
@@ -971,7 +976,8 @@ local instance : Module ℚ V := .restrictScalars ℚ ℂ V
 /-- There is one double coset `{1} \ G / G`. -/
 instance : Unique (DoubleCoset.Quotient ({1} : Set G) (Set.univ : Set G)) where
   default := DoubleCoset.mk ⊥ ⊤ 1
-  uniq q := Quot.ind (fun a ↦ (DoubleCoset.eq (H := ⊥) (K := ⊤)).2
+  uniq q := Quot.ind (β := fun q ↦ q = DoubleCoset.mk ⊥ ⊤ 1) (fun a ↦
+    (DoubleCoset.eq (H := ⊥) (K := ⊤)).2
     ⟨1, one_mem _, a⁻¹, mem_top _, by group⟩) q
 
 /-! ### The averaging operator at a given level -/
@@ -1122,7 +1128,7 @@ lemma cosetIntegral_orbit_mul_right {M : Subgroup H} [M.Normal] (hM : ∀ m ∈ 
     fun g m ↦ by rw [← mul_assoc]; exact orbit_mul_of_fixes ρ H hM _ m
   have h_surj : Function.Surjective (MulAut.conj h⁻¹).toMonoidHom := (MulAut.conj h⁻¹).surjective
   have h_mem (g : H) : (MulAut.conj h⁻¹).toMonoidHom g ∈ M ↔ g ∈ M := by
-    change h⁻¹ * g * h⁻¹⁻¹ ∈ M
+    show h⁻¹ * g * h⁻¹⁻¹ ∈ M ↔ g ∈ M
     rw [inv_inv]
     refine ⟨fun hg ↦ ?_, fun hg ↦ ?_⟩
     · have h' := Subgroup.Normal.conj_mem ‹M.Normal› _ hg h
@@ -1243,7 +1249,7 @@ lemma map_compactMean (L : V →+ W) (h k : H) {F : H × H → W}
   rw [h_C, sum_const, card_univ, ← Nat.card_eq_fintype_card, ← index_eq_card] at h_int
   have h_rat : (M.index : ℂ)⁻¹ • cosetIntegral M (fun g : H ↦ ρ (g : G) x) =
       (M.index : ℚ)⁻¹ • cosetIntegral M (fun g : H ↦ ρ (g : G) x) := by
-    change _ = (algebraMap ℚ ℂ (M.index : ℚ)⁻¹) • _
+    change _ = ((algebraMap ℚ ℂ (M.index : ℚ)⁻¹ : ℂ) • (cosetIntegral M (fun g : H ↦ ρ (g : G) x) : V))
     rw [map_inv₀, map_natCast]
   have h_ne : (M.index : ℚ) ≠ 0 := Nat.cast_ne_zero.2 FiniteIndex.index_ne_zero
   rw [compactMean_eq_cosetMean M h_fix, cosetMean, h_rat, map_rat_smul, hC, h_int,
@@ -1407,7 +1413,8 @@ lemma classSum_le_card_mul {f : G → ℝ} {C : ℝ} (hC : 0 ≤ C) (hf : ∀ g 
           mul_le_mul_of_nonneg_left (hf _) (by positivity)
       _ ≤ 1 * C := mul_le_mul_of_nonneg_right h_w hC
       _ = C := one_mul C
-  rw [classSum_eq_sum, Nat.card_eq_fintype_card, ← card_univ, ← nsmul_eq_mul]
+  rw [classSum_eq_sum, Nat.card_eq_fintype_card (α := DoubleCosets Γ K), ← Finset.card_univ,
+    ← nsmul_eq_mul]
   exact sum_le_card_nsmul _ _ _ fun c _ ↦ h_term c
 
 /-- If `√(f g) ≤ M` for every `g`, the class sum of the real function `f` is at most the number of
