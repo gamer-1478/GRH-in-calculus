@@ -72,6 +72,7 @@ lemma norm_integral_cpow_smul_thetaSeries_le (hz : z.re = 2⁻¹) {r : ℝ} (hr 
   refine (norm_integral_le_integral_norm _).trans_eq (setIntegral_congr_fun measurableSet_Ioi ?_)
   intro u (hu : r < u)
   have hu0 : 0 < u := hr.trans_lt hu
+  beta_reduce
   rw [norm_smul, norm_cpow_eq_rpow_re_of_pos hu0]
   simp [hz, Real.rpow_neg_one, div_eq_inv_mul]
 
@@ -92,7 +93,8 @@ lemma norm_gaussianTheta_le_of_gt (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (hT : 0 < 
   have hu0 : 0 < u := (inv_pos.2 hT).trans hu
   have h1 : 1 ≤ T * u := by
     have := mul_lt_mul_of_pos_left hu hT
-    rwa [mul_inv_cancel₀ hT.ne'] at this |>.le
+    rw [mul_inv_cancel₀ hT.ne'] at this
+    exact this.le
   calc ‖gaussianTheta j c u‖ ≤ 3 * rexp (-u) / u := (summable_and_norm_gaussianTheta_le hc hu0).2
     _ ≤ 3 * T * rexp (-u) := by
       rw [div_le_iff₀ hu0]
@@ -134,7 +136,7 @@ lemma norm_mul_mollifier_sub_le (hT : 0 < T) (hz : z.re = 2) :
     sorry -- `mellin_thetaSeries_moebius`, split `Ioi 0 = Ioc 0 T⁻¹ ∪ Ioi T⁻¹`, bound `3 e^{-u} ≤ 3`
   calc _ = ‖gaussianMellin j z * χ.LFunction z *
         (mollifier j (χ ·) T z - gaussianMellin j z / χ.LFunction z)‖ := by
-        congr 1; field_simp; ring
+        congr 1; field_simp
     _ ≤ 3 * (3 / T) := by
         rw [norm_mul, norm_sub_rev]
         exact mul_le_mul h_prod h_head (norm_nonneg _) (by norm_num)
@@ -292,20 +294,19 @@ lemma norm_sum_jacobiSym_ordCompl_le (hδ : 0 < δ) {n : ℕ} (hn : n ≠ 0)
     ‖∑ v ∈ Finset.Ioc 0 X, (J(-v | ordCompl[2] n) : ℂ)‖ ≤
       2 * (1 + 2 / δ) * (n : ℝ) ^ (1 / 2 + δ / 2) := by
   have hn_pos : (0 : ℝ) < n := by positivity
-  have h_odd : Odd (ordCompl[2] n) := Nat.coprime_two_left.1 (Nat.coprime_ordCompl Nat.prime_two hn)
+  have h_odd : _root_.Odd (ordCompl[2] n) := Nat.coprime_two_left.1 (Nat.coprime_ordCompl Nat.prime_two hn)
   have h_log : 1 + Real.log n ≤ (1 + 2 / δ) * (n : ℝ) ^ (δ / 2) := by
     have h1 : 1 ≤ (n : ℝ) ^ (δ / 2) := Real.one_le_rpow (mod_cast hn.bot_lt) (half_pos hδ).le
     have h2 : Real.log n ≤ (n : ℝ) ^ (δ / 2) / (δ / 2) := Real.log_le_rpow_div hn_pos.le (half_pos hδ)
     exact (add_le_add h1 h2).trans_eq (by field_simp)
   refine (norm_sum_jacobiSym_le h_odd h_not_sq X).trans ?_
-  have hle : (ordCompl[2] n : ℝ) ≤ n := by exact_mod_cast Nat.ordCompl_le n 2
+  have hle : ((ordCompl[2] n : ℕ) : ℝ) ≤ n := by exact_mod_cast Nat.ordCompl_le n 2
   calc 2 * √(ordCompl[2] n : ℕ) * (1 + Real.log (ordCompl[2] n : ℕ))
       ≤ 2 * √n * (1 + Real.log n) := by
         have hpos : (0 : ℝ) < (ordCompl[2] n : ℕ) := by exact_mod_cast h_odd.pos
         gcongr
-        exact Real.log_le_log hpos hle
     _ ≤ 2 * √n * ((1 + 2 / δ) * (n : ℝ) ^ (δ / 2)) := by gcongr
-    _ = _ := by rw [Real.sqrt_eq_rpow, mul_assoc, ← mul_assoc (n ^ _ : ℝ), ← Real.rpow_add hn_pos]; ring_nf
+    _ = _ := by rw [Real.sqrt_eq_rpow, Real.rpow_add hn_pos]; ring
 
 /-! ### 3. The mean square over the twist parameter, through the Gram matrix -/
 
@@ -432,8 +433,8 @@ lemma exists_card_zero_quadTwist_le {δ : ℝ} (hδ : 0 < δ) (H : ℝ) {M : ℕ
   -- twisting by `(·/d)` with `d ≡ 3 (4)` flips the parity: pick `j` opposite to that of `ψ`
   have h_parity : ∃ j : Fin 2, ψ (-1) = -(-1) ^ j.val := by
     rcases ψ.even_or_odd with h | h
-    · exact ⟨1, by simp [h]⟩
-    · exact ⟨0, by simp [h]⟩
+    · exact ⟨1, by simp [show ψ (-1) = 1 from h]⟩
+    · exact ⟨0, by simp [show ψ (-1) = -1 from h]⟩
   obtain ⟨j, hj⟩ := h_parity
   obtain ⟨C, hC⟩ := sum_thetaTailIntegral_le j hδ
   refine ⟨C, ?_⟩
