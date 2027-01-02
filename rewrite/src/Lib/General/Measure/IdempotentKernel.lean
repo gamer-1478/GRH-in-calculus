@@ -22,7 +22,7 @@ lemma kernelMatrix_mul_self {G : Type*} [Group G] [Fintype G] {e : G → ℂ}
   ext x y
   rw [Matrix.mul_apply]
   unfold kernelMatrix
-  rw [← h (x⁻¹ * y), ← (Equiv.mulLeft x).sum_comp]
+  rw [← h (x⁻¹ * y), ← Fintype.sum_equiv (Equiv.mulLeft x) _ _ (fun _ ↦ rfl)]
   simp [mul_assoc]
 
 lemma kernelMatrix_isHermitian {G : Type*} [Group G] {e : G → ℂ} (h : ∀ g, e g⁻¹ = conj (e g)) :

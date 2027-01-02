@@ -99,7 +99,7 @@ lemma exists_eq_prod [hA : IsAbsIntegrallyClosed A] [Nontrivial A] :
       ∃ a : Fin n → A, P = ∏ i, (X - C (a i)) := by
   intro n
   induction n with
-  | zero => exact fun P hP h ↦ ⟨Fin.elim0, by simp [hP.natDegree_eq_zero.1 h]⟩
+  | zero => exact fun P hP h ↦ ⟨Fin.elim0, by simp [hP.natDegree_eq_zero.1 h, Fin.prod_univ_zero]⟩
   | succ n ih =>
     intro P hP h
     obtain ⟨b, hb⟩ := hA.exists_root P hP (by omega)

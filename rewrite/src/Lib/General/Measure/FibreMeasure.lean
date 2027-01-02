@@ -105,9 +105,9 @@ theorem of_coordinates [OpensMeasurableSpace X] [OpensMeasurableSpace B] [FirstC
   have hKm : Measurable K := hK.measurable
   have hψb : Measurable (ψ b) := hψ.of_uncurry_left
   have hwb : Measurable (w b) := hw.of_uncurry_left
-  rw [lintegral_map hKm hψb, lintegral_withDensity_eq_lintegral_mul _ hwb (hKm.comp hψb)]
-  show (fun t ↦ ∫⁻ p, w t p * K (ψ t p) ∂ρ) b ≤ C
-  refine le_of_setLIntegral_le (ν := ν) ?_ ?_
+  rw [lintegral_map hKm hψb, lintegral_withDensity_eq_lintegral_mul _ hwb
+    (g := fun a ↦ K (ψ b a)) (hKm.comp hψb)]
+  refine le_of_setLIntegral_le (ν := ν) (A := fun t ↦ ∫⁻ p, w t p * K (ψ t p) ∂ρ) ?_ ?_
   · refine lowerSemicontinuousAt_lintegral
       (fun t ↦ (hw.of_uncurry_left).mul (hKm.comp hψ.of_uncurry_left)) ?_
     filter_upwards [h_cont] with p hp
