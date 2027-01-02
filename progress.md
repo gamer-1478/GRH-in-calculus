@@ -1220,3 +1220,10 @@ Chunk status lives in `QUEUE.md`.
 - **New exports:** unchanged names and statements.
 - **Model:** `poisson_summation_gaussianMonomial` now comes from `New.GaussianSummation.hasSum_even` (`j = 0`) and `hasSum_odd` (`j = 1`, differentiating in the shift) instead of Mathlib's `evenKernel`/`oddKernel`. The file imports `Lib.General.Analysis.GaussianSummation`.
 - **Sorries:** 0. Compiled with Lean 4.35 on 2027-01-02.
+
+### T5: compile fixes in 16 files (the Lean chat)
+- **Files:** `Lib/Analytic/EntireLFunction`, `Lib/Cyclotomic/Voronoi`, `Lib/Adelic/QuotientMeasure/MovingTheQuotient`, `Lib/ClassField/Places/GaloisDefs`, `Lib/GaloisRep/BaseChange/Defs`, `Lib/Shimura/ComplexTheta/AppellHumbertData`, `Lib/Cohomology/Etale/Basic`, and, once those compiled and showed them, `Lib/Analytic/Landau`, `Lib/Analytic/QuadraticTwist`, `New/Reduction/Zeros/PrimeError`, `Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth`, `Lib/Analytic/PrimeNumberTheorem/Tauberian`, `Lib/ClassField/GaloisCohomology/ContinuousCocycles`, `Lib/GaloisRep/Hilbert90/TameActions`, `Lib/General/LinearAlgebra/IdempotentRadical`, `Lib/Shimura/ComplexTheta/DimensionFormula`.
+- **Statements:** unchanged in every file. No sorry added or removed.
+- **What changed:** Mathlib renames and changed lemma forms (`Equiv.sum_comp` for permutations, `ZMod.natCast_eq_zero_iff`, `Differentiable.mul_const` in place of `div_const`, `_root_` for names that became ambiguous), `beta_reduce` before rewrites, implicit arguments given where elaboration order changed, and a coercion in `Voronoi` that had put the first factors of a witness in `O` instead of `ℕ`.
+- **Two non-local changes:** in `Etale/Basic`, `AbFunctor` and `PointFunctor` are declared in `Type 2`; a functor category from `Type 1` objects into `Type 1` groups or sets cannot live in `Type 1`, so the old annotation could never compile. In `Tauberian`, the main theorem's proof needs `set_option maxHeartbeats 16000000` on that one theorem.
+- **Compiled:** all 16 with Lean 4.35 on 2027-01-02. Full build: 80 of 147 files compile; 6 newly shown files fail on their own errors (listed in DOES_NOT_COMPILE.md and QUEUE.md).

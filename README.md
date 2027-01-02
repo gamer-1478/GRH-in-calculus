@@ -43,7 +43,7 @@ As of 2 January 2027:
 - 146 of the 803 files have a rewritten version, plus one new concept file (GaussianSummation). The rest are waiting in [QUEUE.md](QUEUE.md).
 - Those files contain 251 `sorry`s, in 34 files.
 - 127 proofs in 49 files are still close to the original's and need a new argument. They are listed in [overlap/README.md](overlap/README.md).
-- At the last full check, 62 of the 147 files compiled in Lean, some of them with `sorry`s. They are listed in [COMPILES.md](COMPILES.md), and the rest in [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md).
+- At the last full check, 80 of the 147 files compiled in Lean, some of them with `sorry`s. They are listed in [COMPILES.md](COMPILES.md), and the rest in [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md).
 
 The plan has three stages:
 
