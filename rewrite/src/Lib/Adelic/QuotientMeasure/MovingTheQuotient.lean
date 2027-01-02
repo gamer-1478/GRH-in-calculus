@@ -59,7 +59,9 @@ lemma lintegral_weight_exchange (hT : ∀ l, MeasurePreserving (T l) P P)
     simp only [hT_inv, hg_inv]
   -- summing `b` along an orbit in the other direction still gives `1`
   have h_back (z : Y) : ∑' l, b (T l⁻¹ z) = 1 := by
-    rw [(Equiv.inv Λ).tsum_eq (f := fun l ↦ b (T l z))]
+    have h := (Equiv.inv Λ).tsum_eq (fun l ↦ b (T l z))
+    simp only [Equiv.inv_apply] at h
+    rw [h]
     exact hb_one z
   calc ∫⁻ y, b y * g y ∂P
       = ∫⁻ y, ∑' l, b y * a (T l y) * g y ∂P := by
