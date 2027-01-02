@@ -1,6 +1,6 @@
 # Gaps and interface changes
 
-Kept by the orchestrator; agents read it but do not edit it. Details for each file are in progress.md.
+Every chat updates it for its own files. Details for each file are in progress.md.
 
 ## Statements weaker than the original, or removed (must be recovered where a later file needs them)
 - **LevelAndTwists (C004):** finite places are degree-one only; `IsAutomorphic` is only a necessary condition.
@@ -26,7 +26,6 @@ Kept by the orchestrator; agents read it but do not edit it. Details for each fi
 
 ## Sorries that other files depend on (fill first)
 - **Lib/Analytic/QuadraticTwist (30) and Primes (7): skeletons.** `exists_entireL_quadTwist_ne_zero` (used by New/Reduction/Zeros/Criterion, so by `grh`) and `exists_prime_modEq_one_log_mem` (used by New/Reduction/Data/Existence) have the original statements, but most proof steps are missing. Zeros/Criterion has no sorry of its own and still rests on this.
-- Lib/Analytic/DirichletTheta (6), EntireLFunction (1), Landau (1): bookkeeping and Taylor regrouping.
 - Lib/General/Algebra/FittingIdealsAndLengths: `length_coker_eq_addVal_det`, `exists_matrix_addVal_det_le_length`.
 - New/Reduction/Data/Magnitudes and LevelAndTwists: the `sandwich_*` size bounds.
 - Lib/General/Geometry/LineBundles: `mem_range_algebraMap_of_tmul_eq`.

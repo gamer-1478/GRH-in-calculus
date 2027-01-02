@@ -1,6 +1,6 @@
 # Work queue
 
-Orchestrator-owned. Status: [ ] todo, [~] running, [x] done.
+Every chat updates the status of its own task. Status: [ ] todo, [~] running, [x] done.
 Definitions used by the most files come first, and files of one topic stay together.
 A chunk may start when every chunk after "needs" is [x]. "below n files" = how many files rest on it. `requeue.py` rebuilds the order; `check_needs.py` checks the "needs" lists, also through files that are already written.
 
@@ -8,7 +8,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 
 Claim one by marking it [~] and pushing that one-line commit to main. Take the first free one you can do.
 
-- [~] T1: repair the trackers (token comparison in overlap/analyse.py, overlap/README.md, GAPS.md, COMPILES.md, DOES_NOT_COMPILE.md, rule changes in AGENT_NOTES.md and BRIEF.md). One chat.
+- [x] T1: repair the trackers (token comparison in overlap/analyse.py, overlap/README.md, GAPS.md, COMPILES.md, DOES_NOT_COMPILE.md, rule changes in AGENT_NOTES.md and BRIEF.md). One chat.
 - [ ] T2: concept pilot, one Gaussian summation theorem, with a survey in CONCEPTS.md. One chat. Until it is done, nobody starts Q045, Q091, Q106 or Q154.
 - [ ] T3: redo the near-copied proofs; needs T1. One file per chat, claimed as "T3: <file>". Start with HolomorphicIntegrals, PrimeSums, Existence, DirichletTheta, OneSidedBound.
 - [ ] T4: fill the sorries other files rest on. One file per chat, claimed as "T4: <file>". Start with Lib/Analytic/QuadraticTwist, Lib/Analytic/Primes, then Lib/Cohomology/Etale/Basic.

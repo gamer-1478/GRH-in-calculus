@@ -40,9 +40,10 @@ The full list is in [DICTIONARY.md](DICTIONARY.md).
 
 As of 2 January 2027:
 
-- About 135 of the 803 files have a rewritten version. The rest are waiting in [QUEUE.md](QUEUE.md).
-- Those files contain about 250 `sorry`s.
-- At the last full check, 55 of 125 files compiled in Lean, some of them with `sorry`s. They are listed in [COMPILES.md](COMPILES.md), and the rest in [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md).
+- 141 of the 803 files have a rewritten version. The rest are waiting in [QUEUE.md](QUEUE.md).
+- Those files contain 251 `sorry`s, in 34 files.
+- 126 proofs in 47 files are still close to the original's and need a new argument. They are listed in [overlap/README.md](overlap/README.md).
+- At the last full check, 55 of the 125 files written by then compiled in Lean, some of them with `sorry`s. They are listed in [COMPILES.md](COMPILES.md), and the rest in [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md).
 
 The plan has three stages:
 
