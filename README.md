@@ -6,7 +6,7 @@ A rewrite of a Lean 4 proof of the Riemann Hypothesis and the Generalized Rieman
 2. **Vector geometry and linear algebra**: vectors, inner products, matrices, determinants as volumes, lattices.
 3. **Basic number theory**: primes, congruences, Dirichlet characters, counting.
 
-**Status: unfinished, and never compiled.** This repository does not yet prove anything by itself. See [Status](#status).
+**Status: unfinished, and only partly compiled.** This repository does not yet prove anything by itself. See [Status](#status).
 
 **Want to help?** You can donate some of your Claude, Codex or other AI usage by rewriting one chunk of files. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -38,15 +38,15 @@ The full list is in [DICTIONARY.md](DICTIONARY.md).
 
 ## Status
 
-As of 31 December 2026:
+As of 2 January 2027:
 
-- About 115 of the 803 files have a rewritten version. The rest are waiting in [QUEUE.md](QUEUE.md).
-- Those files contain about 270 `sorry`s.
-- Nothing in `rewrite/` has been compiled. Expect errors.
+- About 135 of the 803 files have a rewritten version. The rest are waiting in [QUEUE.md](QUEUE.md).
+- Those files contain about 250 `sorry`s.
+- At the last full check, 55 of 125 files compiled in Lean, some of them with `sorry`s. They are listed in [COMPILES.md](COMPILES.md), and the rest in [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md).
 
 The plan has three stages:
 
-1. Rewrite every file. Gaps are allowed if they are marked. **We are here.**
+1. Rewrite every file. Gaps are allowed if they are marked. **We are here**, and compile fixes have started alongside.
 2. Fill the `sorry`s, starting with the ones listed in [GAPS.md](GAPS.md).
 3. Make everything compile, and check which axioms it uses.
 

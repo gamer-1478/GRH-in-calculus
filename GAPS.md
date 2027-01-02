@@ -63,5 +63,7 @@ Kept by the orchestrator; agents read it but do not edit it. Details for each fi
 - `Lib/General/Algebra/LevelModulus`: `New.residueDatum` over ℚ_ℓ is now `New.padicResidueDatum`, with `isSchwartzBruhat_padicResidueDatum`. `residueDatum` means the adelic one in Lib/General/LinearAlgebra/BlockEmbeddings. The chunk with New/OneLift/FalseLifts/BottomOfTower also needs `isSchwartzBruhat_residueDatum` for the adelic one, which is **not stated anywhere yet**.
 - `check_names.py` lists such clashes; run it after each chunk.
 
-## To rename (waiting for pull request #4, which edits the same file)
-- `Lib/General/Algebra/CartanMap`: `New.DiscreteModule.IsShortExact` (for `MatRep`) clashes with the original's `New.DiscreteModule.IsShortExact` in Lib/ClassField/GaloisCohomology/ContinuousCocycles. Rename the CartanMap one to `New.MatRep.IsShortExact`, with its users.
+## Compile fixes (pull request #4)
+- COMPILES.md and DOES_NOT_COMPILE.md record what Lean accepts.
+- Small assumptions were added to make proofs go through. Later files must supply them: `[Countable I]` in `fourier_inversion` and `eq_zero_of_quotMean_mul_eq_zero` (Lib/General/Analysis/FourierTransforms), `[Nontrivial S]` in `isAdicComplete_of_free` (Lib/General/Algebra/AdicCompletion), `[T2Space X]` in `New.DiscreteSeries.integrable_of_compactSpace` (Lib/General/Groups/CongruenceSubgroups).
+- In Lib/General/Algebra/CartanMap the `MatRep` notions are now in the namespace `New.DiscreteModule.MatRep`, so `New.DiscreteModule.IsShortExact` means the one in ContinuousCocycles.
