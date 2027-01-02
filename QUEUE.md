@@ -14,11 +14,6 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/ClassField/Places/DecompositionCyclotomic.lean
 - src/Lib/ClassField/Places/ValuationSubrings.lean
 
-## [~] Q005: Lib/GaloisRep/BaseChange + Lib/GaloisRep/Hilbert90 (3 files, 1472 lines, below 595 files) — needs Q003 — running
-- src/Lib/GaloisRep/BaseChange/Defs.lean
-- src/Lib/GaloisRep/Hilbert90/TameActions.lean
-- src/Lib/GaloisRep/Hilbert90/UnitaryGroups.lean
-
 ## [ ] Q007: Lib/Adelic/Adeles + Lib/Adelic/Unitary + Lib/Adelic/Witt (3 files, 1990 lines, below 586 files) — needs Q004, Q005, Q006
 - src/Lib/Adelic/Adeles/IdeleModulus.lean
 - src/Lib/Adelic/Witt/WittTheorem.lean
@@ -1117,6 +1112,11 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q005: Lib/GaloisRep/BaseChange + Lib/GaloisRep/Hilbert90 (3 files, 1472 lines, below 595 files) — needs Q003
+- src/Lib/GaloisRep/BaseChange/Defs.lean
+- src/Lib/GaloisRep/Hilbert90/TameActions.lean
+- src/Lib/GaloisRep/Hilbert90/UnitaryGroups.lean
 
 ## [x] Q092: Lib/Cohomology + Lib/Cohomology/Etale + Lib/Cohomology/Hodge (4 files, 1815 lines, below 69 files) — needs Q010b
 - src/Lib/Cohomology/Hodge/CupProduct.lean

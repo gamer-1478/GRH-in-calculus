@@ -1072,3 +1072,45 @@ Chunk status lives in `QUEUE.md`.
 - **Literature:** Hatcher Thm 4D.1.
 - **Sorries:** 0.
 
+
+### src/Lib/ClassField/Places/Ideles.lean  (chunk Q004)
+- **Original exports:** `principalIdele`, `locIdele`, `finIdeleIncl`, `locFullIdele`, `ideleAt`, `idelesUnitOff`, `IsTotallyPositive`, divisor/class-group maps, `exists_sup_idelesUnitOff_eq_top`, `finiteIndex_idele_subgroup_of_isOpen`, `NonarchimedeanGroup (𝔸f K)ˣ` and lemmas
+- **New exports:** all same names and statements; `idelesUnitOff` is now the subgroup cut out by the coordinate condition (`mem_idelesUnitOff` is `Iff.rfl`); new `exists_congruence_subset`
+- **Model:** coordinate vectors; neighbourhoods of 1 = congruences mod N; divisor = exponent vector; finite index by signs × unit cosets × ideal classes
+- **Literature:** Cassels–Fröhlich ch. II, Neukirch VI §1 (memory)
+- **Sorries:** 0 (not compiled)
+
+### src/Lib/GaloisRep/BaseChange/Defs.lean  (chunk Q005)
+- **Original exports:** `twistedNorm` (+ `_succ`, `_succ'`, `_conj`, `_mem`, `map_twistedNorm`), `IsTameAtLevel`, `IsProfiniteRing`, `U.mapEnd`, `IsRootQuotient`, `IsNormRoot`, `IsMatchingPair`, `CocyclesSplit`, `below_comap`, `bijective_pow_of_ne_one_of_prime_finrank`, `baseChangeGf`, `galoisGf`.
+- **New exports:** same names and statements; none removed. New: `iterate_mul_map` (`(y ↦ δ·τy)^[p] x = twistedNorm τ p δ · τ^[p] x`).
+- **Model:** twisted norm = transfer matrix of the recursion x ↦ δ·τx; twisted conjugation = change of coordinate.
+- **Literature:** Serre, Local Fields Ch. X; Kottwitz, Duke Math. J. 49 (1982) (both from memory).
+- **Sorries:** 0 (not compiled). Definitions and their docstring statements are the original ones.
+
+### src/Lib/GaloisRep/Hilbert90/TameActions.lean  (chunk Q005)
+- **Original exports:** `IsTameAtLevel.*` accessors, `map_prod_range_eq_self_of_periodic`/`fixed_sum`, `iterate_mul_apply`, `isTameAtLevel_gal`, `isTameAtLevel_one`, `IsTameAtLevel.of_sq_eq_one_of_isUnit_sub`, `isFixedPt_prod_range_pow_apply`, `isProfiniteRing_intAdeles`, `IsProfiniteRing.{of_retract,of_addEquiv_pi,eqLocus,exists_algHom_semiconj,finite_quotient_natCast}`, `IsTameAtLevel.of_semiconj`, `span_natCast_le_comap`, `quotientNatMap`, `isTameAtLevel_quotientNatMap`, `IsTameAtLevel.{exists_algHom_semiconj_quotientNatMap,exists_smul_mem_span_fixedPoints,exists_fixed_separating,exists_fixed_det_notMem,exists_fixed_eq_one_add_smul,hilbert90_gl_of_isArtinianRing,hilbert90_gl,hilbert90_unit,exists_norm_of_finite,exists_prod_range_pow_apply_eq}`.
+- **New exports:** all the above with the same statements; none removed or renamed. New: `iterate_map_smul_semilinear`, `apply_sum_range_iterate`, `natCast_dvd_map`, `IsProfiniteRing.exists_limit` (limit ring hom `(ℕ → R) →+* R`), `exists_linearIndependent_of_span_eq_top`, `IsTameAtLevel.exists_sum_mul_pow_apply` (dual coordinates modulo a prime), `smul_eq_sum_average`, `IsTameAtLevel.exists_fixed_norm`, `exists_eq_one_add_smul_iff`.
+- **Model:** Dedekind independence of σ^i modulo a prime gives `∑ⱼ bⱼ σ^i(aⱼ) = r δ_{i0}`; vectors are recovered from orbit averages; Artinian case by gluing with fixed norms (CRT), one maximal ideal at a time; profinite case by limits of solutions modulo N!; finite norm theorem by counting.
+- **Literature:** Serre, Local Fields Ch. X (seen in search results only); Dedekind–Artin independence; Chase–Harrison–Rosenberg, Mem. AMS 52 (1965) (from memory).
+- **Sorries:** 0 (not compiled).
+
+### src/Lib/ClassField/GaloisCohomology/ContinuousCocycles.lean  (chunk Q004)
+- **Original exports:** `Z1`, `Z2`, `B2`, `H2`, `coboundaryMap`, `pairMapZ1`, `pairMapH2`, `actionRep`, `charRep`, `QZ` (+`mk`, `fracRep`, `carry`), `QZChar`, `cyclicClass`, local CFT definitions (`IsUniformiser`, `fixedFieldOf`, `cyclotomicCharMod`, `ordRat`, `classOfInvariant`, `IsLocalArtin`, `localArtin`, `placeOver`), `DiscreteModule` and its operations, counting lemmas
+- **New exports:** all same names and statements; `QZ.carry` is now `if 1 ≤ fracRep a + fracRep b then 1 else 0` (new `QZ.carry_eq_floor`)
+- **Model:** cocycles as functions; `ℚ/ℤ` = [0,1) with carry; counting fibres
+- **Literature:** Serre, Local Fields XIV (memory)
+- **Sorries:** 0 (not compiled)
+
+### src/Lib/GaloisRep/Hilbert90/UnitaryGroups.lean  (chunk Q005)
+- **Original exports:** `exists_adjoinRoot_map_comp`, `IsTwistedRoot`, `exists_isTwistedRoot_of_charpoly_eq`, `exists_fixed_orthonormal_frame`, `unitary_hilbert90_at_level`, `adeleMap_gal_pow`, `exists_dvd_dvd_mul_adeleMap_eq`, `hilbert90_finite_idele`.
+- **New exports:** same names and statements; none removed or renamed.
+- **Model:** polynomials in a matrix (universal ring O[X]/Q) for square roots and frames; finite adeles handled place by place with the idempotent of `{w | |b_w| ≤ |a_w|}`; σ^i on adeles by density of L.
+- **Literature:** Jacobowitz, Amer. J. Math. 84 (1962); Scholze, JAMS 2013 Lemma 2.2; Serre, Local Fields Ch. X (all from memory).
+- **Sorries:** 0 (not compiled).
+
+### src/Lib/ClassField/Places/ProfiniteGalois.lean  (chunk Q004)
+- **Original exports:** instances `IsAlgClosure K Ω`, `IsProGalois Gal(Ω/K)`, closed/open subgroup instances; `Ω.fieldEmb`, `isLocallyConstant_smul`, `isClosed_setOf_smul`, `continuous_of_equivariant_emb`, `toAlgAut_surjective`, `DiscreteUnits.ofBase_bijective`, restriction lemmas, Galois correspondence
+- **New exports:** all same names and statements; new `exists_finset_smul_eq_subset`
+- **Model:** permutations of roots; finite test sets; orbit polynomial + primitive element + compactness
+- **Literature:** Artin, Galois Theory (memory)
+- **Sorries:** 0 (not compiled)
