@@ -53,6 +53,8 @@ lemma New.exists_fundDomain_prod {I V W : Type*} [NormedAddCommGroup V] [NormedS
       (j (lift z)).1 = ∑ i, (z i : ℝ) • b i := by
     rw [← h_emb]
     simp [lift, b, map_sum, map_zsmul, Int.cast_smul_eq_zsmul, fractionalIdealLatticeBasis_apply]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← zsmul_eq_mul, map_zsmul]
   -- translating by `lift z` adds `z` to the coordinates
   have h_coord (z : Module.Free.ChooseBasisIndex ℤ J → ℤ) (v : V)
       (i : Module.Free.ChooseBasisIndex ℤ J) :
@@ -134,7 +136,7 @@ lemma fourierChar_trace_eq_of_sub_mem {x : 𝔸f E} {a b : E} (ha : x - algebraM
   have h_int : IsIntegral ℤ (a - b) := by
     rw [← algebraMap_mem_Ô]
     change algebraMap E (𝔸f E) (a - b) ∈ Ô E
-    rw [map_sub, ← sub_sub_sub_cancel_left (algebraMap E (𝔸f E) a) (algebraMap E (𝔸f E) b) x]
+    rw [map_sub, ← sub_sub_sub_cancel_left (algebraMap E (𝔸f E) b) (algebraMap E (𝔸f E) a) x]
     exact sub_mem hb ha
   conv_lhs => rw [← add_sub_cancel b a, map_add, Rat.cast_add, AddChar.map_add_eq_mul,
     fourierChar_trace_eq_one E h_int, mul_one]
@@ -356,8 +358,8 @@ lemma HasFundDomain.finite_setOf_mem [BorelSpace B] (h : HasFundDomain f C) {K :
   have h_vol (a : I) : volume (T a) = 1 := by
     rw [measure_preimage_add]
     exact hD_vol
-  intro h_inf
-  obtain ⟨N, hN⟩ := ENNReal.exists_nat_gt (hK.add hC).measure_lt_top.ne (μ := volume (K + C))
+  by_contra h_inf
+  obtain ⟨N, hN⟩ := ENNReal.exists_nat_gt ((hK.add hC).measure_lt_top (μ := volume)).ne
   obtain ⟨S, hS, h_card⟩ := Set.Infinite.exists_subset_card_eq h_inf N
   have h_le : (N : ENNReal) ≤ volume (K + C) :=
     calc (N : ENNReal) = ∑ a ∈ S, volume (T a) := by simp [h_vol, h_card]
