@@ -190,7 +190,7 @@ lemma openLocus.map {S : Set (MvPolynomial σ k)} {v : σ → A} (h : openLocus 
   have := congrArg (Ideal.map φ.toRingHom) h
   rw [Ideal.map_top, Ideal.map_span, Set.image_image] at this
   unfold openLocus
-  convert this using 3
+  convert this using 2
   exact Set.image_congr fun p _ ↦ (DFunLike.congr_fun (comp_aeval v φ) p).symm
 
 /-- The ideal along which two affine points coincide. -/
@@ -500,7 +500,7 @@ chart. -/
 theorem HasAtlas.exists_isCharting [DecidableEq (MvPolynomial (Fin n) k)]
     {F : AffSys k (Fin n)} (h : HasAtlas d F) :
     ∃ U : Finset (MvPolynomial (Fin n) k),
-      Ideal.span ((F.eqns : Set _) ∪ (U : Set _)) = ⊤ ∧
+      Ideal.span ((F.eqns : Set (MvPolynomial (Fin n) k)) ∪ (U : Set (MvPolynomial (Fin n) k))) = ⊤ ∧
       ∀ P : Finset (MvPolynomial (Fin n) k) → Prop, IsClosedUnionClass P → P ∅ →
         (∀ g ∈ Submonoid.closure (U : Set (MvPolynomial (Fin n) k)), P {g}) → P U := by
   obtain ⟨N, a, ha⟩ := h
