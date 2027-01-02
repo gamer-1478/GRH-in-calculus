@@ -83,7 +83,7 @@ Files with 35% or more identical lines. No redo needed.
 | New/Reduction/Data/AdmissibleData | 47% | **Statements.** Mostly the definition of the data and its derived numbers, whose names must stay. |
 | Lib/Adelic/Unitary/Defs | 45% | **Statements**: mostly definitions that 660 later files use. |
 | Lib/General/Groups/CongruenceSubgroups | 42% | **Statements** and instance declarations. |
-| Lib/Base | 40% | Not looked at yet. |
+| Lib/Base | 40% | **Statements.** One small lemma; its proof is new. |
 | Lib/GLn/SchurModule/Basic | 40% | **Statements**: definitions and lemma statements kept so that 387 later files still fit. The two flagged items are definitions. |
 | Lib/GLn/SchurModule/TensorModel | 40% | **Statements**; no proof is the original's. |
 | Lib/Adelic/Adeles/AdditiveCharacter | 38% | **Statements**; a few forced one-line steps. |
