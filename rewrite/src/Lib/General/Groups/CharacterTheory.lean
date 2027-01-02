@@ -266,11 +266,12 @@ lemma IsChar.exists_finMean_eq_natCast (hχ : IsChar χ) : ∃ m : ℕ, finMean 
     change P * P = P
     rw [hP, smul_mul_assoc, mul_smul_comm, hsq, inv_smul_smul₀ h0]
   refine ⟨Module.finrank ℂ (LinearMap.range (toLinAlgEquiv' P)), ?_⟩
-  rw [← idem.isProj_range.trace]
+  rw [← (LinearMap.IsIdempotentElem.isProj_range _ idem).trace]
   change _ = LinearMap.trace ℂ (Fin n → ℂ) (toLin' P)
   rw [trace_toLin'_eq, hP, trace_smul, trace_sum, finMean_eq, div_eq_inv_mul, smul_eq_mul]
   simp only [hρ]
 
+open scoped ComplexOrder in
 /-- Averaging `(ρ g)ᴴ (ρ g)` gives an invariant inner product, so `χ (g⁻¹) = conj (χ g)`. -/
 lemma IsChar.apply_inv (hχ : IsChar χ) (g : G) : χ g⁻¹ = conj (χ g) := by
   classical
@@ -585,7 +586,11 @@ lemma sum_dim_mul_trace (a : ℂ[G]) :
     refine sum_congr rfl fun i _ ↦ ?_
     have entry (r s : Fin (d i)) :
         LinearMap.toMatrix b b (LinearMap.mulLeft ℂ a) ⟨i, (r, s)⟩ ⟨i, (r, s)⟩ = e a i r r := by
-      simp [b, LinearMap.toMatrix_apply, Pi.basis_apply, Pi.basis_repr, Matrix.stdBasis_eq_single]
+      have hrepr (M : Matrix (Fin (d i)) (Fin (d i)) ℂ) :
+          (Matrix.stdBasis ℂ (Fin (d i)) (Fin (d i))).repr M (r, s) = M r s := by
+        simp [Matrix.stdBasis]
+      simp [b, LinearMap.toMatrix_apply, Pi.basis_apply, Pi.basis_repr, Matrix.stdBasis_eq_single,
+        hrepr]
     simp only [diag_apply, Fintype.sum_prod_type, entry, sum_const, card_univ, Fintype.card_fin,
       nsmul_eq_mul, Matrix.trace, ← mul_sum]
   have hgroup : LinearMap.trace ℂ ℂ[G] (LinearMap.mulLeft ℂ a) = Nat.card G * a.coeff 1 := by
@@ -833,7 +838,8 @@ lemma IsChar.asAlgebraHom_groupAlgElem_eq_zero {χ : H → ℂ} (hχ : IsChar χ
     exact Fintype.sum_equiv (Equiv.mulLeft a) _ _ fun g ↦ (map_mul K a g).symm
   -- its average is idempotent with trace zero, hence zero
   have hSsq : S * S = (Fintype.card G : ℂ) • S := by
-    conv_lhs => rw [hS, sum_mul]
+    have h1 : S * S = ∑ a, K a * S := by rw [← sum_mul, ← hS]
+    rw [h1]
     simp only [absorb, sum_const, card_univ, Nat.cast_smul_eq_nsmul]
   have htr : S.trace = 0 := by
     rw [finMean_eq, div_eq_zero_iff] at h_mean
@@ -847,7 +853,7 @@ lemma IsChar.asAlgebraHom_groupAlgElem_eq_zero {χ : H → ℂ} (hχ : IsChar χ
       change P * P = P
       rw [hP, smul_mul_assoc, mul_smul_comm, hSsq, inv_smul_smul₀ h0]
     have hP0 : toLinAlgEquiv' P = 0 := by
-      refine idem.eq_zero_of_trace_eq_zero ?_
+      refine LinearMap.IsIdempotentElem.eq_zero_of_trace_eq_zero idem ?_
       change LinearMap.trace ℂ _ (toLin' P) = 0
       rw [trace_toLin'_eq, hP, trace_smul, htr, smul_zero]
     have : P = 0 := toLinAlgEquiv'.injective (by rw [hP0, map_zero])
@@ -886,7 +892,7 @@ lemma IsChar.asAlgebraHom_groupAlgElem_eq_zero_iff (h : IsChar χ) :
     rw [classInner, finMean_eq, div_eq_zero_iff]
     exact Or.inl this
   · have := h.star.asAlgebraHom_groupAlgElem_eq_zero (ρ := ρ) (.id G) 1 h_zero
-    simpa only [MonoidHom.id_apply, mul_one] using this
+    simpa only [MonoidHom.id_apply, mul_one, Function.comp_def] using this
 
 end IrreducibleCharacters
 
@@ -934,7 +940,7 @@ lemma New.IsCentralProj.exists_character_eq_and_finrank_le_card (h : IsCentralPr
       refine LinearMap.ext fun x ↦ Subtype.ext ?_
       change single g 1 * (x : ℂ[G]) = single g 1 * P x
       rw [fix x x.2]
-    rw [hres, trace_restrict_of_forall_mem W _ (maps g),
+    rw [hres, trace_restrict_eq_of_forall_mem W _ (maps g),
       trace_eq_matrix_trace ℂ (MonoidAlgebra.basis G ℂ), Matrix.trace]
     have entry (s : G) : toMatrix (MonoidAlgebra.basis G ℂ) (MonoidAlgebra.basis G ℂ)
         (mulLeft ℂ (single g (1 : ℂ)) ∘ₗ P) s s = e.coeff g⁻¹ := by
