@@ -268,7 +268,9 @@ lemma jet_eq_sum :
 /-- The pairing of the monomial `a * X ^ α` with `F` is `a * α! * F.coeff α`. -/
 lemma jet_monomial :
     jet R (monomial α a) F = a * (α.prod fun (_k : σ) (j : ℕ) ↦ ↑j !) * F.coeff α := by
-  change Finsupp.sum (Finsupp.single α a) _ = _
+  change (monomial α a : MvPolynomial σ R).coeff.sum (fun d b ↦
+    b * (d.prod fun (_k : σ) (j : ℕ) ↦ ((j ! : ℕ) : R)) * MvPowerSeries.coeff d F) = _
+  rw [show (monomial α a : MvPolynomial σ R).coeff = Finsupp.single α a from rfl]
   exact Finsupp.sum_single_index (by simp)
 
 /-- For the pairing `jet R f F = f(∂) F (0)`, multiplication of `f` by `X i` is adjoint to the
@@ -385,9 +387,11 @@ lemma sum_weylGram_smul_eq_weylKernel_of_exists {Φ : Type} [Fintype Φ] [Decida
     Function.invFun_eq ⟨fun i ↦ ∑ j, G i j • nablaBasis ℤ n κ j,
       by rw [Fintype.linearCombination_apply]; exact hG⟩
   have h_w (i : WeylIndexFamily n κ) : w i = ∑ j, G i j • nablaBasis ℤ n κ j := by
-    refine congrFun (h_indep.fintypeLinearCombination_injective (h_solve.trans ?_)) i
-    rw [Fintype.linearCombination_apply]
-    exact hG.symm
+    have h2 : GL.nablaCombination κ (fun i ↦ ∑ j, G i j • nablaBasis ℤ n κ j) =
+        weylKernel n κ X := by
+      rw [Fintype.linearCombination_apply]
+      exact hG
+    exact congrFun (h_indep.fintypeLinearCombination_injective (h_solve.trans h2.symm)) i
   have h_row (i : WeylIndexFamily n κ) :
       ∑ j, weylGram n κ i j • nablaBasis ℤ n κ j = w i := by
     have h := Function.invFun_eq (f := GL.nablaCombination (R := ℤ) (n := n) κ) (b := w i)
@@ -423,38 +427,38 @@ def linSubst : MvPolynomial σ R →ₐ[R] MvPolynomial m R := aeval fun s ↦ �
 
 /-! ### Chain rule and adjoints of linear substitutions -/
 
-/-- If the chain rule `∂_b (φ g) = ∑_t w_t φ (∂_{e t} g)` holds for every variable `g`, it holds
+/-- If the chain rule `∂_b (phi g) = ∑_t w_t phi (∂_{e t} g)` holds for every variable `g`, it holds
 for every polynomial `g`: both sides obey the Leibniz rule. -/
 private lemma chain_rule_of_X {α β ι R : Type} [CommRing R] [Fintype ι]
-    (φ : MvPolynomial α R →ₐ[R] MvPolynomial β R) (b : β) (e : ι → α) (w : ι → R)
-    (h_X : ∀ a : α, pderiv b (φ (X a)) = ∑ t, w t • φ (pderiv (e t) (X a)))
+    (phi : MvPolynomial α R →ₐ[R] MvPolynomial β R) (b : β) (e : ι → α) (w : ι → R)
+    (h_X : ∀ a : α, pderiv b (phi (X a)) = ∑ t, w t • phi (pderiv (e t) (X a)))
     (g : MvPolynomial α R) :
-    pderiv b (φ g) = ∑ t, w t • φ (pderiv (e t) g) := by
+    pderiv b (phi g) = ∑ t, w t • phi (pderiv (e t) g) := by
   induction g using MvPolynomial.induction_on with
   | C r =>
-    have h : φ (C r) = C r := φ.commutes r
+    have h : phi (C r) = C r := phi.commutes r
     simp [h]
   | add p q hp hq => simp only [map_add, hp, hq, smul_add, Finset.sum_add_distrib]
   | mul_X p a hp =>
     simp only [map_mul, pderiv_mul, map_add, smul_add, Finset.sum_add_distrib, hp, h_X,
       Finset.sum_mul, Finset.mul_sum, smul_mul_assoc, mul_smul_comm]
 
-/-- Adjointness for the Fock form. Let `φ` and `ψ` be substitutions whose matrices are transposes
-of one another: `ψ (X b) = ∑_t w_t X (e t)` and `∂_b φ = ∑_t w_t φ ∂_{e t}`. If `φ` keeps
-constant terms zero then `⟨f, φ g⟩ = ⟨ψ f, g⟩`. -/
+/-- Adjointness for the Fock form. Let `phi` and `ψ` be substitutions whose matrices are transposes
+of one another: `ψ (X b) = ∑_t w_t X (e t)` and `∂_b phi = ∑_t w_t phi ∂_{e t}`. If `phi` keeps
+constant terms zero then `⟨f, phi g⟩ = ⟨ψ f, g⟩`. -/
 private lemma fockPairing_adjoint {α β R : Type} [CommRing R] {ι : β → Type} [∀ b, Fintype (ι b)]
-    (φ : MvPolynomial α R →ₐ[R] MvPolynomial β R) (ψ : MvPolynomial β R →ₐ[R] MvPolynomial α R)
+    (phi : MvPolynomial α R →ₐ[R] MvPolynomial β R) (ψ : MvPolynomial β R →ₐ[R] MvPolynomial α R)
     (e : ∀ b, ι b → α) (w : ∀ b, ι b → R)
-    (h_const : ∀ a : α, constantCoeff (φ (X a)) = 0)
+    (h_const : ∀ a : α, constantCoeff (phi (X a)) = 0)
     (h_ψ : ∀ b : β, ψ (X b) = ∑ t, w b t • X (e b t))
-    (h_X : ∀ (b : β) (a : α), pderiv b (φ (X a)) = ∑ t, w b t • φ (pderiv (e b t) (X a)))
+    (h_X : ∀ (b : β) (a : α), pderiv b (phi (X a)) = ∑ t, w b t • phi (pderiv (e b t) (X a)))
     (f : MvPolynomial β R) :
-    ∀ g : MvPolynomial α R, fockPairing R f (φ g) = fockPairing R (ψ f) g := by
-  have h_cc : ∀ g : MvPolynomial α R, constantCoeff (φ g) = constantCoeff g := by
+    ∀ g : MvPolynomial α R, fockPairing R f (phi g) = fockPairing R (ψ f) g := by
+  have h_cc : ∀ g : MvPolynomial α R, constantCoeff (phi g) = constantCoeff g := by
     intro g
     induction g using MvPolynomial.induction_on with
     | C r =>
-      have h : φ (C r) = C r := φ.commutes r
+      have h : phi (C r) = C r := phi.commutes r
       simp [h]
     | add p q hp hq => simp only [map_add, hp, hq]
     | mul_X p a hp => simp only [map_mul, h_const, constantCoeff_X, mul_zero]
@@ -468,7 +472,7 @@ private lemma fockPairing_adjoint {α β R : Type} [CommRing R] {ι : β → Typ
     rw [map_add, map_add, map_add, LinearMap.add_apply, LinearMap.add_apply, hp, hq]
   | mul_X p b hp =>
     intro g
-    rw [fockPairing_mul_X, chain_rule_of_X φ b (e b) (w b) (h_X b), map_mul, h_ψ, Finset.mul_sum,
+    rw [fockPairing_mul_X, chain_rule_of_X phi b (e b) (w b) (h_X b), map_mul, h_ψ, Finset.mul_sum,
       map_sum, map_sum, LinearMap.sum_apply]
     refine Finset.sum_congr rfl fun t _ ↦ ?_
     rw [map_smul, hp, mul_smul_comm, map_smul, LinearMap.smul_apply, fockPairing_mul_X]
@@ -487,7 +491,10 @@ private lemma pderiv_linSubst_X {σ m R : Type} [CommRing R] [Fintype m] [Fintyp
     [DecidableEq σ] (z : Matrix m σ R) (i : m) (s : σ) :
     pderiv i (linSubst z (X s)) = ∑ a : σ, z i a • linSubst z (pderiv a (X s)) := by
   classical
-  simp [linSubst_X, pderiv_X_eq_ite, apply_ite (linSubst z)]
+  rw [linSubst_X, map_sum]
+  simp only [map_smul, Derivation.map_smul, pderiv_X_eq_ite, smul_ite, smul_zero,
+    apply_ite (linSubst z), map_one,
+    map_zero, Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_univ, if_true]
 
 /-- The chain rule for a linear substitution: the derivative of `p(zᵀx)` in `x_i` is
 `Σ_a z_{ia} (∂p/∂x_a)(zᵀx)`. -/
@@ -516,7 +523,8 @@ omit [DecidableEq σ] in
 lemma linSubst_eq_bind₁ : linSubst A = bind₁ Aᵀ.toMvPolynomial := by
   refine algHom_ext fun s ↦ ?_
   rw [linSubst_X, bind₁_X_right, Matrix.toMvPolynomial]
-  exact Finset.sum_congr rfl fun t _ ↦ by rw [transpose_apply, smul_X_eq_monomial]
+  exact Finset.sum_congr rfl fun t _ ↦ by
+    rw [transpose_apply, smul_eq_C_mul, X, C_mul_monomial, mul_one]
 
 @[simp]
 lemma linSubst_one : linSubst 1 f = f := by
@@ -559,11 +567,14 @@ lemma Monomials.isHomogeneous_linSubst : (linSubst A (monomial α 1)).IsHomogene
   have h_deg : ∑ s : σ, 1 * α.1 s = a := by
     simp only [one_mul]
     exact (Finset.mem_finsuppAntidiag.mp α.property).1
-  rw [h_prod, ← h_deg]
-  refine IsHomogeneous.prod _ _ _ fun s _ ↦ IsHomogeneous.pow ?_ _
-  refine IsHomogeneous.sum _ _ _ fun t _ ↦ ?_
-  rw [smul_eq_C_mul]
-  exact isHomogeneous_C_mul_X _ _
+  rw [h_prod]
+  have key : (∏ s : σ, (∑ t : σ, A t s • (X t : MvPolynomial σ R)) ^ α.1 s).IsHomogeneous
+      (∑ s : σ, 1 * α.1 s) := by
+    refine IsHomogeneous.prod _ _ _ fun s _ ↦ IsHomogeneous.pow ?_ _
+    refine IsHomogeneous.sum _ _ _ fun t _ ↦ ?_
+    rw [smul_eq_C_mul]
+    exact isHomogeneous_C_mul_X _ _
+  rwa [h_deg] at key
 
 /-- A polynomial `f`, homogeneous of degree `a`, is the sum of its terms over the exponents of
 degree `a`. -/
@@ -623,7 +634,7 @@ lemma symPowMatrix_map : symPowMatrix a (A.map ψ) = (symPowMatrix a A).map ψ :
   ext β α
   have h : linSubst (A.map ψ) (monomial α.1 1) =
       MvPolynomial.map ψ (linSubst A (monomial α.1 1)) := by
-    rw [map_linSubst, map_monomial, map_one]
+    rw [map_linSubst, map_monomial, ψ.map_one]
   change (linSubst (A.map ψ) (monomial α.1 1)).coeff β.1 =
     ψ ((linSubst A (monomial α.1 1)).coeff β.1)
   rw [h, coeff_map]
@@ -642,7 +653,7 @@ namespace New
 
 variable {σ : Type} {Φ m : Type} {R S : Type}
   {l : Φ × ℕ →₀ ℕ} [CommRing R] [CommRing S]
-  {c : m → Φ} (φ : R →+* S) (p q : MvPolynomial σ R) {n n' : Φ → Type _}
+  {c : m → Φ} (phi : R →+* S) (p q : MvPolynomial σ R) {n n' : Φ → Type _}
   {n'' : Φ → Type} [∀ τ : Φ, Fintype (n τ)] [∀ τ : Φ, Fintype (n' τ)]
   (z : ∀ τ : Φ, Matrix (n' τ) (n τ) R) {f : MatrixPoly m R}
 
@@ -699,7 +710,7 @@ lemma minor_mem_nabla {h : ℕ} {τ : Φ} {I : Fin h → m} (hI : ∀ s : Fin h,
       fun (x : Φ × ℕ) (k : ℕ) ↦ b (x.fst, x.snd, x.snd) ^ k) = ∏ i ∈ range h, b (τ, i, i) := by
     rw [← Finsupp.prod_finsetSum_index (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _)]
     exact prod_congr rfl fun i _ ↦ by
-      rw [Finsupp.prod_single_index (pow_zero _), pow_one]
+      rw [Finsupp.prod_single_index (by simp), pow_one]
   rw [h_eval, h_eval, h_mul, det_mul, h_U, h_weight, mul_comm]
 
 omit [∀ τ : Φ, Fintype (n' τ)] in
@@ -713,7 +724,8 @@ lemma rowSubst_mem_nabla {f : MatrixPoly ((τ : Φ) × n' τ) R} (hf : f ∈ nab
   have h_eval (y' : ((τ : Φ) × n τ) × ℕ → S) : aeval y' (rowSubst z f) = aeval (act y') f := by
     have h : (aeval y').comp (rowSubst z) = aeval (act y') :=
       algHom_ext fun x ↦ by
-        simp only [AlgHom.comp_apply, rowSubst, aeval_X, map_sum, map_smul, Algebra.smul_def, act]
+        simp only [AlgHom.comp_apply, rowSubst, aeval_X, map_sum, map_smul, Algebra.smul_def, act,
+          map_mul, AlgHom.commutes]
     exact DFunLike.congr_fun h f
   have h_act : act (borelMul fst b y) = borelMul fst b (act y) := by
     funext x
@@ -724,6 +736,7 @@ lemma rowSubst_mem_nabla {f : MatrixPoly ((τ : Φ) × n' τ) R} (hf : f ∈ nab
 
 /-! ### Substitution and the Fock pairing -/
 
+omit [∀ τ : Φ, Fintype (n' τ)] in
 private lemma rowSubst_X (w : ∀ τ : Φ, Matrix (n' τ) (n τ) R) (τ : Φ) (b : n' τ) (k : ℕ) :
     rowSubst w (X (⟨τ, b⟩, k)) = ∑ a : n τ, w τ b a • X (⟨τ, a⟩, k) :=
   aeval_X _ _
@@ -734,9 +747,10 @@ lemma rowSubst_rowSubst (z' : (τ : Φ) → Matrix (n'' τ) (n' τ) R)
     rowSubst z (rowSubst (n' := n'') z' f) = rowSubst (fun τ : Φ ↦ z' τ * z τ) f := by
   have h : (rowSubst z).comp (rowSubst (n' := n'') z') = rowSubst fun τ : Φ ↦ z' τ * z τ := by
     refine algHom_ext fun ⟨⟨τ, b⟩, k⟩ ↦ ?_
-    simp only [AlgHom.comp_apply, rowSubst_X, map_sum, map_smul, smul_sum, smul_smul,
-      Matrix.mul_apply, sum_smul]
-    exact sum_comm
+    rw [AlgHom.comp_apply, rowSubst_X z', rowSubst_X (fun τ : Φ ↦ z' τ * z τ), map_sum]
+    simp only [map_smul, rowSubst_X z, Finset.smul_sum, smul_smul, Matrix.mul_apply,
+      Finset.sum_smul]
+    rw [Finset.sum_comm]
   exact DFunLike.congr_fun h f
 
 @[simp]
@@ -767,8 +781,8 @@ lemma fockPairing_comm : fockPairing R p q = fockPairing R q p := by
   exact sum_congr rfl fun d _ ↦ by ring
 
 lemma map_jet (F : MvPowerSeries σ R) :
-    φ (jet R p F) = jet S (MvPolynomial.map φ p) (MvPowerSeries.map φ F) := by
-  rw [jet_eq_sum, jet_eq_sum, map_sum, sum_subset (support_map_subset φ p)]
+    phi (jet R p F) = jet S (MvPolynomial.map phi p) (MvPowerSeries.map phi F) := by
+  rw [jet_eq_sum, jet_eq_sum, map_sum, sum_subset (support_map_subset phi p)]
   · exact sum_congr rfl fun d _ ↦ by
       simp only [map_mul, coeff_map, MvPowerSeries.coeff_map, map_finsuppProd, map_natCast]
   · intro d _ hd
@@ -776,8 +790,8 @@ lemma map_jet (F : MvPowerSeries σ R) :
 
 /-- The Fock pairing commutes with a change of coefficients. -/
 lemma map_fockPairing :
-    φ (fockPairing R p q) = fockPairing S (MvPolynomial.map φ p) (MvPolynomial.map φ q) := by
-  have h_coe : MvPowerSeries.map φ (q : MvPowerSeries σ R) = MvPolynomial.map φ q := by
+    phi (fockPairing R p q) = fockPairing S (MvPolynomial.map phi p) (MvPolynomial.map phi q) := by
+  have h_coe : MvPowerSeries.map phi (q : MvPowerSeries σ R) = MvPolynomial.map phi q := by
     ext d
     rw [MvPowerSeries.coeff_map, MvPolynomial.coeff_coe, MvPolynomial.coeff_coe, coeff_map]
   have h {T : Type} [CommRing T] (f g : MvPolynomial σ T) :
@@ -864,23 +878,23 @@ lemma diagramWeight_add : diagramWeight N (κ + κ') = diagramWeight N κ + diag
   rfl
 
 private lemma map_minor {m : Type} {h : ℕ} (I : Fin h → m) :
-    MvPolynomial.map φ (minor R I) = minor S I := by
+    MvPolynomial.map phi (minor R I) = minor S I := by
   rw [minor, minor, RingHom.map_det]
   congr 1
   ext a b
-  exact map_X _ _
+  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.of_apply, MvPolynomial.map_X]
 
 @[simp]
 lemma map_nablaBasis [∀ τ : Φ, DecidableEq (n τ)] (i : WeylIndexFamily n κ) :
-    MvPolynomial.map φ (nablaBasis R n κ i) = nablaBasis S n κ i := by
+    MvPolynomial.map phi (nablaBasis R n κ i) = nablaBasis S n κ i := by
   simp only [nablaBasis, tableauPoly, map_prod, map_minor]
 
 @[simp]
-lemma map_highestPoly : MvPolynomial.map φ (highestPoly R κ N) = highestPoly S κ N := by
+lemma map_highestPoly : MvPolynomial.map phi (highestPoly R κ N) = highestPoly S κ N := by
   simp only [highestPoly, tableauPoly, map_prod, map_minor]
 
 @[simp]
-lemma map_detPow (e : Φ → ℕ) : MvPolynomial.map φ (detPow R n e) = detPow S n e := by
+lemma map_detPow (e : Φ → ℕ) : MvPolynomial.map phi (detPow R n e) = detPow S n e := by
   simp only [detPow, map_prod, map_pow, map_minor]
 
 @[simp]
