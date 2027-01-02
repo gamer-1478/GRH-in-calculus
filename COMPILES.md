@@ -3,7 +3,7 @@
 Files in `rewrite/src` that Lean 4.35 with the pinned Mathlib accepted in a real `lake build`, with the date of the check
 and the sorry count at that time. A file goes here only after its module built (its `.olean` was written).
 
-Last full check: 2027-01-02. 47 of 125 files compile. See [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md) for the rest.
+Last full check: 2027-01-02. 54 of 125 files compile. See [DOES_NOT_COMPILE.md](DOES_NOT_COMPILE.md) for the rest.
 
 | File | Checked on | Sorries |
 |---|---|---|
@@ -14,7 +14,7 @@ Last full check: 2027-01-02. 47 of 125 files compile. See [DOES_NOT_COMPILE.md](
 | `Lib/Adelic/QuotientMeasure/Basic.lean` | 2027-01-02 | 0 |
 | `Lib/Adelic/QuotientMeasure/IwasawaUnfolding.lean` | 2027-01-02 | 0 |
 | `Lib/Adelic/QuotientMeasure/UnfoldingInStages.lean` | 2027-01-02 | 0 |
-| `Lib/Analytic/DirichletTheta.lean` | 2027-01-02 | 1 |
+| `Lib/Adelic/Unitary/Defs.lean` | 2027-01-02 | 0 |
 | `Lib/Analytic/PolyaVinogradov.lean` | 2027-01-02 | 0 |
 | `Lib/Analytic/ZeroSymmetry.lean` | 2027-01-02 | 0 |
 | `Lib/Base.lean` | 2027-01-02 | 0 |
@@ -33,10 +33,13 @@ Last full check: 2027-01-02. 47 of 125 files compile. See [DOES_NOT_COMPILE.md](
 | `Lib/General/Analysis/FourierTransforms.lean` | 2027-01-02 | 1 |
 | `Lib/General/Analysis/GaussianIntegral.lean` | 2027-01-02 | 0 |
 | `Lib/General/Analysis/HolomorphicIntegrals.lean` | 2027-01-02 | 1 |
+| `Lib/General/Analysis/PackingAndSobolev.lean` | 2027-01-02 | 0 |
 | `Lib/General/Combinatorics.lean` | 2027-01-02 | 0 |
 | `Lib/General/Geometry/DenseComplexPoints.lean` | 2027-01-02 | 2 |
 | `Lib/General/Geometry/EtaleCharts.lean` | 2027-01-02 | 1 |
+| `Lib/General/Geometry/GeometricPoints.lean` | 2027-01-02 | 1 |
 | `Lib/General/Geometry/LineBundles.lean` | 2027-01-02 | 1 |
+| `Lib/General/Geometry/PointsOfProperSchemes.lean` | 2027-01-02 | 0 |
 | `Lib/General/Geometry/ProjectiveSpace.lean` | 2027-01-02 | 2 |
 | `Lib/General/Geometry/SerreTheorem.lean` | 2027-01-02 | 1 |
 | `Lib/General/Groups/BesselGroups.lean` | 2027-01-02 | 0 |
@@ -46,11 +49,15 @@ Last full check: 2027-01-02. 47 of 125 files compile. See [DOES_NOT_COMPILE.md](
 | `Lib/General/LinearAlgebra/HermitianMatrices.lean` | 2027-01-02 | 0 |
 | `Lib/General/LinearAlgebra/IntegralLattices.lean` | 2027-01-02 | 0 |
 | `Lib/General/Measure/FibreMeasure.lean` | 2027-01-02 | 0 |
+| `Lib/General/Measure/HaarModulus.lean` | 2027-01-02 | 0 |
 | `Lib/General/Measure/HaarNormalisation.lean` | 2027-01-02 | 0 |
 | `Lib/General/Measure/IdempotentKernel.lean` | 2027-01-02 | 0 |
 | `Lib/General/Measure/IntegralOperators.lean` | 2027-01-02 | 0 |
+| `Lib/General/NumberTheory/EmbeddingsAndDifferent.lean` | 2027-01-02 | 0 |
 | `Lib/General/NumberTheory/FrobeniusOrbits.lean` | 2027-01-02 | 0 |
 | `Lib/General/Topology.lean` | 2027-01-02 | 0 |
 | `Lib/Speed.lean` | 2027-01-02 | 0 |
+| `Lib/Weil/Construction/HeisenbergModel.lean` | 2027-01-02 | 2 |
 | `Lib/Weil/DualPair/Kronecker.lean` | 2027-01-02 | 0 |
+| `New/Spanning/MainTerm/SieveSystem.lean` | 2027-01-02 | 0 |
 | `Statements.lean` | 2027-01-02 | 0 |
