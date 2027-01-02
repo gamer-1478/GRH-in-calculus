@@ -690,6 +690,7 @@ lemma isUnit_natCast_finAdele {d : ℕ} (hd : d ≠ 0) : IsUnit (d : 𝔸f E) :=
   have h_E : IsUnit (d : E) := (Nat.cast_ne_zero.2 hd).isUnit
   simpa only [map_natCast] using h_E.map (algebraMap E (𝔸f E))
 
+set_option synthInstance.maxHeartbeats 400000 in
 /-- Every neighbourhood of `0` contains `N · Ô E` for some `N ≠ 0`: a congruence condition of high
 enough order at finitely many places. -/
 lemma exists_natCast_mul_mem_of_mem_nhds {U : Set (𝔸f E)} (hU : U ∈ 𝓝 0) :
@@ -760,11 +761,14 @@ lemma exists_natCast_smul_mem_of_isCompact {M : Type*} [AddCommMonoid M] [Module
 /-- Finitely many finite adeles are carried into Ô E by one nonzero natural number. -/
 lemma exists_forall_mul_mem_Ô {ι : Sort*} [Finite ι] (x : ι → 𝔸f E) :
     ∃ N : ℕ, N ≠ 0 ∧ ∀ i : ι, (N : 𝔸f E) * x i ∈ Ô E := by
-  have h_nhds : ∀ᶠ a : 𝔸f E in 𝓝 0, ∀ i, a * x i ∈ Ô E :=
-    Filter.eventually_all.2 fun i ↦
-      (isOpen_Ô.preimage (continuous_mul_const (x i))).mem_nhds (by simp)
+  have h_nhds : ∀ᶠ a : 𝔸f E in 𝓝 0, ∀ i, a * x i ∈ Ô E := by
+    refine Filter.eventually_all.2 fun i ↦ ?_
+    have h0 : (0 : 𝔸f E) * x i ∈ Ô E := by rw [zero_mul]; exact zero_mem _
+    exact (isOpen_Ô.preimage (continuous_mul_const (x i))).mem_nhds h0
   obtain ⟨N, hN, h⟩ := exists_natCast_mul_mem_of_mem_nhds h_nhds
-  exact ⟨N, hN, fun i ↦ by simpa using h 1 (one_mem _) i⟩
+  refine ⟨N, hN, fun i ↦ ?_⟩
+  have h1 := h 1 (one_mem _) i
+  rwa [mul_one] at h1
 
 /-- Every finite adele `y₀` has a neighbourhood `U` such that `(x - x') / c` is integral for any two
 elements `x`, `x'` of `E` whose images lie in `U`. -/
@@ -773,9 +777,12 @@ lemma exists_mem_nhds_isIntegral_sub_div {E : Type*} [Field E] [NumberField E] (
     ∃ U ∈ nhds y₀, ∀ x x' : E, algebraMap E (𝔸f E) x ∈ U → algebraMap E (𝔸f E) x' ∈ U →
       IsIntegral ℤ ((x - x') / c) := by
   obtain ⟨u, hu⟩ := isUnit_natCast_finAdele (E := E) hc
-  refine ⟨{y | ↑u⁻¹ * (y - y₀) ∈ Ô E},
-    (isOpen_Ô.preimage (by fun_prop : Continuous fun y : 𝔸f E ↦ ↑u⁻¹ * (y - y₀))).mem_nhds
-      (by simp), fun x x' hx hx' ↦ ?_⟩
+  have hcont : Continuous fun y : 𝔸f E ↦ (↑u⁻¹ : 𝔸f E) * (y - y₀) :=
+    continuous_const.mul (continuous_id.sub continuous_const)
+  have hmem : y₀ ∈ (fun y : 𝔸f E ↦ (↑u⁻¹ : 𝔸f E) * (y - y₀)) ⁻¹' (Ô E : Set (𝔸f E)) := by
+    simp only [Set.mem_preimage, sub_self, mul_zero]
+    exact zero_mem _
+  refine ⟨_, (isOpen_Ô.preimage hcont).mem_nhds hmem, fun x x' hx hx' ↦ ?_⟩
   refine algebraMap_mem_Ô.1 ?_
   have h_eq : algebraMap E (𝔸f E) ((x - x') / c) =
       ↑u⁻¹ * (algebraMap E (𝔸f E) x - y₀) - ↑u⁻¹ * (algebraMap E (𝔸f E) x' - y₀) := by
@@ -1232,7 +1239,7 @@ lemma q_star : (star w).q = w.q := by
 /-- Complex conjugation carries the idempotent of a set of places to that of its conjugate. -/
 lemma star_idem (S : Set (FinPlace E)) : star (idem S : 𝔸f E) = idem (star ⁻¹' S) := by
   refine RestrictedProduct.ext _ _ fun w ↦ ?_
-  rw [finAdele_star_apply]
+  change conjLoc (star_star w) ((idem S : 𝔸f E) (star w)) = (idem (star ⁻¹' S) : 𝔸f E) w
   by_cases hw : star w ∈ S
   · rw [idem_of_mem hw, idem_of_mem (show w ∈ star ⁻¹' S from hw), map_one]
   · rw [idem_of_notMem hw, idem_of_notMem (show w ∉ star ⁻¹' S from hw), map_zero]
@@ -1260,7 +1267,7 @@ coordinates of an integral adele of `L` become integral after multiplication by 
 
 section AdeleBaseChange
 
-open Algebra Module Basis IsTopologicalAddGroup
+open Algebra Module Basis IsTopologicalAddGroup NumberField
 
 namespace New
 
