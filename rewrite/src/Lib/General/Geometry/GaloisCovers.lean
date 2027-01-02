@@ -21,8 +21,9 @@ namespace New
 cardinality of the field. -/
 lemma card_eq_card_transcendenceBasis {K F : Type} [CommRing K] [Countable K] [Field F]
     [IsAlgClosed F] [Algebra K F] (hF : ℵ₀ < #F) {s : Set F}
-    (hs : IsTranscendenceBasis K ((↑) : s → F)) : #F = #s :=
-  IsAlgClosed.cardinal_eq_cardinal_transcendence_basis_of_aleph0_lt _ hs mk_le_aleph0 hF
+    (hs : IsTranscendenceBasis K ((↑) : s → F)) : #F = #s := by
+  haveI := (algebraMap K F).domain_nontrivial
+  simpa using IsAlgClosed.cardinal_eq_cardinal_transcendence_basis_of_aleph0_lt _ hs mk_le_aleph0 hF
 
 lemma aleph0_lt_mk_complex : ℵ₀ < #ℂ := by
   rw [mk_complex]; exact aleph0_lt_continuum
@@ -117,11 +118,13 @@ lemma exists_primitiveRoot_pow_eq {M N : ℕ} [NeZero N] (h : M ∣ N) {ω : ℂ
   obtain ⟨u, hu⟩ := ZMod.unitsMap_surjective h (ZMod.unitOfCoprime a ha)
   set b := (u : ZMod N).val
   have hb : b ≡ a [MOD M] := by
-    rw [← ZMod.natCast_eq_natCast]
+    rw [← ZMod.natCast_eq_natCast_iff]
     have := congrArg (fun x : (ZMod M)ˣ ↦ (x : ZMod M)) hu
     simpa [ZMod.unitsMap_def, b, ZMod.natCast_val] using this
   refine ⟨ζ₀ ^ b, hζ.pow_of_coprime _ (ZMod.val_coe_unit_coprime u), ?_⟩
-  rw [← pow_mul, mul_comm, pow_mul, pow_eq_pow_iff_modEq, ← hω₀.eq_orderOf]
+  rw [← pow_mul, mul_comm, pow_mul,
+    (isOfFinOrder_iff_pow_eq_one.2 ⟨M, NeZero.pos M, hω₀.pow_eq_one⟩).pow_eq_pow_iff_modEq,
+    ← hω₀.eq_orderOf]
   exact hb
 
 /-- The units of `F̄_p` embed into `ℂˣ`. -/
@@ -178,7 +181,7 @@ lemma analyticOnNhd_aeval_comp {U : Set P} (φ : P → σ → ℂ)
   induction p using MvPolynomial.induction_on with
   | C a => simpa only [aeval_C] using analyticOnNhd_const
   | add p q hp hq => simpa only [map_add] using! hp.fun_add hq
-  | mul_X p j hp => simpa only [map_mul, aeval_X] using! hp.fun_mul (hφ j)
+  | mul_X p j hp => simpa only [map_mul, aeval_X] using! hp.mul (hφ j)
 
 /-- **A generic parameter.** Over a countable ground ring, some point of the family satisfies only
 those polynomial equations that hold on the whole connected family: each other equation removes a
@@ -286,7 +289,7 @@ theorem exists_galoisCoordinates
   let δ : G → B := ∏ g : {g : G // g ≠ 1}, F g.1 g.2
   have hδ : δ ∈ Submodule.span B (Set.range ev) := by
     rw [← hM]
-    exact prod_mem fun g _ ↦ hF _ _
+    exact M.prod_mem fun g _ ↦ hF _ _
   have hval (h : G) : δ h = if h = 1 then 1 else 0 := by
     simp only [δ, Finset.prod_apply]
     split_ifs with hh
@@ -341,7 +344,8 @@ theorem exists_apply_eq_of_apply_eq {L : Type*} [Field L] (φ ψ : B →+* L)
   have hexp : (ψ : B → L) = ∑ g : G, (∑ i, ψ (x i) * φ (g • y i)) • (χ g : B → L) := by
     funext b
     conv_lhs => rw [h.eq_sum_orbitSum b]
-    simp only [map_sum, map_mul, ← hinv, orbitSum, smul_mul', Finset.sum_apply, Pi.smul_apply,
+    simp only [map_sum, map_mul, ← hinv]
+    simp only [map_sum, map_mul, orbitSum, smul_mul', Finset.sum_apply, Pi.smul_apply,
       smul_eq_mul, Finset.sum_mul, Finset.mul_sum, mul_assoc]
     rw [Finset.sum_comm]
     rfl
