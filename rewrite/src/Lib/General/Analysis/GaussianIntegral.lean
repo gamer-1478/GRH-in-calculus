@@ -64,7 +64,7 @@ lemma l2_opNorm_single [DecidableEq m] {i : m} {j : n} {c : ℂ} : ‖single i j
     · subst hk; simp [single_mulVec]
     · simp [single_mulVec, hk]
   change ‖(WithLp.toLp 2 (single i j c *ᵥ WithLp.ofLp x) : EuclideanSpace ℂ m)‖ ≤ _
-  rw [h, EuclideanSpace.norm_single, norm_mul]
+  rw [h, PiLp.norm_single, norm_mul]
   exact mul_le_mul_of_nonneg_left (PiLp.norm_apply_le x j) (norm_nonneg _)
 
 /-- A matrix that lengthens no vector less than `1` has volume factor at least `1`. -/
@@ -82,6 +82,7 @@ lemma one_le_norm_det_of_expanding {M : Matrix n n ℂ}
       exact congrArg Complex.re h1
     have hMe : star (M *ᵥ e) ⬝ᵥ (M *ᵥ e) = star e ⬝ᵥ ((Mᴴ * M) *ᵥ e) := by
       rw [← mulVec_mulVec, star_mulVec, dotProduct_mulVec]
+      simp only [dotProduct_mulVec]
     have h2 := h e
     rw [hMe, hH.mulVec_eigenvectorBasis, dotProduct_smul, Complex.smul_re, he] at h2
     simpa using h2
@@ -90,7 +91,7 @@ lemma one_le_norm_det_of_expanding {M : Matrix n n ℂ}
     push_cast
     rfl
   have h1 : 1 ≤ ∏ i, hH.eigenvalues i := by
-    simpa using Finset.prod_le_prod (s := Finset.univ) (f := fun _ : n ↦ (1 : ℝ))
+    simpa using Finset.prod_le_prod₀ (s := Finset.univ) (f := fun _ : n ↦ (1 : ℝ))
       (fun _ _ ↦ zero_le_one) fun i _ ↦ heig i
   have h2 : ‖M.det‖ ^ 2 = ∏ i, hH.eigenvalues i := by
     have h3 : ((‖M.det‖ ^ 2 : ℝ) : ℂ) = ((∏ i, hH.eigenvalues i : ℝ) : ℂ) := by
@@ -128,7 +129,8 @@ lemma ostrowski_taussky {Θ H : Matrix n n ℂ} (hH : H.PosSemidef)
     have h2 := h_sub.re_dotProduct_nonneg y
     have h3 : (star y ⬝ᵥ (Θᴴ *ᵥ y)).re = (star y ⬝ᵥ (Θ *ᵥ y)).re := by
       have : star y ⬝ᵥ (Θᴴ *ᵥ y) = star (star y ⬝ᵥ (Θ *ᵥ y)) := by
-        rw [star_dotProduct, star_star, star_mulVec, ← dotProduct_mulVec]
+        symm
+        rw [star_dotProduct, star_mulVec, star_star, ← dotProduct_mulVec]
       rw [this, Complex.star_def, Complex.conj_re]
     rw [sub_mulVec, add_mulVec, dotProduct_sub, dotProduct_add, hHy] at h2
     have h4 : (star x ⬝ᵥ x).re ≤ (star x ⬝ᵥ (M *ᵥ x)).re := by
@@ -266,14 +268,14 @@ lemma exists_eq_conjTranspose_mul_diagonal_mul [DecidableEq ι] (hA : A.IsAccret
     exact Unitary.mul_star_self_of_mem hL.eigenvectorUnitary.2
   have hUU' : Uᴴ * U = 1 := mul_eq_one_comm.1 hUU
   have hspec : U * diagonal (ofReal ∘ hL.eigenvalues) * Uᴴ = Cᴴ * K * C := by
-    rw [← star_eq_conjTranspose]
+    rw [← star_eq_conjTranspose U]
     simpa [hU] using hL.spectral_theorem.symm
   let d : ι → ℂ := fun i ↦ 1 + I * hL.eigenvalues i
   have hd : diagonal d = 1 + I • diagonal (ofReal ∘ hL.eigenvalues) := by
     rw [← diagonal_one, ← diagonal_smul, diagonal_add]
     rfl
   have hP : IsUnit (Uᴴ * (B : Matrix ι ι ℂ)) :=
-    IsUnit.mul (isUnit_of_right_inverse hUU') B.isUnit
+    IsUnit.mul (IsUnit.of_mul_eq_one _ hUU') B.isUnit
   refine ⟨hP.unit, d, ?_, fun i ↦ by simp [d]⟩
   have hmid : U * diagonal d * Uᴴ = 1 + I • (Cᴴ * K * C) := by
     rw [hd, Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, hUU, Matrix.mul_smul,
@@ -319,7 +321,7 @@ lemma integral_cexp_neg_star_mul {d : ℂ} (hd : 0 < d.re) (a : ℂ) :
     rw [← exp_add, ← exp_zero]
     congr 1
     field_simp
-    linear_combination (d * a) ^ 2 * I_sq
+    linear_combination (d * a ^ 2) * I_sq
   have hsqrt : ((Real.pi : ℂ) / d) ^ (1 / 2 : ℂ) * ((Real.pi : ℂ) / d) ^ (1 / 2 : ℂ)
       = Real.pi / d := by
     rw [← cpow_add _ _ (div_ne_zero (ofReal_ne_zero.2 Real.pi_ne_zero) hd0), add_halves,
@@ -354,8 +356,6 @@ lemma integral_gauss [DecidableEq ι] (hA : A.IsAccretive) (a : ι → ℂ) :
       integral_map (by fun_prop) (Continuous.aestronglyMeasurable (by fun_prop))
     rw [← h1, map_mulVec_addHaar_eq_smul hP, integral_smul_measure, h_prod, ENNReal.toReal_inv,
       ENNReal.toReal_ofReal (sq_nonneg _), Complex.real_smul]
-    push_cast
-    rfl
   rw [integral_congr_ae (.of_forall h_form), normalizedVolume, integral_smul_nnreal_measure, hmap,
     h_det]
   rw [NNReal.smul_def, Complex.real_smul]
