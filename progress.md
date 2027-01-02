@@ -1187,3 +1187,24 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** θ explicit; identities by Liouville; spanning by distinct vanishing orders against the dimension m.
 - **Literature:** Silverman AEC VI; Wikipedia, Weierstrass elliptic function.
 - **Sorries:** 0 (not compiled).
+
+### src/Lib/ClassField/Places/LocalFields.lean  (chunk Q009)
+- **Original exports:** `IsLocalGalois.{frobenius_spec, exists_isFrob, denseRange_frob_pow_mul_inertia, isIntegral_valRingBelow, exists_isUniformiser, ordRat_eq_zero, isLocalExtension, of_finite, isLocalExtension_fixedFieldOf, exists_ordRat_eq_intCast}`, `IsUniformiser.*`, `dvd_iff_valuationVia_le`, `isUniformiser_iff_irreducible`, `Cohomology.exists_val_eq_pow_index`, `valuation_residueCard_lt_one`, `IsRamificationData`, `IsLocalExtension`, `exists_openNormalSubgroup_apply_eq`, `existsUnique_unramified_char`.
+- **New exports:** the same names and statements; private helpers renamed/removed.
+- **Model:** orbit polynomials; Frobenius from a primitive element of a finite residue field plus compactness; e·f=n by counting O'/πO' twice.
+- **Literature:** Serre, Local Fields Ch. I-II; Wikipedia "Weil group".
+- **Sorries:** 0. Not compiled.
+
+### src/Lib/ClassField/GaloisCohomology/ShapiroCorestriction.lean  (chunk Q009)
+- **Original exports:** `QZChar.{comap, comap_val_apply, comap_apply, exists_ker_eq_of_isCyclic}`, `DiscreteModule.{funModule_apply_one, shapiroZ1, shapiroH2, corestrictH0, exists_coset_section, shapiro_H0, shapiro_H1, shapiroH2_injective, index_smul_eq_sum_const, mapH2_sum_eq_index_smul, cyclicClass_corestrictH0, index_smul_eq_zero_of_resH2, resH2_cyclicClass_eq_zero_of_nsmul_eq, resH2_cyclicClass_eq_zero, HoldsCorestrictions, resH2_subgroupOf_eq_zero_symm, mem_of_prime_step}`.
+- **New exports:** the same, plus `DiscreteModule.sum_funModule_apply`.
+- **Model:** functions on the finite coset set Γ/U; explicit cochains from coset representatives.
+- **Literature:** Neukirch-Schmidt-Wingberg I.5-I.6 (from memory).
+- **Sorries:** 0. Not compiled.
+
+### src/Lib/ClassField/GaloisCohomology/KummerCyclicClasses.lean  (chunk Q009)
+- **Original exports:** `DiscreteUnits.{ext, ofNeZero, val_ofNeZero, val_unitsRep, val_ofBase, exists_nsmul}`, `unitsModule`, instances (finite Hom, divisible, topology on `A →+ B`), `pairingAnnihilator`, `index_ker_flip_dvd`, `card_pairingAnnihilator_mul_card`, `DiscreteModule.{cartierDual, evalCup}`, `cupProduct`, `cupProduct_flip`, `Period.mem_span_fixed`, `isGalois_fixedFieldOf`, `mk_eq_neg_cyclicClass_ofZModCocycle`, `hilbert90_unitsRep`, `exists_kummer_cocycle`, `IsProGalois.of_fixingSubgroup_eq`, `exists_carry_eq_one_sub_ite`, `QZChar.{exists_eq_cyclicClass_of_resH2_eq_zero, exists_corestrictH0_eq_of_cyclicClass_eq_zero, cyclicClass_spec}`, `corestrictH0_ofBase_eq_norm`, `cyclicClass_eq_zero_iff_norm`.
+- **New exports:** the same public names and statements; private `hilbert90_funModule` removed.
+- **Model:** explicit cochains: traces over cosets; three normalisations of a 2-cocycle, then a primitive summed along a generator of Γ/ker χ.
+- **Literature:** Serre, Local Fields VIII, X, XIV (from memory); ar5iv math/0410536 (search result).
+- **Sorries:** 0. Not compiled.

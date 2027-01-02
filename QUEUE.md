@@ -17,11 +17,6 @@ Claim one by marking it [~] and pushing that one-line commit to main. Take the f
 
 # To do and running
 
-## [~] Q009: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (3 files, 1849 lines, below 508 files) — needs Q002, Q004 — running
-- src/Lib/ClassField/Places/LocalFields.lean
-- src/Lib/ClassField/GaloisCohomology/ShapiroCorestriction.lean
-- src/Lib/ClassField/GaloisCohomology/KummerCyclicClasses.lean
-
 ## [ ] Q011: Lib/Adelic/Unitary (4 files, 1367 lines, below 474 files) — needs Q007
 - src/Lib/Adelic/Unitary/GramMatrix.lean
 - src/Lib/Adelic/Unitary/CongruenceLevels.lean
@@ -1330,3 +1325,8 @@ Claim one by marking it [~] and pushing that one-line commit to main. Take the f
 ## [x] Q014: Lib/CM/Sigma (2 files, 1911 lines, below 463 files) — needs Q004, Q008
 - src/Lib/CM/Sigma/Basic.lean
 - src/Lib/CM/Sigma/ThetaSections.lean
+
+## [x] Q009: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (3 files, 1849 lines, below 508 files) — needs Q002, Q004
+- src/Lib/ClassField/Places/LocalFields.lean
+- src/Lib/ClassField/GaloisCohomology/ShapiroCorestriction.lean
+- src/Lib/ClassField/GaloisCohomology/KummerCyclicClasses.lean

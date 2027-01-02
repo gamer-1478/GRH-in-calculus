@@ -43,7 +43,7 @@ another file) cannot compile until its chunk is written.
 - `New/UpperBound/Seesaw/SeesawIdentity.lean`
 - `New/UpperBound/Size/ArchimedeanSize.lean`
 
-## Blocked or not built (82)
+## Blocked or not built (85)
 
 | File | Sorries | Status | Blocked by |
 |---|---|---|---|
@@ -129,3 +129,6 @@ another file) cannot compile until its chunk is written.
 | `Lib/Shimura/ComplexTheta/DimensionFormula.lean` | 0 | not built | written or merged after the last full check |
 | `Lib/CM/Sigma/Basic.lean` | 0 | not built | written or merged after the last full check |
 | `Lib/CM/Sigma/ThetaSections.lean` | 0 | not built | written or merged after the last full check |
+| `Lib/ClassField/Places/LocalFields.lean` | 0 | not built | written or merged after the last full check |
+| `Lib/ClassField/GaloisCohomology/ShapiroCorestriction.lean` | 0 | not built | written or merged after the last full check |
+| `Lib/ClassField/GaloisCohomology/KummerCyclicClasses.lean` | 0 | not built | written or merged after the last full check |
