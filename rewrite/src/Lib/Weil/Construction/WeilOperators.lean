@@ -55,9 +55,9 @@ lemma sigmaFinite_of_vacuum : SigmaFinite μ := by
   · refine Set.eq_univ_of_forall fun y ↦ ?_
     obtain ⟨d, hdD, hd⟩ := hD_dense.exists_mem_open
       (hU_open.preimage (continuous_const.sub continuous_id : Continuous fun d : W ↦ y - d))
-      ⟨y, by simpa only [Set.mem_preimage, id_eq, sub_self] using hU_zero⟩
+      ⟨y, by simpa only [Set.mem_preimage, Pi.sub_apply, id_eq, sub_self] using hU_zero⟩
     refine ⟨_, ⟨d, hdD, rfl⟩, ?_⟩
-    simpa only [Set.mem_preimage, neg_add_eq_sub, id_eq] using hd
+    simpa only [Set.mem_preimage, Pi.sub_apply, neg_add_eq_sub, id_eq] using hd
 
 /-! ### The operators -/
 
@@ -381,7 +381,9 @@ lemma continuous_weilRep [FirstCountableTopology G] :
   have hF : Continuous F := by
     -- uniformly Lipschitz in the vector, continuous in `g` by dominated convergence
     refine continuous_prod_of_continuous_lipschitzWith' F ‖he.vacElem‖₊
-      (fun g ↦ lipschitzWith_of_opNorm_le (norm_integrated_flip_le he.vacElem _)) fun u ↦ ?_
+      (fun g ↦ (ContinuousLinearMap.opNorm_le_iff_lipschitzWith
+        (f := (heisenbergRep.moveBy A g).integrated.flip vacElem)).1
+          (norm_integrated_flip_le he.vacElem _)) fun u ↦ ?_
     change Continuous fun g : G ↦ ∫ y : W, u y • heisenbergOp (g • y) (vacElem : Model H) ∂μ
     refine continuous_of_dominated (bound := fun y ↦ ‖u y‖ * ‖(vacElem : Model H)‖)
       (fun g ↦ (Continuous.aestronglyMeasurable ?_))
@@ -390,8 +392,9 @@ lemma continuous_weilRep [FirstCountableTopology G] :
     · exact (continuous u).smul (heisenbergRep.cont.comp
         ((continuous_const_smul g).prodMk continuous_const))
     · rw [norm_smul, heisenbergRep.norm_map]
-    · exact continuous_const.smul (heisenbergRep.cont.comp
-        ((continuous_id.smul continuous_const).prodMk continuous_const))
+    · have hc : Continuous fun g : G ↦ g • y := by fun_prop
+      exact (he.heisenbergRep.cont.comp
+        (hc.prodMk (continuous_const (y := (he.vacElem : Model H))))).const_smul (u y)
   exact (A.continuous_delta.comp continuous_fst).smul hF
 
 attribute [irreducible] weilRep
@@ -538,7 +541,7 @@ lemma IsVacuum.wiener_bound [LocallyCompactSpace W] [LocallyCompactSpace W₁]
   -- a point lies in at most `N` of the sets `φ i + K`
   have h_overlap (y : W₁) : {i : I | y ∈ (· - φ i) ⁻¹' K}.encard ≤ N := by
     obtain h_empty | ⟨j, hj⟩ := {i : I | y ∈ (· - φ i) ⁻¹' K}.eq_empty_or_nonempty
-    · simp [h_empty]
+    · rw [h_empty]; simp
     have h_mem (i : I) (hi : y - φ i ∈ K) : φ (i - j) ∈ B :=
       ⟨(y - φ i, y - φ j), ⟨hi, hj⟩, by
         change -(y - φ i) + (y - φ j) = φ (i - j)
@@ -629,7 +632,8 @@ lemma OrthogonalSum.isVacuum [LocallyCompactSpace W₁] [LocallyCompactSpace W�
     ring
   calc _ = ∫ z : W₁ × W₂, _ ∂μ₁.prod μ₂ := S.equiv.isClosedEmbedding.integral_map _
     _ = (e₁ y.1 * e₁ x.1) * (e₂ y.2 * e₂ x.2) := by
-        rw [integral_congr_ae (.of_forall h_point), integral_prod_mul
+        refine (integral_congr_ae (.of_forall h_point)).trans ?_
+        rw [integral_prod_mul
           (fun z₁ ↦ e₁ z₁ * (H₁.β z₁ y.1 * (H₁.β (z₁ + y.1) x.1 * e₁ (x.1 - (z₁ + y.1)))))
           (fun z₂ ↦ e₂ z₂ * (H₂.β z₂ y.2 * (H₂.β (z₂ + y.2) x.2 * e₂ (x.2 - (z₂ + y.2))))),
           h₁.twisted_conv, h₂.twisted_conv]
@@ -650,6 +654,7 @@ lemma OrthogonalSum.integral_eq_integral_prod [LocallyCompactSpace W] [LocallyCo
   (S.measurePreserving_equiv.integral_comp S.equiv.isClosedEmbedding.measurableEmbedding f).symm
 
 omit [μ₁.IsAddHaarMeasure] [μ₂.IsAddHaarMeasure] in
+set_option backward.isDefEq.respectTransparency false in
 /-- `(v ⊗ w)(x₁, x₂) = v(x₁) w(x₂)`: apply the two reproducing identities one after the other. -/
 @[local simp]
 lemma OrthogonalSum.tmul_apply : S.tmul v w x = v (S.equiv.symm x).1 * w (S.equiv.symm x).2 := by
@@ -659,15 +664,20 @@ lemma OrthogonalSum.tmul_apply : S.tmul v w x = v (S.equiv.symm x).1 * w (S.equi
     (S.equiv (a, b)) = v a * w b
   have h_inner (y₁ : W₁) : (heisenbergRep.right S).integrated w vacElem
       (S.equiv (a, b) - S.equiv (y₁, 0)) = e₁ (a - y₁) * w b := by
-    rw [← map_sub, Prod.mk_sub_mk, sub_zero, integrated_apply_eq_integral,
-      ← w.integral_mul_beta_mul_eq b, ← integral_const_mul]
+    rw [← map_sub, Prod.mk_sub_mk, sub_zero]
+    refine ((heisenbergRep.right S).map_integrated_eq_integral (valueAt _) w vacElem).trans ?_
+    simp only [valueAt_apply, smul_eq_mul]
+    rw [← w.integral_mul_beta_mul_eq b, ← integral_const_mul]
     refine integral_congr_ae (.of_forall fun y₂ ↦ ?_)
     change w y₂ * heisenbergOp (S.equiv (0, y₂)) vacElem (S.equiv (a - y₁, b)) =
       e₁ (a - y₁) * (w y₂ * (H₂.β y₂ b * e₂ (b - y₂)))
     rw [heisenbergOp_apply, vacElem_apply, S.beta_equiv, ← map_sub, Prod.mk_sub_mk, sub_zero,
       S.vac_equiv, beta_zero_left, one_mul]
     ring
-  rw [integrated_apply_eq_integral, ← v.integral_mul_beta_mul_eq a, ← integral_mul_const]
+  refine ((heisenbergRep.left S).map_integrated_eq_integral (valueAt _) v
+    ((heisenbergRep.right S).integrated w vacElem)).trans ?_
+  simp only [valueAt_apply, smul_eq_mul]
+  rw [← v.integral_mul_beta_mul_eq a, ← integral_mul_const]
   refine integral_congr_ae (.of_forall fun y₁ ↦ ?_)
   change v y₁ * heisenbergOp (S.equiv (y₁, 0))
       ((heisenbergRep.right S).integrated w vacElem) (S.equiv (a, b)) =
@@ -688,13 +698,16 @@ lemma OrthogonalSum.modelInner_tmul [LocallyCompactSpace W] [LocallyCompactSpace
     integral_congr_ae (.of_forall h_point)]
   exact integral_prod_mul (fun y : W₁ ↦ conj (v y) * v' y) fun y : W₂ ↦ conj (w y) * w' y
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `‖v ⊗ w‖ = ‖v‖ ‖w‖`. -/
 lemma OrthogonalSum.norm_tmul [LocallyCompactSpace W] [LocallyCompactSpace W₁]
     [LocallyCompactSpace W₂] : ‖S.tmul v w‖ = ‖v‖ * ‖w‖ := by
   have h_point (p : W₁ × W₂) : ‖S.tmul v w (S.equiv p)‖ = ‖v p.1‖ * ‖w p.2‖ := by
     rw [S.tmul_apply, S.equiv.symm_apply_apply, norm_mul]
-  rw [norm_eq_integral_norm, norm_eq_integral_norm, norm_eq_integral_norm,
-    S.integral_eq_integral_prod, integral_congr_ae (.of_forall h_point)]
+  rw [norm_eq_integral_norm, norm_eq_integral_norm, norm_eq_integral_norm]
+  refine (S.measurePreserving_equiv.integral_comp S.equiv.isClosedEmbedding.measurableEmbedding
+    (fun x ↦ ‖S.tmul v w x‖)).symm.trans
+    ((integral_congr_ae (.of_forall h_point)).trans ?_)
   exact integral_prod_mul (fun y : W₁ ↦ ‖v y‖) fun y : W₂ ↦ ‖w y‖
 
 /-- The Weil operator of a product action is the tensor product of the two Weil operators. -/
@@ -763,7 +776,7 @@ omit [μ₁.IsAddHaarMeasure] [μ₂.IsAddHaarMeasure] in
 lemma OrthogonalSum.tmul_vacElem : S.tmul vacElem vacElem = vacElem := by
   refine IsVacuum.ext fun x ↦ ?_
   rw [S.tmul_apply, vacElem_apply, vacElem_apply, vacElem_apply, ← S.vac_equiv,
-    Prod.mk.eta, S.equiv.apply_symm_apply]
+    S.equiv.apply_symm_apply]
 
 /-- Twisted translation of a product is the product of the twisted translates. -/
 lemma OrthogonalSum.heisenbergOp_tmul :
@@ -785,6 +798,7 @@ lemma OrthogonalSum.heisenbergOp_equiv_vacElem (a : W₁) (b : W₂) :
   have h := S.heisenbergOp_tmul vacElem vacElem (S.equiv (a, b))
   rwa [S.tmul_vacElem, S.equiv.symm_apply_apply] at h
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Restriction to `{0} × W₂` is a bounded map `r` of models, and
 `∫ v(y) ρ(y, 0) u dμ₁(y) = v ⊗ r u`. -/
 lemma OrthogonalSum.exists_restriction :
@@ -836,7 +850,9 @@ lemma OrthogonalSum.exists_restriction :
       rw [heisenbergOp_apply, S.beta_equiv, beta_zero_left, mul_one, ← map_sub, Prod.mk_sub_mk,
         sub_zero, S.tmul_apply, S.equiv.symm_apply_apply, heisenbergOp_apply]
       ring
-    rw [integrated_apply_eq_integral, integral_congr_ae (.of_forall h_point), integral_mul_const,
+    refine ((heisenbergRep.left S).map_integrated_eq_integral (valueAt _) v (S.tmul f w)).trans ?_
+    simp only [valueAt_apply, smul_eq_mul]
+    rw [integral_congr_ae (.of_forall h_point), integral_mul_const,
       h_one, S.tmul_apply v, S.equiv.symm_apply_apply, h_apply, S.tmul_apply,
       S.equiv.symm_apply_apply]
     ring
@@ -869,7 +885,8 @@ variable (H H') in
 /-- Matching vacua forces `φ` to preserve the Haar measures. -/
 lemma measurePreserving_equiv (hφ : ∀ x : W', e (φ x) = e' x) : MeasurePreserving φ μ' μ := by
   have h_one : ∫ x : W, ‖e x‖ ^ 2 ∂map φ μ' = 1 := by
-    have h := φ.isClosedEmbedding.integral_map (μ := μ') fun x : W ↦ ‖e x‖ ^ 2
+    have h : ∫ x : W, ‖e x‖ ^ 2 ∂map φ μ' = ∫ x : W', ‖e (φ x)‖ ^ 2 ∂μ' :=
+      φ.isClosedEmbedding.integral_map (μ := μ') fun x : W ↦ ‖e x‖ ^ 2
     simp only [hφ] at h
     exact h.trans he'.integral_norm_sq_eq_one
   exact ⟨(map_continuous φ).measurable,
