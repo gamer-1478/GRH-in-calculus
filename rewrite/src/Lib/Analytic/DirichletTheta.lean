@@ -1,4 +1,5 @@
 import Lib.Analytic.PolyaVinogradov
+import Lib.General.Analysis.GaussianSummation
 
 /-!
 # Theta series of Dirichlet characters, Poisson summation, and `L(s, χ)` as a Mellin transform
@@ -14,8 +15,8 @@ Model. For a parity `j ∈ {0, 1}` the weight is the Gaussian monomial `w(z) = z
   (Gauss sum `|τ| = √q`, `PolyaVinogradov`); folding `∫ du/u` at the fixed point `q^{-1/2}`.
 
 Sources: Davenport, *Multiplicative Number Theory*, ch. 9; Montgomery–Vaughan, *MNT I*, §10.1 (cited
-from memory). Poisson summation for `w` is taken from Mathlib's Hurwitz kernels (`evenKernel`,
-`oddKernel`), whose functional equations are the Gaussian Poisson formula.
+from memory). Poisson summation for `w` is the one-dimensional case of the Gaussian summation theorem
+in `Lib/General/Analysis/GaussianSummation`; the odd weight comes from differentiating in the shift.
 -/
 
 noncomputable section
@@ -396,31 +397,42 @@ lemma two_mul_gaussianTheta (t : ℝ) {Φ : ZMod q → ℂ} {S : ℂ}
   simp [f, h0]
   ring
 
-/-- Poisson summation for `w(z) = z^j e^{-πz²}` in the Hurwitz-kernel form (Mathlib's functional
-equations of `evenKernel` (`j = 0`) and `oddKernel` (`j = 1`) are Poisson summation for the Gaussian,
-resp. its derivative in the shift variable): for `t > 0`, `a ∈ ℝ`,
-`∑_n e(a n) w(n/t) = i^j t ∑_n w((n + a) t)`. -/
+/-- Poisson summation for `w(z) = z^j e^{-πz²}`, the one-dimensional case of the Gaussian summation
+theorem of `Lib/General/Analysis/GaussianSummation` with `A = (t²)` and shift `a`; the odd weight
+comes from differentiating the even identity in `a` (`New.GaussianSummation.hasSum_odd`): for
+`t > 0`, `a ∈ ℝ`, `∑_n e(a n) w(n/t) = i^j t ∑_n w((n + a) t)`. -/
 lemma poisson_summation_gaussianMonomial (a : ℝ) (ht : 0 < t) : ∃ S : ℝ,
     HasSum (fun n : ℤ ↦ gaussianMonomial j ((n + a) * t)) S ∧
     HasSum (fun n : ℤ ↦ cexp (2 * π * I * a * n) * gaussianMonomial j (n * t⁻¹))
       (I ^ j.val * t * S) := by
   have h_sq : 0 < t ^ 2 := by positivity
+  have h_sqrt : √(t ^ 2) = t := Real.sqrt_sq ht.le
+  have h_arg (n : ℤ) : -π * (n * t⁻¹) ^ 2 = -π * n ^ 2 / t ^ 2 := by field_simp
   fin_cases j
-  · -- even case: `cosKernel a (1/t²) = t · evenKernel a t²`
-    have h_fe : (cosKernel a (t ^ 2)⁻¹ : ℂ) = t * evenKernel a (t ^ 2) := by
-      simp [evenKernel_functional_equation, ← rpow_natCast_mul ht.le, ht.ne']
-    refine ⟨evenKernel a (t ^ 2), (hasSum_int_evenKernel a h_sq).congr_fun fun n ↦ ?_, ?_⟩
-    · simp [gaussianMonomial, mul_pow, mul_assoc]
-    · simpa [gaussianMonomial, mul_pow, mul_assoc, h_fe] using hasSum_int_cosKernel a (inv_pos.2 h_sq)
-  · -- odd case: differentiate the even identity in `a`; Mathlib packages it as `oddKernel`
-    have h_fe : I / t * sinKernel a (t ^ 2)⁻¹ = I * t * (t * oddKernel a (t ^ 2)) := by
-      simp [oddKernel_functional_equation, ← rpow_natCast_mul ht.le, field, mul_div_cancel₀]
-    refine ⟨t * oddKernel a (t ^ 2),
-      ((hasSum_int_oddKernel a h_sq).mul_left t).congr_fun fun n ↦ ?_, ?_⟩
-    · simp [gaussianMonomial, mul_pow, field]
-    · have h_dual := (hasSum_int_sinKernel a (inv_pos.2 h_sq)).mul_left (I / t)
-      rw [h_fe] at h_dual
-      simpa using h_dual.congr_fun fun n ↦ by simp [gaussianMonomial, mul_pow, mul_assoc, field]
+  · -- even weight: `∑_n e(an) e^{-π n²/t²} = t ∑_n e^{-π t² (n+a)²}`
+    obtain ⟨h1, h2⟩ := New.GaussianSummation.hasSum_even h_sq a
+    refine ⟨_, h1.congr_fun fun n ↦ ?_, ?_⟩
+    · simp only [gaussianMonomial, Fin.val_zero, pow_zero, one_mul]; ring_nf
+    · rw [h_sqrt] at h2
+      convert h2 using 1
+      · funext n
+        simp only [gaussianMonomial, Fin.val_zero, pow_zero, one_mul, h_arg]
+      · simp
+  · -- odd weight: `∑_n e(an) (n/t) e^{-π n²/t²} = i t · t ∑_n (n+a) e^{-π t² (n+a)²}`
+    obtain ⟨h1, h2⟩ := New.GaussianSummation.hasSum_odd h_sq a
+    set T := ∑' m : ℤ, (m + a) * rexp (-π * t ^ 2 * (m + a) ^ 2)
+    refine ⟨t * T, (h1.mul_left t).congr_fun fun n ↦ ?_, ?_⟩
+    · simp only [gaussianMonomial, Fin.val_one, pow_one]; ring_nf
+    · rw [h_sqrt] at h2
+      have h3 := h2.mul_left (t⁻¹ : ℂ)
+      have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
+      convert h3 using 1
+      · funext n
+        simp only [gaussianMonomial, Fin.val_one, pow_one, h_arg]
+        push_cast
+        field_simp
+      · push_cast
+        field_simp
 
 lemma gaussianMellin_differentiableOn_and_bdd :
     DifferentiableOn ℂ (gaussianMellin j) {z : ℂ | 0 < z.re} ∧

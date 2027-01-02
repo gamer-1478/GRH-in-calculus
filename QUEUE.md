@@ -9,7 +9,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 Claim one by marking it [~] and pushing that one-line commit to main. Take the first free one you can do.
 
 ## [x] T1: repair the trackers (token-level overlap check, overlap/README.md, GAPS.md, unlisted files, rule changes in AGENT_NOTES.md and BRIEF.md)
-## [~] T2: concept pilot, one Gaussian summation theorem (survey in CONCEPTS.md, then prove it and rederive the Poisson step of DirichletTheta); blocks Q045, Q091, Q106, Q154 — running
+## [x] T2: concept pilot, one Gaussian summation theorem (survey in CONCEPTS.md, then prove it and rederive the Poisson step of DirichletTheta); blocks Q045, Q091, Q106, Q154 — done, pull request #7 (stacked on #6); Q045, Q091, Q106 and Q154 may start once it is merged
 ## [ ] T3: redo the near-copied proofs, one file each, claimed as "T3: <file>" — needs T1
 ## [ ] T4: fill the sorries other files rest on, one file each, claimed as "T4: <file>" (QuadraticTwist, Primes, then Cohomology/Etale/Basic)
 ## [ ] T5: fix the files under "Fails on its own errors" in DOES_NOT_COMPILE.md, one file each, claimed as "T5: <file>" (needs Lean)
