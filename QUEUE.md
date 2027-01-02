@@ -6,11 +6,6 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 
 # To do and running
 
-## [~] Q007: Lib/Adelic/Adeles + Lib/Adelic/Unitary + Lib/Adelic/Witt (3 files, 1990 lines, below 586 files) — needs Q004, Q005, Q006 — running
-- src/Lib/Adelic/Adeles/IdeleModulus.lean
-- src/Lib/Adelic/Witt/WittTheorem.lean
-- src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean
-
 ## [~] Q009: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (3 files, 1849 lines, below 508 files) — needs Q002, Q004 — running
 - src/Lib/ClassField/Places/LocalFields.lean
 - src/Lib/ClassField/GaloisCohomology/ShapiroCorestriction.lean
@@ -1094,6 +1089,11 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q007: Lib/Adelic/Adeles + Lib/Adelic/Unitary + Lib/Adelic/Witt (3 files, 1990 lines, below 586 files) — needs Q004, Q005, Q006
+- src/Lib/Adelic/Adeles/IdeleModulus.lean
+- src/Lib/Adelic/Witt/WittTheorem.lean
+- src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean
 
 ## [x] Q008: Lib/Shimura/ComplexTheta (2 files, 1528 lines, below 524 files) — needs Q003
 - src/Lib/Shimura/ComplexTheta/AppellHumbertData.lean

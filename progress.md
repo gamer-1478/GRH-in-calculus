@@ -1153,3 +1153,30 @@ Chunk status lives in `QUEUE.md`.
 - **Model:** Gaussian decay against lattice counting; Poincaré series and its constant Fourier coefficient; a pairing over V/L that is holomorphic and antiholomorphic, hence constant; finite Fourier analysis on dual/L with the trace form
 - **Literature:** Frobenius 1884 (memory); Birkenhake–Lange (memory); Mumford Tata III (memory); Bump–Pekker, On the dimension of theta functions, Proc. AMS 130 (2002) (search reference only); Chai, The Riemann theta function (search summary), https://www2.math.upenn.edu/~chai/papers_pdf/riemann-theta.pdf
 - **Sorries:** 0 (not compiled)
+
+### src/Lib/Adelic/Adeles/IdeleModulus.lean  (chunk Q007)
+- **Original exports:** `ideleAbs`, `finIdeleAbs`, `adeleNorm`, `localNorm` and the lemmas on them (module, product formula, `genIndex`, volume under matrices, norm)
+- **New exports:** all names and statements unchanged; none removed or renamed
+- **Model:** module = volume factor (determinant at infinity, residue count at finite places); norm = determinant of the multiplication matrix
+- **Literature:** Tate's thesis; Weil, Basic Number Theory (from memory); Poonen 786 notes (search result)
+- **Sorries:** 0 (not compiled)
+
+### src/Lib/Adelic/Witt/WittTheorem.lean  (chunk Q007)
+- **Original exports:** `HasLeftInv`, `colSpan`, `IsPrimitiveMatrix`, `quasiReflection`, `witt*`, `witt_Ô*`, `exists_orthonormal_Ô`, `exists_unit_star_mul_self_eq`, `isPrimitiveMatrix_iff`, Bessel frame lemmas, `eichlerMap`, `exists_mulVec_eq_single_det`
+- **New exports:** all names and statements unchanged; none removed or renamed (new helpers are private)
+- **Model:** isometries checked on vectors; reflections as rank one matrices; `Ô` handled one residue field at a time
+- **Literature:** Taylor, Thm 7.4; Sprehn–Wahl, Witt's lemma (search results); Jacobowitz 1962 (memory)
+- **Sorries:** 0 (not compiled)
+
+### src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean  (chunk Q007)
+- **Original exports:** `map_evalAt_cutGL`, `mem_intGL_Ô`, `isOpen/isCompact_localIntGL`, `Set.conjClosure`, `Set.IsConjDisjoint`, the `Gf` support and component lemmas, `Gf.componentOn`, split-place lemmas, `ofSplitPlaces`, `blockGL`, `reindexGL`, `U.{sum,blockSumOne,reindex,block}`, `G.{sum,neg,reindex}`, `gram_mkAdelicGL`, `Weil.normNegOne`, `normNegOneIdele`, `signedSpace`, `Space.{sum,reindex,neg,move}`
+- **New exports:** all names and statements unchanged; none removed or renamed (new helpers are private)
+- **Model:** components and an idempotent for places; block matrices and relabelling for spaces; sign change by the idele `(1, ε)` with `ε̄ε = -1`
+- **Literature:** MIT 18.785 lecture 25 and arXiv 2309.08490 (search results); Scharlau (memory)
+- **Sorries:** 0 (not compiled)
+### src/Lib/CM/Sigma/Basic.lean  (chunk Q014)
+- **Original exports:** all kept with the same names and statements: `PeriodPair.σ` and its API (`differentiable_sigma`, `sigma_neg`, `sigma_eq_zero_iff`, `sigma_add_of_mem_lattice`, `sigma_mem_thetaSpace`), `sigmaSign`, `hermitianForm`, theta-space dimension and span lemmas, `sigma_add_mul_sigma_sub`, `New.sigma_two_mul`, `New.deriv_derivWeierstrassP`, `PeriodPair.exists_weierstrassP_eq_of_cubic`, `weierstrass_disc_ne_zero`, `exists_lattice_of_g₂_g₃`, `CMLattice` with `θ`, `translatedX`, `translatedY`, `sections`, `taylorAtZero`.
+- **New exports:** `New.qTail`, `New.thetaProd`, `New.sigmaProd` with their lemmas; `PeriodPair.sigmaScale`, `PeriodPair.sigmaTau`, `New.sigmaScale_spec`; `PeriodPair.eq_apply_zero_of_periodic`, `New.eq_smul_sigma_sq`, `New.deriv_add_of_rule`, `New.surjective_of_levelOne_invariant`. Changed definition: `PeriodPair.σ`.
+- **Model:** σ is an explicit q-product; identities by Liouville; uniformisation by open+closed range of g/Δ.
+- **Literature:** Silverman, Advanced Topics I.6; Serre, A Course in Arithmetic VII; MIT 18.783 notes 15.
+- **Sorries:** 0 (not compiled).
