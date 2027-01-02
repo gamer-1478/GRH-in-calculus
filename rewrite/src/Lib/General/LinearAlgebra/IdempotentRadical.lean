@@ -94,7 +94,7 @@ lemma continuous_radicalHom [TopologicalSpace k] [IsTopologicalRing k] (hε : Is
     Continuous (radicalHom hε) := by
   refine Continuous.of_coeHom_comp ?_
   change Continuous fun Y : Multiplicative (Matrix n n k) ↦ 1 + ε * Y.toAdd * (1 - ε)
-  fun_prop
+  exact continuous_const.add ((continuous_const.mul continuous_toAdd).mul continuous_const)
 
 /-- Induction on the power: `x^{m+1} - g^{m+1} = (x^m - g^m) x + g^m (x - g)`. -/
 lemma aeval_sub_aeval_mem_upperBlocks {g x : Matrix n n k} (hg : ε * (g * ε) = g * ε)
