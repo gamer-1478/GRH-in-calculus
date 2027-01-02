@@ -20,6 +20,15 @@ Claim one by marking it [~] and pushing that one-line commit to main. Take the f
 ## [~] T5: Lib/GaloisRep/BaseChange/Defs — running (the Lean chat)
 ## [~] T5: Lib/Shimura/ComplexTheta/AppellHumbertData — running (the Lean chat)
 ## [~] T5: Lib/Cohomology/Etale/Basic — running (the Lean chat)
+## [~] T5: Lib/Analytic/Landau — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
+## [~] T5: Lib/Analytic/QuadraticTwist — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
+## [~] T5: New/Reduction/Zeros/PrimeError — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
+## [~] T5: Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
+## [~] T5: Lib/Analytic/PrimeNumberTheorem/Tauberian — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
+## [~] T5: Lib/ClassField/GaloisCohomology/ContinuousCocycles — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
+## [~] T5: Lib/GaloisRep/Hilbert90/TameActions — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
+## [~] T5: Lib/General/LinearAlgebra/IdempotentRadical — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
+## [~] T5: Lib/Shimura/ComplexTheta/DimensionFormula — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
 ## [ ] T6: rewrite the next ready chunk in QUEUE.md (see check_needs.py)
 
 # To do and running
