@@ -76,7 +76,9 @@ lemma eval_specialise_left {K : Type*} [CommRing K] (F : MvPolynomial (σ ⊕ τ
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, hp, hq]
-  | mul_X p j hp => rcases j with j | j <;> simp [hp]
+  | mul_X p j hp =>
+    simp only [map_mul, hp]
+    rcases j with j | j <;> simp
 
 lemma eval_specialise_right {K : Type*} [CommRing K] (F : MvPolynomial (σ ⊕ τ) K) (x : σ → K)
     (y : τ → K) :
@@ -84,7 +86,9 @@ lemma eval_specialise_right {K : Type*} [CommRing K] (F : MvPolynomial (σ ⊕ �
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, hp, hq]
-  | mul_X p j hp => rcases j with j | j <;> simp [hp]
+  | mul_X p j hp =>
+    simp only [map_mul, hp]
+    rcases j with j | j <;> simp
 
 /-- **Products of dense families are dense**: apply density one block of variables at a time. -/
 theorem IsSeparatingFamily.prod {K : Type*} [CommRing K] {D X : Set (σ → K)}
@@ -97,7 +101,8 @@ theorem IsSeparatingFamily.prod {K : Type*} [CommRing K] {D X : Set (σ → K)}
     refine hE.2 _ (fun z hz ↦ ?_) y hy
     rw [eval_specialise_left]
     exact hF _ ⟨by simpa using hx, by simpa using hz⟩
-  have h2 : eval (v ∘ Sum.inl) (aeval (Sum.elim X fun j ↦ C (v (Sum.inr j))) F) = 0 := by
+  have h2 : eval (v ∘ Sum.inl)
+      (aeval (Sum.elim MvPolynomial.X fun j ↦ C (v (Sum.inr j))) F) = 0 := by
     refine hD.2 _ (fun x hx ↦ ?_) _ hv.1
     rw [eval_specialise_right]
     exact h1 x hx _ hv.2
@@ -121,7 +126,7 @@ lemma analyticOnNhd_eval_comp (u : E → σ → ℂ) (hu : ∀ i, AnalyticOnNhd 
   induction p using MvPolynomial.induction_on with
   | C a => simpa using analyticOnNhd_const
   | add p q hp hq => simpa only [map_add] using! hp.fun_add hq
-  | mul_X p j hp => simpa only [map_mul, eval_X] using! hp.fun_mul (hu j)
+  | mul_X p j hp => simpa only [map_mul, eval_X] using! hp.mul (hu j)
 
 /-- **Irreducibility.** If a set of points is the image of an entire map (for a complex torus, its
 theta uniformisation), a product of polynomials vanishes on it only if a factor does. -/
