@@ -9,7 +9,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 Claim one by marking it [~] and pushing that one-line commit to main. Take the first free one you can do.
 
 ## [x] T1: repair the trackers (token-level overlap check, overlap/README.md, GAPS.md, unlisted files, rule changes in AGENT_NOTES.md and BRIEF.md)
-## [ ] T2: concept pilot, one Gaussian summation theorem (survey in CONCEPTS.md, then prove it and rederive the Poisson step of DirichletTheta); blocks Q045, Q091, Q106, Q154
+## [~] T2: concept pilot, one Gaussian summation theorem (survey in CONCEPTS.md, then prove it and rederive the Poisson step of DirichletTheta); blocks Q045, Q091, Q106, Q154 — running
 ## [ ] T3: redo the near-copied proofs, one file each, claimed as "T3: <file>" — needs T1
 ## [ ] T4: fill the sorries other files rest on, one file each, claimed as "T4: <file>" (QuadraticTwist, Primes, then Cohomology/Etale/Basic)
 ## [ ] T5: fix the files under "Fails on its own errors" in DOES_NOT_COMPILE.md, one file each, claimed as "T5: <file>" (needs Lean)
@@ -17,13 +17,13 @@ Claim one by marking it [~] and pushing that one-line commit to main. Take the f
 
 # To do and running
 
-## [ ] Q011: Lib/Adelic/Unitary (4 files, 1367 lines, below 474 files) — needs Q007
+## [~] Q011: Lib/Adelic/Unitary (4 files, 1367 lines, below 474 files) — needs Q007 — running
 - src/Lib/Adelic/Unitary/GramMatrix.lean
 - src/Lib/Adelic/Unitary/CongruenceLevels.lean
 - src/Lib/Adelic/Unitary/WeakApproximation.lean
 - src/Lib/Adelic/Unitary/RationalPoints.lean
 
-## [ ] Q012: Lib/ClassField/GaloisCohomology + Lib/ClassField/HeckeCharacter + Lib/ClassField/HeckeL (3 files, 1917 lines, below 468 files) — needs Q004, Q005, Q009
+## [~] Q012: Lib/ClassField/GaloisCohomology + Lib/ClassField/HeckeCharacter + Lib/ClassField/HeckeL (3 files, 1917 lines, below 468 files) — needs Q004, Q005, Q009 — running
 - src/Lib/ClassField/HeckeCharacter/Basic.lean
 - src/Lib/ClassField/HeckeL/EulerProduct.lean
 - src/Lib/ClassField/GaloisCohomology/TateIndexFormula.lean
@@ -34,7 +34,7 @@ Claim one by marking it [~] and pushing that one-line commit to main. Take the f
 - src/Lib/Weil/Fock/WeightedNorms.lean
 - src/Lib/Adelic/Reduction/MinkowskiTheorems.lean
 
-## [ ] Q015: Lib/DiscreteSeries/Haar (4 files, 2156 lines, below 435 files) — needs Q007
+## [~] Q015: Lib/DiscreteSeries/Haar (4 files, 2156 lines, below 435 files) — needs Q007 — running
 - src/Lib/DiscreteSeries/Haar/CayleyChart.lean
 - src/Lib/DiscreteSeries/Haar/GramCoordinates.lean
 - src/Lib/DiscreteSeries/Haar/GramPolar.lean
