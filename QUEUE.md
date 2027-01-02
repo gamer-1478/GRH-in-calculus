@@ -12,7 +12,14 @@ Claim one by marking it [~] and pushing that one-line commit to main. Take the f
 ## [x] T2: concept pilot, one Gaussian summation theorem (survey in CONCEPTS.md, then prove it and rederive the Poisson step of DirichletTheta); blocks Q045, Q091, Q106, Q154 — done, pull request #7 (stacked on #6); Q045, Q091, Q106 and Q154 may start once it is merged
 ## [ ] T3: redo the near-copied proofs, one file each, claimed as "T3: <file>" — needs T1
 ## [ ] T4: fill the sorries other files rest on, one file each, claimed as "T4: <file>" (QuadraticTwist, Primes, then Cohomology/Etale/Basic)
-## [ ] T5: fix the files under "Fails on its own errors" in DOES_NOT_COMPILE.md, one file each, claimed as "T5: <file>" (needs Lean)
+## [~] T5: fix the files under "Fails on its own errors" in DOES_NOT_COMPILE.md, one file each, claimed as "T5: <file>" (needs Lean)
+## [~] T5: Lib/Analytic/EntireLFunction — running (the Lean chat)
+## [~] T5: Lib/Cyclotomic/Voronoi — running (the Lean chat)
+## [~] T5: Lib/Adelic/QuotientMeasure/MovingTheQuotient — running (the Lean chat)
+## [~] T5: Lib/ClassField/Places/GaloisDefs — running (the Lean chat)
+## [~] T5: Lib/GaloisRep/BaseChange/Defs — running (the Lean chat)
+## [~] T5: Lib/Shimura/ComplexTheta/AppellHumbertData — running (the Lean chat)
+## [~] T5: Lib/Cohomology/Etale/Basic — running (the Lean chat)
 ## [ ] T6: rewrite the next ready chunk in QUEUE.md (see check_needs.py)
 
 # To do and running
