@@ -29,7 +29,7 @@ variable {E : Type*} [Field E] [NumberField E] {n : Type*} [Fintype n] [Decidabl
 
 lemma matrix_ext_evalAt {m n : Type*} {M N : Matrix m n (𝔸f E)}
     (h : ∀ u : FinPlace E, M.map (evalAt u) = N.map (evalAt u)) : M = N := by
-  ext i j : 2
+  ext i j : 1
   exact RestrictedProduct.ext _ _ fun u ↦ congr_fun (congr_fun (h u) i) j
 
 /-- The component of an adele at the infinite place `v`. -/
@@ -41,7 +41,7 @@ lemma matrix_ext_𝔸 {m n : Type*} {M N : Matrix m n (𝔸 E)}
     (h_inf : ∀ v : InfinitePlace E, M.map (evalInf v) = N.map (evalInf v))
     (h_fin : M.map (RingHom.snd (InfinitePlace E → ℂ) (𝔸f E)) =
       N.map (RingHom.snd (InfinitePlace E → ℂ) (𝔸f E))) : M = N := by
-  ext i j : 2
+  ext i j : 1
   refine Prod.ext (funext fun v ↦ ?_) ?_
   · exact congr_fun (congr_fun (h_inf v) i) j
   · exact congr_fun (congr_fun h_fin i) j
@@ -52,7 +52,7 @@ def placeMatrix (M : Matrix n n (LocField w)) : Matrix n n (𝔸f E) :=
 
 lemma map_evalAt_placeMatrix_same (M : Matrix n n (LocField w)) :
     (placeMatrix w M).map (evalAt w) = M := by
-  ext i j
+  ext i j : 1
   change singleAdele w (M i j) w +
     (diagonal (fun _ : n ↦ idem ({w}ᶜ : Set (FinPlace E))) i j) w = M i j
   have h : idem ({w}ᶜ : Set (FinPlace E)) w = 0 := idem_of_notMem (by simp)
@@ -61,7 +61,7 @@ lemma map_evalAt_placeMatrix_same (M : Matrix n n (LocField w)) :
 
 lemma map_evalAt_placeMatrix_of_ne {u w : FinPlace E} (huw : u ≠ w) (M : Matrix n n (LocField w)) :
     (placeMatrix w M).map (evalAt u) = 1 := by
-  ext i j
+  ext i j : 1
   change singleAdele w (M i j) u +
     (diagonal (fun _ : n ↦ idem ({w}ᶜ : Set (FinPlace E))) i j) u = (1 : Matrix n n (LocField u)) i j
   have h : idem ({w}ᶜ : Set (FinPlace E)) u = 1 := idem_of_mem (by simpa using huw)
@@ -329,7 +329,7 @@ def ofSplitPlace : GL n (LocField w) →* Gf E n :=
     singleGL_mul_star_singleGL_inv_mem_U hw g⟩) fun g k ↦ Subtype.ext <| by
     change singleGL w (g * k) * star (singleGL w (g * k)⁻¹) =
       (singleGL w g * star (singleGL w g⁻¹)) * (singleGL w k * star (singleGL w k⁻¹))
-    rw [mul_inv_rev, map_mul, map_mul, star_mul]
+    rw [_root_.mul_inv_rev, map_mul, map_mul, star_mul]
     exact (commute_singleGL_star_singleGL hw k g⁻¹).mul_mul_mul_comm _ _
 
 @[simp]
@@ -479,7 +479,7 @@ lemma G.continuous_adeleMatrix : Continuous (adeleMatrix : G E s → Matrix n n 
   refine continuous_matrix fun i j ↦ Continuous.prodMk (continuous_pi fun w ↦ ?_) ?_
   · have h : Continuous fun g : G E s ↦ ((g.1 w).val : GL n ℂ).val :=
       Units.continuous_val.comp
-        (continuous_subtype_val.comp ((continuous_apply w).comp continuous_fst))
+        (continuous_subtype_val.comp ((_root_.continuous_apply w).comp continuous_fst))
     exact h.matrix_elem i j
   · have h : Continuous fun g : G E s ↦ (g.2.val : GL n (𝔸f E)).val :=
       Units.continuous_val.comp (continuous_subtype_val.comp continuous_snd)
