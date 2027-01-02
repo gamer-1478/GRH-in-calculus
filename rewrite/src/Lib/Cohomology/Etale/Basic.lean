@@ -249,7 +249,7 @@ def cone (q : Hom P Q) : CochainCx.{t} where
     | zero =>
       refine Prod.ext (P.d_d 0 x) ?_
       change q.f 1 (P.d 0 x) - Q.d 0 (q.f 0 x) = 0
-      rw [q.comm, sub_self]
+      exact sub_eq_zero.2 (q.comm 0 x)
     | succ n =>
       refine Prod.ext (P.d_d (n + 1) x.1) ?_
       change q.f (n + 2) (P.d (n + 1) x.1) - Q.d (n + 1) (q.f (n + 1) x.1 - Q.d n x.2) = 0
@@ -374,8 +374,26 @@ def cochD (n : ℕ) : Coch N F n →+ Coch N F (n + 1) :=
 lemma cochD_cochD (n : ℕ) (c : Coch N F n) : cochD N F (n + 1) (cochD N F n c) = 0 := by
   have h := AlgebraicTopology.AlternatingCofaceMapComplex.d_squared (cochCosimplicial N F) n
   have := congrArg (fun φ ↦ φ.hom c) h
-  simpa [AlgebraicTopology.AlternatingCofaceMapComplex.objD, cochCosimplicial, CosimplicialObject.δ,
-    SimplexCategory.δ, cochD, face] using this
+  simp only [AlgebraicTopology.AlternatingCofaceMapComplex.objD, cochCosimplicial,
+    CosimplicialObject.δ, SimplexCategory.δ] at this
+  have hsum : ∀ {ι : Type} {M M' : AddCommGrpCat.{max u v w}} (a : ι → ℤ) (f : ι → (M ⟶ M'))
+      (s : Finset ι) (x : M), (∑ i ∈ s, a i • f i).hom x = ∑ i ∈ s, a i • (f i).hom x := by
+    intro ι M M' a f s x
+    have := map_sum ((AddMonoidHom.eval x).comp AddCommGrpCat.homAddEquiv.toAddMonoidHom)
+      (fun i ↦ a i • f i) s
+    exact this
+  rw [AddCommGrpCat.hom_comp] at this
+  erw [AddMonoidHom.comp_apply] at this
+  have hin := hsum (fun i : Fin (n + 2) ↦ (-1 : ℤ) ^ (i : ℕ))
+    (fun i ↦ AddCommGrpCat.ofHom (reindex N F
+      (SimplexCategory.Hom.toOrderHom (SimplexCategory.mkHom i.succAboveOrderEmb.toOrderHom))))
+    Finset.univ c
+  erw [hin] at this
+  erw [hsum] at this
+  simp [map_sum, map_zsmul, Finset.smul_sum, smul_smul] at this
+  simp [cochD, face, map_sum, map_zsmul, Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  exact (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [mul_comm]).trans this
 
 /-- The complex of cochains additive in the point. It computes `Ext` when every `N(A)` is free. -/
 def cochCx : CochainCx.{max u v w} where
@@ -408,7 +426,7 @@ def cochPre (α : N' ⟶ N) : CochainCx.Hom (cochCx N F) (cochCx N' F) where
 /-- Apply a map of coefficients to cochain values. -/
 def cochPost (β : F ⟶ F') : CochainCx.Hom (cochCx N F) (cochCx N F') where
   f n := AddMonoidHom.mk' (fun c s ↦ (β.app (s.obj (Fin.last n))).hom.comp (c s))
-    fun _ _ ↦ by funext s; ext x; simp
+    fun _ _ ↦ by funext s; ext x; exact map_add (β.app (s.obj (Fin.last n))).hom _ _
   comm n c := cochD_comm (N' := N) (F' := F')
     (fun n ↦ AddMonoidHom.mk' (fun c s ↦ (β.app (s.obj (Fin.last n))).hom.comp (c s))
       fun _ _ ↦ by funext s; ext x; simp)
@@ -837,7 +855,7 @@ scoped instance {D : Type*} [Category* D] {F : D ⥤ Type _} :
     CoeFun (Subfunctor F) fun _ ↦ ∀ A : D, Set (F.obj A) := ⟨Subfunctor.obj⟩
 
 /-- Rules of abelian groups on `C`. -/
-abbrev AbFunctor (C : Type 1) [Category.{0, 1} C] : Type 1 := C ⥤ AddCommGrpCat.{1}
+abbrev AbFunctor (C : Type 1) [Category.{0, 1} C] : Type 2 := C ⥤ AddCommGrpCat.{1}
 
 section Free
 
@@ -953,7 +971,7 @@ def pointCochEquiv (Y : D ⥤ Type 1) (F : D ⥤ AddCommGrpCat.{1}) (n : ℕ) :
     exact FreeAbelianGroup.lift_apply_of _ _
   right_inv c := by
     funext s
-    exact FreeAbelianGroup.lift_ext _ _ fun y ↦ by simp
+    exact FreeAbelianGroup.lift_ext _ _ fun y ↦ by simp <;> rfl
   map_add' c c' := by
     funext s
     refine FreeAbelianGroup.lift_ext _ _ fun y ↦ ?_
@@ -1283,7 +1301,7 @@ abbrev TestRing : Type 1 := ObjectProperty.FullSubcategory (C := CommRingCat.{0}
 abbrev testIncl : TestRing ⥤ CommRingCat.{0} := ObjectProperty.ι _
 
 /-- Rules of points on commutative rings. -/
-abbrev PointFunctor : Type 1 := CommRingCat.{0} ⥤ Type 1
+abbrev PointFunctor : Type 2 := CommRingCat.{0} ⥤ Type 1
 
 /-! ### Locally constant functions as orthogonal idempotents -/
 
