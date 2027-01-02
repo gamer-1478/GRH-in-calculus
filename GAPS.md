@@ -62,3 +62,6 @@ Kept by the orchestrator; agents read it but do not edit it. Details for each fi
 - `New/Reduction/IntegralTargetForms`: `New.det_gram_comp` (basis form) is now `New.det_gram_basis_comp`. `det_gram_comp` means the one in Lib/General/LinearAlgebra/GramDeterminant.
 - `Lib/General/Algebra/LevelModulus`: `New.residueDatum` over ℚ_ℓ is now `New.padicResidueDatum`, with `isSchwartzBruhat_padicResidueDatum`. `residueDatum` means the adelic one in Lib/General/LinearAlgebra/BlockEmbeddings. The chunk with New/OneLift/FalseLifts/BottomOfTower also needs `isSchwartzBruhat_residueDatum` for the adelic one, which is **not stated anywhere yet**.
 - `check_names.py` lists such clashes; run it after each chunk.
+
+## To rename (waiting for pull request #4, which edits the same file)
+- `Lib/General/Algebra/CartanMap`: `New.DiscreteModule.IsShortExact` (for `MatRep`) clashes with the original's `New.DiscreteModule.IsShortExact` in Lib/ClassField/GaloisCohomology/ContinuousCocycles. Rename the CartanMap one to `New.MatRep.IsShortExact`, with its users.
