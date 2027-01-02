@@ -1,6 +1,6 @@
 # Work queue
 
-Orchestrator-owned. Status: [ ] todo, [~] running, [x] done.
+Status: [ ] todo, [~] running, [x] done. To claim a task, mark it [~] and push that one-line commit to main before you start.
 Definitions used by the most files come first, and files of one topic stay together.
 A chunk may start when every chunk after "needs" is [x]. "below n files" = how many files rest on it. `requeue.py` rebuilds the order; `check_needs.py` checks the "needs" lists, also through files that are already written.
 
