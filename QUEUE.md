@@ -4,6 +4,15 @@ Orchestrator-owned. Status: [ ] todo, [~] running, [x] done.
 Definitions used by the most files come first, and files of one topic stay together.
 A chunk may start when every chunk after "needs" is [x]. "below n files" = how many files rest on it. `requeue.py` rebuilds the order; `check_needs.py` checks the "needs" lists, also through files that are already written.
 
+# Extra tasks
+
+## [~] T1: repair the trackers (token-level overlap check, overlap/README.md, GAPS.md, unlisted files, rule changes in AGENT_NOTES.md and BRIEF.md) — running
+## [ ] T2: concept pilot, one Gaussian summation theorem (survey in CONCEPTS.md, then prove it and rederive the Poisson step of DirichletTheta); blocks Q045, Q091, Q106, Q154
+## [ ] T3: redo the near-copied proofs, one file each, claimed as "T3: <file>" — needs T1
+## [ ] T4: fill the sorries other files rest on, one file each, claimed as "T4: <file>" (QuadraticTwist, Primes, then Cohomology/Etale/Basic)
+## [ ] T5: fix the files under "Fails on its own errors" in DOES_NOT_COMPILE.md, one file each, claimed as "T5: <file>" (needs Lean)
+## [ ] T6: rewrite the next ready chunk in QUEUE.md (see check_needs.py)
+
 # To do and running
 
 ## [~] Q007: Lib/Adelic/Adeles + Lib/Adelic/Unitary + Lib/Adelic/Witt (3 files, 1990 lines, below 586 files) — needs Q004, Q005, Q006 — running
