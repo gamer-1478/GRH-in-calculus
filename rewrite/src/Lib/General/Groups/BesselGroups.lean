@@ -193,7 +193,7 @@ def agreeWithOneOn (r : n → n → Prop) (R : Type*) [CommRing R]
       rw [mul_apply]
       refine sum_eq_zero fun k _ ↦ ?_
       by_cases hik : r i k
-      · rw [sub_apply, hx i k hik, sub_self, zero_mul]
+      · rw [Matrix.sub_apply, hx i k hik, sub_self, zero_mul]
       · have hkj := (h_split i k j hij).resolve_left hik
         have hy' : y.val k j = (1 : Matrix n n R) k j := hy k j hkj
         rw [hy', one_apply]
@@ -202,7 +202,7 @@ def agreeWithOneOn (r : n → n → Prop) (R : Type*) [CommRing R]
           subst hk
           exact absurd hij hik
         · rw [mul_zero]
-    rw [h, zero_mul, zero_add, sub_apply, sub_eq_zero] at key
+    rw [h, zero_mul, zero_add, Matrix.sub_apply, sub_eq_zero] at key
     exact key.trans (hy i j hij)
   inv_mem' := fun {u} hu i j hij ↦ by
     -- rows `k` with `r i k` form a set `I`; `u` has no entry from outside `I` into `I`
@@ -270,9 +270,9 @@ lemma conj_mem_unitriangular {lev : n → α} {u d : GL n R} (hd : d.val.BlockTr
     · rw [hd_inv hk, zero_mul]
     have hkl : lev l ≤ lev k := ((not_lt.1 hl).trans hij).trans (not_lt.1 hk)
     have : u.val k l = (1 : Matrix n n R) k l := hu k l hkl
-    rw [sub_apply, this, sub_self, mul_zero]
+    rw [Matrix.sub_apply, this, sub_self, mul_zero]
   change (d⁻¹ * u * d).val i j = _
-  rw [h, add_apply, zero, add_zero]
+  rw [h, Matrix.add_apply, zero, add_zero]
 
 /-- A matrix with identity diagonal blocks and zeros below has determinant `1`. -/
 lemma det_eq_one_of_unitriangular {lev : n → α} {Z : Matrix n n R}

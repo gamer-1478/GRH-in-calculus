@@ -184,8 +184,11 @@ lemma New.finite_prime_q_star_eq (E : Type*) [Field E] [NumberField E] [IsCMFiel
   have : Fact w.q.Prime := ⟨h_prime⟩
   have h_card : Nat.card (𝓞 E ⧸ w.asIdeal) = w.q := by
     rw [FinPlace.q, absNorm_apply, Submodule.cardQuot_apply]
-  have : Nontrivial (𝓞 E ⧸ w.asIdeal) := Ideal.Quotient.nontrivial w.isPrime.ne_top
-  have : CharP (𝓞 E ⧸ w.asIdeal) w.q := charP_of_card_eq_prime h_card
+  have : Nontrivial (𝓞 E ⧸ w.asIdeal) := Ideal.Quotient.nontrivial_iff.2 w.isPrime.ne_top
+  have : Finite (𝓞 E ⧸ w.asIdeal) := Nat.finite_of_card_ne_zero (h_card ▸ h_prime.ne_zero)
+  have : Fintype (𝓞 E ⧸ w.asIdeal) := Fintype.ofFinite _
+  have : CharP (𝓞 E ⧸ w.asIdeal) w.q :=
+    charP_of_card_eq_prime (by rw [← Nat.card_eq_fintype_card]; exact h_card)
   have : NeZero w.q := ⟨h_prime.ne_zero⟩
   have : Finite (𝓞 E ⧸ w.asIdeal) := Nat.finite_of_card_ne_zero (h_card ▸ h_prime.ne_zero)
   have h_surj : Function.Surjective (ZMod.castHom (dvd_refl w.q) (𝓞 E ⧸ w.asIdeal)) :=
@@ -315,14 +318,14 @@ lemma aroots_eq_frobenius_orbit {P : k[X]} (hP : Irreducible P) {x : K} (hx : ae
     rw [card_image_of_injOn h_inj, card_range]
   have h_eq : (range P.natDegree).image f = (P.aroots K).toFinset :=
     eq_of_subset_of_card_le h_sub
-      (h_card ▸ (Multiset.toFinset_card_le _).trans h_roots)
+      (by rw [h_card]; exact (Multiset.toFinset_card_le _).trans h_roots)
   have h_nodup : (P.aroots K).Nodup := by
     rw [← Multiset.toFinset_card_eq_card_iff_nodup]
     refine le_antisymm (Multiset.toFinset_card_le _) ?_
     rw [← h_eq, h_card]
     exact h_roots
   rw [← Multiset.dedup_eq_self.2 h_nodup, ← Multiset.toFinset_val, ← h_eq,
-    image_val_of_injOn h_inj, range_val]
+    image_val_of_injOn h_inj, Finset.range_val]
 
 /-- The roots of `P ^ j` go `j` times round the cycle. -/
 lemma aroots_pow_eq_frobenius_orbit {P : k[X]} (hP : Irreducible P) {x : K} (hx : aeval x P = 0)
