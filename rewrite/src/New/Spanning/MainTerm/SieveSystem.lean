@@ -100,7 +100,7 @@ to a bound on the norm of their product. -/
 lemma norm_prod_mul_le_prod_mul {f : τ → ℂ} {g : τ → ℝ} {a : ℂ} {b : ℝ}
     (hf : ∀ v : τ, ‖f v‖ ≤ g v) (ha : ‖a‖ ≤ b) : ‖(∏ v : τ, f v) * a‖ ≤ (∏ v : τ, g v) * b := by
   have h_prod : ∏ v, ‖f v‖ ≤ ∏ v, g v :=
-    prod_le_prod (fun v _ ↦ norm_nonneg _) fun v _ ↦ hf v
+    Finset.prod_le_prod₀ (fun v _ ↦ norm_nonneg _) fun v _ ↦ hf v
   rw [norm_mul, norm_prod]
   exact mul_le_mul h_prod ha (norm_nonneg _) ((prod_nonneg fun v _ ↦ norm_nonneg _).trans h_prod)
 
@@ -231,7 +231,7 @@ lemma SieveSystem.pi (K : SieveSystem u ι n J ψ B₀ Λ β) [SFinite (volume :
     have h_split : f = fun x : (τ → ℂ) × C ↦ (∏ v, g v (x.1 v)) * h x.2 := by
       funext x
       simp only [f, g, h, headAt_update, comp_update, prod_mul_distrib, Prod.map_fst, Prod.map_snd,
-        Prod.fst_mul, Prod.snd_mul, Pi.mul_apply, comp_apply]
+        Prod.fst_mul, Prod.snd_mul, Pi.mul_apply, Function.comp_apply]
       ring
     obtain ⟨h_int, h_val⟩ := integrable_and_integral_prod_mul_snd (g := g) (h := h)
       (fun v ↦ (h_factor v).integrable_mul_update hi _ _ _) (K.integrable_mul_update hi _ _ _)
@@ -272,7 +272,7 @@ lemma SieveSystem.pi (K : SieveSystem u ι n J ψ B₀ Λ β) [SFinite (volume :
         (Pi.isUnit_iff.1 hξ₁ v))
       (K.norm_le_of_isUnit_sub i (Prod.snd ∘ p) (Prod.snd ∘ q) hi hξ₂)).trans_eq ?_
     simp only [prod_mul_distrib, headAt, Prod.fst_sub, Prod.snd_sub, Prod.map_fst, Prod.map_snd,
-      Pi.sub_apply, comp_apply]
+      Pi.sub_apply, Function.comp_apply]
     ring
 
 /-! ### Sums over all pairs from a finite family -/
@@ -310,7 +310,8 @@ lemma SieveSystem.norm_integral_mul_sum_update_le (K : SieveSystem u ι n J ψ B
   have h_int (p q : τ) := K.integrable_mul_update hi (a p) (a q) ξ
   have h_bound : β ξ * (∑ p : τ, Λ i (a p)) ^ 2 =
       ∑ p : τ, ∑ q : τ, β ξ * (Λ i (a p) * Λ i (a q)) := by
-    simp only [sq, sum_mul_sum, mul_sum]
+    rw [sq, Finset.sum_mul_sum]
+    simp only [Finset.mul_sum]
   simp only [mul_sum univ _ (ψ _), h_bound]
   rw [integral_finsetSum _ fun p _ ↦ integrable_finsetSum _ fun q _ ↦ h_int p q]
   refine norm_sum_le_of_le _ fun p _ ↦ ?_
