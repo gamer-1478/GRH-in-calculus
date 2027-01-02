@@ -117,12 +117,12 @@ lemma laplace_pow {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
     have hderiv_v : ∀ t ∈ Ioi (0 : ℝ), HasDerivAt (fun x : ℝ ↦ Complex.exp (-s * x) / (-s))
         (Complex.exp (-s * t)) t := fun t _ ↦ by
       have h1 : HasDerivAt (fun x : ℝ ↦ -s * (x : ℂ)) (-s) t := by
-        simpa using (hasDerivAt_id (t : ℂ)).ofReal_comp.const_mul (-s)
+        simpa using ((hasDerivAt_id t).ofReal_comp).const_mul (-s)
       simpa [hs0] using (h1.cexp.div_const (-s))
     have h_int_u'v : IntegrableOn (fun t : ℝ ↦ (((k + 1 : ℕ) : ℂ) * (t : ℂ) ^ k) *
         (Complex.exp (-s * t) / (-s))) (Ioi 0) := by
-      simpa [mul_assoc, mul_div_assoc] using
-        ((integrableOn_pow_mul_exp_neg hs k).div_const (-s)).const_mul ((k + 1 : ℕ) : ℂ)
+      have h := ((integrableOn_pow_mul_exp_neg hs k).div_const (-s)).const_mul ((k + 1 : ℕ) : ℂ)
+      exact IntegrableOn.congr_fun h (fun t _ ↦ by ring) measurableSet_Ioi
     have h_int_uv' : IntegrableOn (fun t : ℝ ↦ (t : ℂ) ^ (k + 1) * Complex.exp (-s * t)) (Ioi 0) :=
       integrableOn_pow_mul_exp_neg hs (k + 1)
     have h0 : Tendsto (fun t : ℝ ↦ (t : ℂ) ^ (k + 1) * (Complex.exp (-s * t) / (-s)))
@@ -131,7 +131,7 @@ lemma laplace_pow {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
       have hc : Continuous fun t : ℝ ↦ (t : ℂ) ^ (k + 1) * (Complex.exp (-s * t) / (-s)) := by
         fun_prop
       simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-    have h∞ : Tendsto (fun t : ℝ ↦ (t : ℂ) ^ (k + 1) * (Complex.exp (-s * t) / (-s)))
+    have hInf : Tendsto (fun t : ℝ ↦ (t : ℂ) ^ (k + 1) * (Complex.exp (-s * t) / (-s)))
         atTop (𝓝 0) := by
       -- the norm is `t^(k+1) e^{-(Re s) t} / |s|`, and the power loses to the exponential
       rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -145,7 +145,7 @@ lemma laplace_pow {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
       rw [Real.rpow_natCast, norm_mul, norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg ht,
         norm_neg, Complex.norm_exp, h_re]
       ring
-    have key := integral_Ioi_mul_deriv_eq_deriv_mul hderiv_u hderiv_v h_int_uv' h_int_u'v h0 h∞
+    have key := integral_Ioi_mul_deriv_eq_deriv_mul hderiv_u hderiv_v h_int_uv' h_int_u'v h0 hInf
     have e1 : ∫ t : ℝ in Ioi 0, (t : ℂ) ^ (k + 1) * Complex.exp (-s * t) =
         -∫ t : ℝ in Ioi 0, ((k + 1 : ℕ) : ℂ) * (t : ℂ) ^ k * (Complex.exp (-s * t) / (-s)) := by
       simpa using key
@@ -159,6 +159,7 @@ lemma laplace_pow {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
     rw [Nat.factorial_succ]
     push_cast
     field_simp
+    ring
 
 /-! ### `entireL` and the logarithmic derivative -/
 
@@ -236,20 +237,20 @@ lemma tendsto_sub_mul_deriv_div_analyticOrderNatAt {f : ℂ → ℂ} (hf : Analy
   have h_prod : deriv (fun w : ℂ ↦ (w - s) ^ n • g w) z =
       n * (z - s) ^ (n - 1) * g z + (z - s) ^ n * deriv g z := by
     have h1 : HasDerivAt (fun w : ℂ ↦ (w - s) ^ n) (n * (z - s) ^ (n - 1)) z := by
-      simpa using ((hasDerivAt_id z).sub_const s).pow n
+      exact ((hasDerivAt_pow n (z - s)).comp z ((hasDerivAt_id z).sub_const s)).congr_deriv (by simp)
     have h2 := h1.smul hg_an.differentiableAt.hasDerivAt
-    rw [h2.deriv]; simp [smul_eq_mul]; ring
+    rw [show (fun w : ℂ ↦ (w - s) ^ n • g w) = (fun w ↦ (w - s) ^ n) • g from rfl, h2.deriv]
+    simp [smul_eq_mul]; ring
   symm
   rw [hz_d, hz, h_prod]
   simp only [smul_eq_mul]
   rcases n.eq_zero_or_pos with h0 | hpos
-  · simp [h0]
-    field_simp
+  · have h0' : analyticOrderNatAt f s = 0 := h0
+    simp [h0, h0']
   · have hpow : (z - s) ^ n = (z - s) ^ (n - 1) * (z - s) := by
       rw [← pow_succ]; congr 1; omega
     rw [hpow]
     field_simp
-    ring
 
 /-- The logarithmic derivative of `entireL χ` has at most a simple pole at `s`, with residue the
 order of vanishing of `entireL χ` there. -/
