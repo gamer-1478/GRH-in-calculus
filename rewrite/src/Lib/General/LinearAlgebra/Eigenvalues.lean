@@ -855,7 +855,7 @@ lemma amitsur_charpoly_mem_of_span
       have map_b : (ρ (b • s)).map C = (C (algebraMap B A b) : A[X]) • (ρ s).map C := by
         rw [map_smul]
         ext i j : 1
-        rw [map_apply, smul_apply, smul_apply, map_apply, Algebra.smul_def, C_mul, smul_eq_mul]
+        rw [map_apply, Matrix.smul_apply, smul_apply, map_apply, Algebra.smul_def, C_mul, smul_eq_mul]
       have h : (X : A[X]) • Φ (X ^ m * C (b • s))
           = (X ^ (m + 1) * C (algebraMap B A b)) • (ρ s).map C := by
         rw [ΦXpow, ΦC, map_b, smul_smul, smul_smul, ← pow_succ']

@@ -39,7 +39,7 @@ lemma New.norm_det_le_pow_of_form_le {H : Matrix ι ι ℂ} (hH : H.PosSemidef) 
     rw [unit, Complex.one_re, mul_one] at h
     exact (hH.1.eigenvalues_eq i).le.trans h
   rw [hH.1.det_eq_prod_eigenvalues, norm_prod, ← Finset.card_univ, ← Finset.prod_const]
-  refine Finset.prod_le_prod (fun _ _ ↦ norm_nonneg _) fun i _ ↦ ?_
+  refine Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun i _ ↦ ?_
   exact (Complex.norm_of_nonneg (hH.eigenvalues_nonneg i)).le.trans (le i)
 
 /-- `0 ≤ P ≤ Q` implies `|det P| ≤ |det Q|`: in coordinates where `Q` is the unit form, `P` takes
@@ -55,7 +55,7 @@ lemma New.norm_det_le_norm_det_of_posSemidef (hP : P.PosSemidef) (h_le : (Q - P)
     have h0 : star v ⬝ᵥ P *ᵥ v = 0 := by
       refine le_antisymm ?_ (hP.dotProduct_mulVec_nonneg v)
       simpa [hQv] using mono v
-    have hPv := (hP.dotProduct_mulVec_zero_iff v).1 h0
+    have hPv := hP.dotProduct_mulVec_zero_iff.1 h0
     rw [exists_mulVec_eq_zero_iff.1 ⟨v, hv, hPv⟩]
     simp
   have hQpsd : Q.PosSemidef := by
@@ -113,7 +113,7 @@ lemma New.norm_det_sq_le_of_posSemidef {A B : Matrix ι ι ℂ} (h : (fromBlocks
     have h0 : star (Sum.elim x 0) ⬝ᵥ fromBlocks P A B Q *ᵥ Sum.elim x 0 = 0 := by
       rw [form]
       simp [hPx]
-    have h1 := (h.dotProduct_mulVec_zero_iff _).1 h0
+    have h1 := h.dotProduct_mulVec_zero_iff.1 h0
     have hBx : B *ᵥ x = 0 := by
       funext i
       have h2 := congrFun h1 (Sum.inr i)
@@ -126,7 +126,7 @@ lemma New.norm_det_sq_le_of_posSemidef {A B : Matrix ι ι ℂ} (h : (fromBlocks
     simp [hAdet, hPdet]
   have hPunit : IsUnit P.det := isUnit_iff_ne_zero.2 hPdet
   have hPpos : P.PosDef := hP.posDef_iff_det_ne_zero.2 hPdet
-  have hBA : B = Aᴴ := by rw [← hAB, conjTranspose_conjTranspose]
+  have hBA : B = Aᴴ := by rw [← hAB]
   set M : Matrix ι ι ℂ := Aᴴ * P⁻¹ * A with hM
   have hMpsd : M.PosSemidef := hPpos.inv.posSemidef.conjTranspose_mul_mul_same _
   have height : (Q - M).PosSemidef := by
@@ -312,7 +312,8 @@ theorem principalMinor_eq_det :
     · simp [hi]
     · have ne : i ≠ j := fun h ↦ hi (h ▸ hj)
       simp [hi, ne]
-    · simp [hi, one_apply, Subtype.ext_iff]
+      exact one_apply_ne ne
+    · by_cases h : i = j <;> simp [hi, hj, one_apply, Subtype.ext_iff, h]
   rw [← det_submatrix_equiv_self (Equiv.sumCompl p), block, det_fromBlocks_zero₂₁, det_one,
     mul_one]
   rfl
@@ -362,8 +363,9 @@ theorem jacobi_complementary_minor (hx : x.det ≠ 0) :
   rw [eq_div_iff hx, principalMinor_eq_det, principalMinor_eq_det, ← det_mul, swap]
 
 @[fun_prop]
-theorem continuous_principalMinor : Continuous fun y : Matrix n n ℂ ↦ principalMinor y p :=
-  (continuous_matrix fun i j ↦ continuous_id.matrix_elem (i : n) (j : n)).matrix_det
+theorem continuous_principalMinor : Continuous fun y : Matrix n n ℂ ↦ principalMinor y p := by
+  simp only [principalMinor_eq_det]
+  fun_prop
 
 theorem principalMinor_of_forall (hp : ∀ i : n, p i) : principalMinor x p = x.det :=
   det_submatrix_equiv_self (Equiv.subtypeUnivEquiv hp) x
@@ -530,7 +532,7 @@ theorem U.norm_det : ‖g.val.val.det‖ = 1 := by
     rw [one_mul]
     linear_combination h
   have h2 := congrArg norm h1
-  rw [norm_mul, norm_star, norm_one] at h2
+  rw [norm_mul, norm_star, NormOneClass.norm_one] at h2
   nlinarith [norm_nonneg g.val.val.det]
 
 theorem U.norm_inv : ‖g⁻¹.val.val‖ = ‖g.val.val‖ := by
@@ -538,7 +540,7 @@ theorem U.norm_inv : ‖g⁻¹.val.val‖ = ‖g.val.val‖ := by
     rcases isEmpty_or_nonempty n with h | h
     · rw [Subsingleton.elim (1 : Matrix n n ℂ) 0, norm_zero]
       exact zero_le_one
-    · exact norm_one.le
+    · exact NormOneClass.norm_one.le
   have hJ : ‖J‖ ≤ 1 := by
     have h : ‖J‖ * ‖J‖ ≤ 1 := by
       rw [← norm_star_mul_self, show star J = J from isHermitian.eq, mul_self]
