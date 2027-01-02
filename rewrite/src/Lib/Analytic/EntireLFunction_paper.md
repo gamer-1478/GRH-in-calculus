@@ -26,7 +26,7 @@ Same exports and statements, different arguments where Mathlib permits.
 | `logDeriv_mul`, `logDeriv_fun_pow` | explicit product rule in `HasDerivAt` |
 | $k$th derivative of the moment generating function | induction on $k$ with integration by parts |
 | log-derivative lemma specialised to `entireL` | general lemma for any analytic $f$ of finite order, then specialised |
-Open (1 sorry): the decay `t^(k+1) e^{-st} -> 0` at infinity in `laplace_pow`. `quadTwist_apply` is re-proved by splitting on `IsCoprime n (N d)` and treating each factor separately; the earlier moment-generating-function proof of `laplace_pow` is gone.
+Open: none. The decay `t^(k+1) e^{-st} -> 0` at infinity in `laplace_pow` is now proved: the norm is $t^{k+1}e^{-(\operatorname{Re}s)t}/|s|$, and a power loses to a decaying exponential (filled 2027-01-02, not yet compiled). `quadTwist_apply` is re-proved by splitting on `IsCoprime n (N d)` and treating each factor separately; the earlier moment-generating-function proof of `laplace_pow` is gone.
 
 ## Sources
 Davenport, *Multiplicative Number Theory* (ch. 11–12); Montgomery–Vaughan, *MNT I* §1.1 (cited from memory).

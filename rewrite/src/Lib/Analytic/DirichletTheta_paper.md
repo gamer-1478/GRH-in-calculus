@@ -15,7 +15,7 @@ Same definitions and exports (`gaussianMonomial`, `gaussianTheta`, `thetaSeries`
 2. **Mellin of the Gaussian.** $\int_0^\infty w(z)z^{s-1}dz=\tfrac12\pi^{-(s+j)/2}\Gamma(\tfrac{s+j}2)=\tfrac12\Gamma_{\mathbb R}(s+j)$:
    substitute $u=z^2$ (`mellin_pow_mul_comp_sq`) and scale the Gamma integral (`mellin_exp_neg_pi_mul`).
 3. **Term-by-term Mellin transform.** $\int u^{s-1}c(n)w(nu)du=c(n)n^{-s}\Gamma_j(s)$; summing against
-   $\sum n^{-\sigma}<\infty$ gives $\Gamma_j(s)L(s,c)$ for $\operatorname{Re}s>1$ (dominated convergence; 3 plumbing sorries).
+   $\sum n^{-\sigma}<\infty$ gives $\Gamma_j(s)L(s,c)$ for $\operatorname{Re}s>1$ (dominated convergence; 1 sorry left, the summability of the term integrals).
 4. **Poisson summation.** In each class $a$ mod $q$ the Gaussian/odd-Gaussian Poisson formula
    $\sum_ne(an)w(n/t)=i^jt\sum_nw((n+a)t)$ (Mathlib's Hurwitz kernel functional equations); combining classes with
    the Fourier coefficients $\mathcal F^{-1}\chi$ gives $t|\sum\chi(n)w(nt)|=|\sum\mathcal F^{-1}\chi(n)\,w(n/(qt))|$.
@@ -38,7 +38,7 @@ Same definitions and exports (`gaussianMonomial`, `gaussianTheta`, `thetaSeries`
 | $|\theta(1/(qt))|=|\theta(t)|$ by one rewrite chain | explicit constants: $A(1/(qt))=\sqrt q\,t\,A(t)$, then $\sqrt{(qt)^{-1}}\sqrt q\,t=\sqrt t$ |
 | continuation by `eqOn_of_preconnected_of_eventuallyEq` | difference of the two sides vanishes: `eqOn_zero_of_preconnected_of_eventuallyEq_zero` |
 | fold $(0,r]\to(r,\infty)$ | fold $(r,\infty)\to(0,r)$; `image_inv_const_mul_Ioo` renamed `image_inv_const_mul_Ioi` |
-Open (6 sorries): the three exchange steps below, the pointwise `cpow` identity in `mellin_pow_mul_comp_sq`, and two bookkeeping steps inside `hasSum_mul_gaussianMonomial_of_classes` (divisibility of the class representative and the pointwise value). Previously also:  integrability/summability of the term integrals and the sum–integral exchange in
+Open (1 sorry): summability of the term integrals in `mellin_gaussianTheta` (each is $|c(n)|\,n^{-\sigma}\int_0^\infty u^{\sigma-1}|w(u)|\,du$ by $u\mapsto nu$, and $\sum n^{-\sigma}<\infty$). Filled on 2027-01-02, not yet compiled: the pointwise `cpow` identity in `mellin_pow_mul_comp_sq` ($\log t$ is real, so $(t^2)^a=t^{2a}$); integrability of each term (the base integral converges since $|w(u)|\le3e^{-2u}\le3e^{-u}$, then scale $u\mapsto nu$); the sum–integral exchange (pull $u^{s-1}$ into the series); and the two bookkeeping steps in `hasSum_mul_gaussianMonomial_of_classes` ($q\mid n-a$ exactly, and $(a+qm)t=(m+a/q)(qt)$). Previously also:  integrability/summability of the term integrals and the sum–integral exchange in
 `mellin_gaussianTheta`; regrouping $\mathbb Z$ by residue classes in `hasSum_mul_gaussianMonomial_of_classes`.
 Poisson summation itself is taken from Mathlib's kernels (not re-derived from Fourier inversion).
 

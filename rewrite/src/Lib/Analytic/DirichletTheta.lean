@@ -207,7 +207,26 @@ lemma mellin_pow_mul_comp_sq (F : ℝ → ℂ) (k : ℕ) (s : ℂ) :
       (|(2 : ℝ)| * t ^ ((2 : ℝ) - 1)) • (((t ^ (2 : ℝ) : ℝ) : ℂ) ^ ((s + k) / 2 - 1) • F (t ^ (2 : ℝ))) =
         2 * ((t : ℂ) ^ (s - 1) • ((t : ℂ) ^ k * F (t ^ 2))) := by
     intro t ht
-    sorry -- `((t ^ 2 : ℝ) : ℂ) ^ a = (t : ℂ) ^ (2 * a)` for `t > 0` (`ofReal_cpow`, `cpow_nat_mul`), then `cpow_add`
+    have ht0 : (t : ℂ) ≠ 0 := ofReal_ne_zero.2 ht.ne'
+    -- `log t` is real, so `(t^2)^a = t^(2a)` holds for complex powers
+    have h_im : (Complex.log (t : ℂ) * 2).im = 0 := by
+      rw [← ofReal_log ht.le]
+      norm_cast
+    have h_sq : ((t ^ (2 : ℝ) : ℝ) : ℂ) ^ ((s + k) / 2 - 1) = (t : ℂ) ^ (s + k - 2) := by
+      rw [ofReal_cpow ht.le, ofReal_ofNat,
+        ← cpow_mul _ (by rw [h_im]; linarith [pi_pos]) (by rw [h_im]; exact pi_pos.le)]
+      congr 1
+      ring
+    have h_arg : t ^ (2 : ℝ) = t ^ 2 := Real.rpow_two t
+    have h_lin : |(2 : ℝ)| * t ^ ((2 : ℝ) - 1) = 2 * t := by norm_num
+    -- `t · t^(s+k-2) = t^(s-1) · t^k`
+    have h_comb : (t : ℂ) * (t : ℂ) ^ (s + k - 2) = (t : ℂ) ^ (s - 1) * (t : ℂ) ^ k := by
+      rw [← cpow_natCast, ← cpow_add _ _ ht0, show s - 1 + (k : ℂ) = s + k - 2 + 1 by ring,
+        cpow_add _ _ ht0, cpow_one]
+      ring
+    rw [h_sq, h_arg, h_lin, Complex.real_smul, smul_eq_mul, smul_eq_mul]
+    push_cast
+    linear_combination (2 * F (t ^ 2)) * h_comb
   rw [setIntegral_congr_fun measurableSet_Ioi h_pt, integral_const_mul] at h
   rw [mellin, mellin, eq_div_iff two_ne_zero]
   simpa [mul_comm] using h.symm
@@ -252,9 +271,21 @@ lemma mellin_gaussianTheta (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (hs : 1 < s.re) :
       Complex.cpow_neg, div_eq_mul_inv]
     ring
   -- exchange of sum and integral
+  -- `∫ u^{s-1} w(u) du` converges: `|w(u)| ≤ 3 e^{-2u} ≤ 3 e^{-u}`
+  have h_base : MellinConvergent (fun u : ℝ ↦ (gaussianMonomial j u : ℂ)) s := by
+    refine (mellinConvergent_and_differentiableAt (D := 3) (fun t ht ↦ ?_)
+      (measurable_ofReal.comp (by unfold gaussianMonomial; fun_prop)) hs0).1
+    rw [Complex.norm_real]
+    refine (norm_gaussianMonomial_le ht.le).trans ?_
+    have h1 : rexp (-t) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+    have h0 : 0 ≤ rexp (-t) := (Real.exp_pos _).le
+    nlinarith
+  -- so does `∫ u^{s-1} c(n) w(n u) du`, by the scaling `u ↦ n u`
   have h_int (n : ℕ+) : Integrable (fun u : ℝ ↦ (u : ℂ) ^ (s - 1) • ((c n : ℂ) * gaussianMonomial j (n * u)))
       (volume.restrict (Ioi 0)) := by
-    sorry -- scaling of the integrable `u^{s-1} w(u)` (`mellinConvergent_and_differentiableAt`)
+    have h_scaled := ((MellinConvergent.comp_mul_left (f := fun u : ℝ ↦ (gaussianMonomial j u : ℂ))
+      (s := s) (by positivity : (0 : ℝ) < ((n : ℕ) : ℝ))).2 h_base).const_smul (c n)
+    simpa [MellinConvergent, IntegrableOn, smul_eq_mul] using h_scaled
   have h_sum : Summable fun n : ℕ+ ↦ ∫ u : ℝ in Ioi 0,
       ‖(u : ℂ) ^ (s - 1) • ((c n : ℂ) * gaussianMonomial j (n * u))‖ := by
     sorry -- `≤ n^{-σ} ∫ u^{σ-1} |w(u)| du` with `∑ n^{-σ} < ∞` (`σ > 1`)
@@ -263,7 +294,10 @@ lemma mellin_gaussianTheta (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (hs : 1 < s.re) :
     rw [← tsum_congr h_term]
     unfold mellin gaussianTheta
     rw [← hHS.tsum_eq]
-    sorry -- `tsum_congr`: `u^{s-1} • ∑' = ∑' u^{s-1} • …` (`tsum_const_smul`)
+    -- pull the factor `u^{s-1}` into the series (no summability needed over a field)
+    refine setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ ?_
+    simp only [smul_eq_mul]
+    exact tsum_mul_left.symm
   rw [h_eq, tsum_mul_right, mul_comm]
   congr 1
   rw [LSeries, tsum_pnat_eq_tsum_of_eq_zero (LSeries.term_zero c s)]
@@ -378,10 +412,27 @@ lemma hasSum_mul_gaussianMonomial_of_classes (Φ : ZMod q → ℂ) {S : ZMod q �
       rw [if_neg]
       intro h
       refine hn ⟨(n - a.val) / q, ?_⟩
-      sorry -- `(n : ZMod q) = a` gives `q ∣ n - a.val` (`ZMod.intCast_eq_intCast_iff_dvd_sub`); `Int.mul_ediv_cancel'`
+      -- `n ≡ a mod q`, so `q` divides `n - a.val` exactly
+      have h_dvd : (q : ℤ) ∣ n - a.val := by
+        rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+        push_cast
+        rw [h, ZMod.natCast_zmod_val, sub_self]
+      dsimp only
+      rw [Int.mul_ediv_cancel' h_dvd]
+      ring
     rw [← hg.hasSum_iff h_off]
     refine ((h_class a).mul_left (Φ a)).congr_fun fun m ↦ ?_
-    sorry -- pointwise: `((a.val + q m : ℤ) : ZMod q) = a` and `(m + a.val/q)(q t) = (a.val + q m) t`
+    -- `a.val + q m` lies in the class of `a`, and `(m + a.val/q)(q t) = (a.val + q m) t`
+    have h_cls : ((((a.val : ℤ) + q * m : ℤ)) : ZMod q) = a := by
+      push_cast
+      rw [ZMod.natCast_self, zero_mul, add_zero, ZMod.natCast_zmod_val]
+    have hq : (q : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne q
+    have h_arg : ((((a.val : ℤ) + q * m : ℤ)) : ℝ) * t = (m + a.val / q) * (q * t) := by
+      push_cast
+      field_simp
+      ring
+    simp only [Function.comp_apply]
+    rw [if_pos h_cls, h_cls, h_arg]
   simpa using hasSum_sum fun (a : ZMod q) (_ : a ∈ Finset.univ) ↦ h_range a
 
 /-- Fourier side: `𝓕⁻ Φ(n) = q⁻¹ ∑_a Φ(a) e(an/q)`, so the dual sum is the `Φ(a)/q`-weighted sum

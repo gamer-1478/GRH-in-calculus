@@ -133,7 +133,18 @@ lemma laplace_pow {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
       simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
     have h∞ : Tendsto (fun t : ℝ ↦ (t : ℂ) ^ (k + 1) * (Complex.exp (-s * t) / (-s)))
         atTop (𝓝 0) := by
-      sorry -- `t^(k+1) e^{-(Re s) t} → 0` (`Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero`), norm comparison
+      -- the norm is `t^(k+1) e^{-(Re s) t} / |s|`, and the power loses to the exponential
+      rw [tendsto_zero_iff_norm_tendsto_zero]
+      have h_real : Tendsto (fun t : ℝ ↦ t ^ ((k + 1 : ℕ) : ℝ) * Real.exp (-s.re * t) / ‖s‖)
+          atTop (𝓝 0) := by
+        simpa using (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero ((k + 1 : ℕ) : ℝ) s.re hs).div_const
+          ‖s‖
+      refine h_real.congr' ?_
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
+      have h_re : (-s * (t : ℂ)).re = -s.re * t := by simp
+      rw [Real.rpow_natCast, norm_mul, norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg ht,
+        norm_neg, Complex.norm_exp, h_re]
+      ring
     have key := integral_Ioi_mul_deriv_eq_deriv_mul hderiv_u hderiv_v h_int_uv' h_int_u'v h0 h∞
     have e1 : ∫ t : ℝ in Ioi 0, (t : ℂ) ^ (k + 1) * Complex.exp (-s * t) =
         -∫ t : ℝ in Ioi 0, ((k + 1 : ℕ) : ℂ) * (t : ℂ) ^ k * (Complex.exp (-s * t) / (-s)) := by
