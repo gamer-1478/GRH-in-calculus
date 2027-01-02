@@ -157,11 +157,11 @@ theorem exists_landsIn_smoothOfRelativeDimension {R k : Type} [CommRing R] [IsDo
     rw [hC, Finset.card_compl, Finset.card_image_of_injective _ hsolved, Finset.card_univ,
       Fintype.card_fin, Fintype.card_fin]
     omega
-  set free : Fin d → Fin n := C.orderEmbOfFin hcard with hfreeDef
+  set free : Fin d → Fin n := ⇑(C.orderEmbOfFin hcard) with hfreeDef
   have split : Function.Bijective (Sum.elim free solved) := by
     have inj : Function.Injective (Sum.elim free solved) := by
       refine (C.orderEmbOfFin hcard).injective.sumElim hsolved fun x y h ↦ ?_
-      have hx : free x ∈ C := C.orderEmbOfFin_mem hcard x
+      have hx : (C.orderEmbOfFin hcard) x ∈ C := C.orderEmbOfFin_mem hcard x
       rw [h, hC, Finset.mem_compl] at hx
       exact hx (Finset.mem_image_of_mem _ (Finset.mem_univ y))
     refine (Fintype.bijective_iff_injective_and_card _).2 ⟨inj, ?_⟩
