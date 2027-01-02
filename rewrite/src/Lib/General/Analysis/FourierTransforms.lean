@@ -145,7 +145,7 @@ lemma mul_quotMean_translate [hχ : IsDualFamily B₀ χ] (hF : IsContPeriodic B
   ring
 
 /-- **Fourier inversion** for summable coefficients. -/
-lemma fourier_inversion [hχ : IsDualFamily B₀ χ] (hF : IsContPeriodic B₀ F) {a : I → ℂ}
+lemma fourier_inversion [Countable I] [hχ : IsDualFamily B₀ χ] (hF : IsContPeriodic B₀ F) {a : I → ℂ}
     (ha : Summable a) (h_coef : ∀ i : I, a i = quotMean B₀ fun y : B ↦ χ i y * F y) (x : B) :
     HasSum (fun i : I ↦ χ (-i) x * a i) (F x) := by
   classical
@@ -206,7 +206,7 @@ lemma fourier_inversion [hχ : IsDualFamily B₀ χ] (hF : IsContPeriodic B₀ F
         one_mem' := ⟨0, by ext q; simp [e, hχ.zero_apply]⟩
         mul_mem' := by
           rintro _ _ ⟨i, rfl⟩ ⟨j, rfl⟩
-          exact ⟨i + j, by ext q; simp [e, neg_add, hχ.add_left]⟩ }
+          exact ⟨i + j, by ext q; simp [e, neg_add, hχ.add_left, mul_comm]⟩ }
     refine stone_weierstrass_span M ?_ ?_
     · rintro _ ⟨i, rfl⟩
       exact ⟨-i, by ext q; simp [e, ← hχ.conj_apply]⟩
@@ -258,7 +258,7 @@ lemma fourier_inversion [hχ : IsDualFamily B₀ χ] (hF : IsContPeriodic B₀ F
   simpa [F', (hχ.periodic _).apply_out_mk, hF.apply_out_mk, mul_comm] using this
 
 /-- A function whose coefficients vanish at all compatible frequencies is zero. -/
-lemma eq_zero_of_quotMean_mul_eq_zero [hχ : IsDualFamily B₀ χ] (hF : IsContPeriodic B₀ F)
+lemma eq_zero_of_quotMean_mul_eq_zero [Countable I] [hχ : IsDualFamily B₀ χ] (hF : IsContPeriodic B₀ F)
     (h_mean : ∀ i : I, RespectsQuasiPeriods (χ i) F → quotMean B₀ (fun y : B ↦ χ i y * F y) = 0)
     (x : B) : F x = 0 := by
   have h_coef : ∀ i : I, quotMean B₀ (fun y ↦ χ i y * F y) = 0 := by
@@ -316,9 +316,9 @@ lemma fderiv_mul_exp_div_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace �
       fderiv ℝ g x v * Complex.exp (h x / a) +
         g x * (Complex.exp (h x / a) * (fderiv ℝ h x v / a)) := by
   have h1 := (hg.hasFDerivAt.mul (hh.hasFDerivAt.mul_const a⁻¹).cexp)
-  have h2 : HasFDerivAt (fun y : E ↦ g y * Complex.exp (h y / a)) _ x := by
-    simpa only [div_eq_mul_inv, Pi.mul_def] using h1
-  rw [h2.fderiv]
+  have h2 : (fun y : E ↦ g y * Complex.exp (h y / a)) = g * fun y ↦ Complex.exp (h y * a⁻¹) := by
+    funext y; simp [div_eq_mul_inv]
+  rw [h2, h1.fderiv]
   simp [div_eq_mul_inv]
   ring
 
