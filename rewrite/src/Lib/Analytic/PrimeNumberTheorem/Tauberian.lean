@@ -187,7 +187,7 @@ lemma abs_gaussian_mean_sub_le {R : ℝ → ℝ} {L σ u : ℝ} (hR : Measurable
       (diff_int.add const_int).congr (Eventually.of_forall fun v ↦ by
         simp only [Pi.add_apply]; ring)
     rw [h1]
-    nth_rewrite 2 [← h2]
+    nth_rewrite 1 [← h2]
     rw [← integral_sub h3 const_int]
     congr 1; funext v; ring
   rw [eqn, ← Real.norm_eq_abs]
@@ -211,6 +211,7 @@ lemma eventually_log_pow_le_and_pow_le_exp_sqrt (c : ℝ) (A j : ℕ) : ∀ᶠ u
     div_lt_one (Real.exp_pos _)] at h2
   exact h2.le
 
+set_option maxHeartbeats 16000000 in
 /-- **Tauberian theorem.** -/
 theorem eventually_abs_le_inv_pow_of_transform {R : ℝ → ℝ} {F : ℂ → ℂ} {L : ℝ} (hR : Measurable R)
     (h_lip : ∀ u v : ℝ, 0 ≤ u → u ≤ v → v ≤ u + 1 → |R v - R u| ≤ L * (v - u))
@@ -273,6 +274,7 @@ theorem eventually_abs_le_inv_pow_of_transform {R : ℝ → ℝ} {F : ℂ → �
       have e : σ * T = u ^ (B + 3) := by
         rw [hσ_def, hT_def, show 2 * B + 4 = (B + 1) + (B + 3) by omega, pow_add]
         field_simp
+        ring
       rw [← mul_pow, e]
       exact pow_le_pow_left₀ hu0.le (le_self_pow₀ hu1 (by omega)) 2
     nlinarith
@@ -405,6 +407,7 @@ theorem eventually_abs_le_inv_pow_of_transform {R : ℝ → ℝ} {F : ℂ → �
       _ ≤ 6 * (1 / u ^ (B + 1)) := by gcongr; exact absorb _ (by omega)
   -- Cauchy's theorem on the rectangle
   have H_diff : DifferentiableOn ℂ H (uIcc (-η) 2 ×ℂ uIcc (-T) T) := by
+    clear_value H D η T σ l K
     intro z hz
     rw [mem_reProdIm, uIcc_of_le (by linarith), uIcc_of_le (by linarith)] at hz
     have hzD : 1 + z ∈ D := by
@@ -416,7 +419,10 @@ theorem eventually_abs_le_inv_pow_of_transform {R : ℝ → ℝ} {F : ℂ → �
       rw [mem_reProdIm, uIcc_of_le (by linarith), uIcc_of_le (by linarith)] at hw
       have h := rect_mem w.re w.im hw.1 hw.2
       rwa [re_add_im] at h
-    exact inner.mul (by fun_prop)
+    have hexp : DifferentiableWithinAt ℂ (fun z : ℂ ↦ cexp (z * u + (σ : ℂ) ^ 2 * z ^ 2 / 2))
+        (uIcc (-η) 2 ×ℂ uIcc (-T) T) z := by fun_prop
+    rw [hH]
+    exact inner.mul hexp
   have rect := Complex.integral_boundary_rect_eq_zero_of_differentiableOn H
     ⟨-η, -T⟩ ⟨2, T⟩ H_diff
   dsimp only at rect
@@ -533,7 +539,7 @@ theorem eventually_abs_le_inv_pow_of_transform {R : ℝ → ℝ} {F : ℂ → �
     refine (setIntegral_le_integral major (Eventually.of_forall fun τ ↦ by positivity)).trans ?_
     rw [integral_const_mul, integral_gaussian]
     have hroot : √(π / (σ ^ 2 / 4)) ≤ 4 / σ := by
-      rw [Real.sqrt_le_left (by positivity), div_pow,
+      rw [Real.sqrt_le_left (by positivity), div_pow (4 : ℝ) σ 2,
         div_le_div_iff₀ (by positivity) (by positivity)]
       nlinarith [Real.pi_lt_four, sq_nonneg σ]
     have hexp : rexp (2 * u + 2 * σ ^ 2) * rexp (-(σ ^ 2 * T ^ 2 / 4)) ≤ rexp (-u) := by
