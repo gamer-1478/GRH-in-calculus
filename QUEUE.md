@@ -11,10 +11,6 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Adelic/Witt/WittTheorem.lean
 - src/Lib/Adelic/Unitary/ComponentsAndBlockSums.lean
 
-## [~] Q008: Lib/Shimura/ComplexTheta (2 files, 1528 lines, below 524 files) — needs Q003 — running
-- src/Lib/Shimura/ComplexTheta/AppellHumbertData.lean
-- src/Lib/Shimura/ComplexTheta/DimensionFormula.lean
-
 ## [~] Q009: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (3 files, 1849 lines, below 508 files) — needs Q002, Q004 — running
 - src/Lib/ClassField/Places/LocalFields.lean
 - src/Lib/ClassField/GaloisCohomology/ShapiroCorestriction.lean
@@ -37,7 +33,7 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/Lib/Weil/Fock/WeightedNorms.lean
 - src/Lib/Adelic/Reduction/MinkowskiTheorems.lean
 
-## [ ] Q014: Lib/CM/Sigma (2 files, 1911 lines, below 463 files) — needs Q004, Q008
+## [~] Q014: Lib/CM/Sigma (2 files, 1911 lines, below 463 files) — needs Q004, Q008 — running
 - src/Lib/CM/Sigma/Basic.lean
 - src/Lib/CM/Sigma/ThetaSections.lean
 
@@ -1098,6 +1094,10 @@ A chunk may start when every chunk after "needs" is [x]. "below n files" = how m
 - src/New/Determinant/Twist/LongForms.lean
 
 # Finished
+
+## [x] Q008: Lib/Shimura/ComplexTheta (2 files, 1528 lines, below 524 files) — needs Q003
+- src/Lib/Shimura/ComplexTheta/AppellHumbertData.lean
+- src/Lib/Shimura/ComplexTheta/DimensionFormula.lean
 
 ## [x] Q004: Lib/ClassField/GaloisCohomology + Lib/ClassField/Places (6 files, 2717 lines, below 660 files) — needs Q002, Q003
 - src/Lib/ClassField/Places/GaloisDefs.lean
