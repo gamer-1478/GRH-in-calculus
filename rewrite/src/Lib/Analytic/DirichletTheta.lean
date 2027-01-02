@@ -290,7 +290,47 @@ lemma mellin_gaussianTheta (hc : ∀ n : ℕ, ‖c n‖ ≤ 1) (hs : 1 < s.re) :
     simpa [MellinConvergent, IntegrableOn, smul_eq_mul] using h_scaled
   have h_sum : Summable fun n : ℕ+ ↦ ∫ u : ℝ in Ioi 0,
       ‖(u : ℂ) ^ (s - 1) • ((c n : ℂ) * gaussianMonomial j (n * u))‖ := by
-    sorry -- `≤ n^{-σ} ∫ u^{σ-1} |w(u)| du` with `∑ n^{-σ} < ∞` (`σ > 1`)
+    -- each term is `‖c n‖ n^{-σ} J` with `J = ∫ v^{σ-1} |w(v)| dv`, by the scaling `v = n u`
+    set σ : ℝ := s.re with hσ
+    set J : ℝ := ∫ v : ℝ in Ioi 0, v ^ (σ - 1) * |gaussianMonomial j v| with hJ
+    have hJ0 : 0 ≤ J := setIntegral_nonneg measurableSet_Ioi fun v hv ↦
+      mul_nonneg (Real.rpow_nonneg (le_of_lt hv) _) (abs_nonneg _)
+    have h_eq (n : ℕ+) : ∫ u : ℝ in Ioi 0,
+        ‖(u : ℂ) ^ (s - 1) • ((c n : ℂ) * gaussianMonomial j (n * u))‖ =
+        ‖c n‖ * (((n : ℕ) : ℝ) ^ (-σ) * J) := by
+      have hn : (0 : ℝ) < ((n : ℕ) : ℝ) := by positivity
+      have h1 : ∀ u ∈ Ioi (0 : ℝ),
+          ‖(u : ℂ) ^ (s - 1) • ((c n : ℂ) * gaussianMonomial j (n * u))‖ =
+          ‖c n‖ * (((n : ℕ) : ℝ) ^ (1 - σ) *
+            ((((n : ℕ) : ℝ) * u) ^ (σ - 1) * |gaussianMonomial j (((n : ℕ) : ℝ) * u)|)) := by
+        intro u hu
+        have hu : (0 : ℝ) < u := hu
+        rw [smul_eq_mul, norm_mul, norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hu,
+          Complex.norm_real, Real.norm_eq_abs, Real.mul_rpow hn.le hu.le, Complex.sub_re,
+          Complex.one_re, ← hσ]
+        have h_cancel : ((n : ℕ) : ℝ) ^ (1 - σ) * ((n : ℕ) : ℝ) ^ (σ - 1) = 1 := by
+          rw [← Real.rpow_add hn]; simp
+        have hnu : ((n : ℕ+) : ℝ) = ((n : ℕ) : ℝ) := rfl
+        rw [hnu]
+        linear_combination (-(‖c n‖ * u ^ (σ - 1) *
+          |gaussianMonomial j (((n : ℕ) : ℝ) * u)|)) * h_cancel
+      rw [setIntegral_congr_fun measurableSet_Ioi h1, integral_const_mul, integral_const_mul,
+        integral_comp_mul_left_Ioi (fun v ↦ v ^ (σ - 1) * |gaussianMonomial j v|) 0 hn,
+        mul_zero, smul_eq_mul, ← hJ]
+      have h_pow : ((n : ℕ) : ℝ) ^ (1 - σ) * (((n : ℕ) : ℝ))⁻¹ = ((n : ℕ) : ℝ) ^ (-σ) := by
+        rw [← Real.rpow_neg_one, ← Real.rpow_add hn]; ring_nf
+      rw [← mul_assoc (((n : ℕ) : ℝ) ^ (1 - σ)), h_pow]
+    have h_bound (n : ℕ+) : ‖c n‖ * (((n : ℕ) : ℝ) ^ (-σ) * J) ≤ ((n : ℕ) : ℝ) ^ (-σ) * J := by
+      have : 0 ≤ ((n : ℕ) : ℝ) ^ (-σ) * J := mul_nonneg (by positivity) hJ0
+      calc ‖c n‖ * (((n : ℕ) : ℝ) ^ (-σ) * J) ≤ 1 * (((n : ℕ) : ℝ) ^ (-σ) * J) :=
+            mul_le_mul_of_nonneg_right (hc n) this
+        _ = _ := one_mul _
+    have h_summ : Summable fun n : ℕ+ ↦ ((n : ℕ) : ℝ) ^ (-σ) * J := by
+      have h := (Real.summable_nat_rpow.mpr (show -σ < -1 by linarith)).mul_right J
+      exact h.comp_injective PNat.coe_injective
+    refine Summable.of_nonneg_of_le (fun n ↦ ?_) (fun n ↦ ?_) h_summ
+    · exact integral_nonneg fun u ↦ norm_nonneg _
+    · rw [h_eq n]; exact h_bound n
   have hHS := hasSum_integral_of_summable_integral_norm h_int h_sum
   have h_eq : mellin (gaussianTheta j c) s = ∑' n : ℕ+, LSeries.term c s n * gaussianMellin j s := by
     rw [← tsum_congr h_term]

@@ -14,7 +14,7 @@ Last full check: 2027-01-02. 47 of 125 files compile. See [DOES_NOT_COMPILE.md](
 | `Lib/Adelic/QuotientMeasure/Basic.lean` | 2027-01-02 | 0 |
 | `Lib/Adelic/QuotientMeasure/IwasawaUnfolding.lean` | 2027-01-02 | 0 |
 | `Lib/Adelic/QuotientMeasure/UnfoldingInStages.lean` | 2027-01-02 | 0 |
-| `Lib/Analytic/DirichletTheta.lean` | 2027-01-02 | 1 |
+| `Lib/Analytic/DirichletTheta.lean` | 2027-01-02 | 0 |
 | `Lib/Analytic/PolyaVinogradov.lean` | 2027-01-02 | 0 |
 | `Lib/Analytic/ZeroSymmetry.lean` | 2027-01-02 | 0 |
 | `Lib/Base.lean` | 2027-01-02 | 0 |
