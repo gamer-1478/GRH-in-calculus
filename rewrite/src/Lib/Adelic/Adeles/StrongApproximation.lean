@@ -50,7 +50,8 @@ lemma coe_embFin (γ : U V.J) : (V.embFin γ : GL n (𝔸f E)) =
 @[simp]
 lemma _root_.New.stdSpace_embFin (γ : U (stdSpace E n).J) :
     ((stdSpace E n).embFin γ).val = GeneralLinearGroup.map (algebraMap E (𝔸f E)) γ := by
-  have h : (stdSpace E n).xFin = 1 := map_one (GeneralLinearGroup.map (RingHom.snd _ _))
+  have h : (stdSpace E n).xFin = 1 :=
+    map_one (GeneralLinearGroup.map (RingHom.snd (NumberField.InfinitePlace E → ℂ) (𝔸f E)))
   rw [coe_embFin, h, inv_one, one_mul, mul_one]
 
 instance fact_embFin_injective : Fact (Injective V.embFin) := by
@@ -87,7 +88,8 @@ instance discreteTopology_Gamma : DiscreteTopology V.Γ := by
     ext g
     have h : f g ∈ W ↔ (⟨f g, h_mem g⟩ : ratMatrices E n n) = 0 :=
       Set.ext_iff.1 h_eq ⟨f g, h_mem g⟩
-    rw [Set.mem_singleton_iff, Set.mem_preimage, h, Subtype.ext_iff]
+    rw [Set.mem_singleton_iff, Set.mem_preimage, h]
+    refine Iff.trans ?_ Subtype.ext_iff.symm
     change g = 1 ↔ (V.toRatCoords g.val : GL n (𝔸 E)).val - 1 = 0
     rw [sub_eq_zero, Units.val_eq_one, OneMemClass.coe_eq_one, EmbeddingLike.map_eq_one_iff,
       OneMemClass.coe_eq_one]
@@ -230,7 +232,7 @@ lemma abs_norm_eq_prod_norm_sq (x : E) :
   have h_abs (v : InfinitePlace E) : v x = ‖Φ v x‖ := by
     conv_lhs => rw [← mk_Φ v]
     rfl
-  rw [← prod_eq_abs_norm x]
+  rw [← Rat.cast_abs, ← prod_eq_abs_norm x]
   refine Finset.prod_congr rfl fun v _ ↦ ?_
   have h_two : mult v = 2 :=
     if_neg (not_isReal_iff_isComplex.2 (IsTotallyComplex.isComplex v))
@@ -322,7 +324,9 @@ lemma mem_ratAdeles_of_stdAddChar_eq_one {x : 𝔸 E}
       have h_T : T b = Algebra.trace ℚ E (b * a) := by
         simp only [T, h_inf, trace_eq_sum_Φ, map_mul]
       have h_eq : ψf E (algebraMap E (𝔸f E) b * x.2) = Real.fourierChar (T b) := by
-        rw [← inv_mul_eq_one.1 (by rw [← AddChar.map_neg_eq_inv]; exact h_prod b)]
+        have h1 := h_prod b
+        rw [AddChar.map_neg_eq_inv, inv_mul_eq_one] at h1
+        exact h1.symm
       rw [mul_sub, AddChar.map_sub_eq_div, h_eq, ← map_mul, ψf_coe, h_T, div_self']
     refine eq_of_forall_ψf_mul_eq fun t ↦ ?_
     obtain ⟨N, hN, h_N⟩ : ∃ N : ℕ, N ≠ 0 ∧
@@ -385,7 +389,7 @@ instance isDualFamily_ratAdeles :
     refine ⟨continuous_subtype_val.comp (continuous_stdAddChar.comp (by fun_prop)), ?_⟩
     rintro _ ⟨b, rfl⟩ x
     change (stdAddChar E (toAdele a * (toAdele b + x)) : ℂ) = stdAddChar E (toAdele a * x)
-    rw [mul_add, AddChar.map_add_eq_mul, ← map_mul, stdAddChar_toAdele, one_mul]
+    rw [mul_add, AddChar.map_add_eq_mul, ← map_mul toAdele, stdAddChar_toAdele, one_mul]
   add_left a b x := by
     rw [map_add, add_mul, AddChar.map_add_eq_mul, Circle.coe_mul]
   add_right a x y := by
@@ -480,7 +484,7 @@ lemma exists_toAdele_eq_add_single (w : FinPlace E) {W : Set (𝔸 E)} (hW : W �
     simp
   choose a ha using fun j ↦ (h_uniq (0, singleAdele w (t j))).exists
   let c (j : ℕ) : 𝔸 E := toAdele (a j) + (0, singleAdele w (t j))
-  have hc (j : ℕ) : c j ∈ closedBall (0 : InfinitePlace E → ℂ) R ×ˢ (Ô E : Set (𝔸f E)) :=
+  have hc (j : ℕ) : c j ∈ closedBall (0 : NumberField.InfinitePlace E → ℂ) R ×ˢ (Ô E : Set (𝔸f E)) :=
     hDC (ha j)
   obtain ⟨c₀, -, φ, hφ, h_lim⟩ := hC.tendsto_subseq hc
   have h_diff : Tendsto (fun k ↦ c (φ (k + 1)) - c (φ k)) atTop (𝓝 0) := by
@@ -507,6 +511,7 @@ lemma exists_toAdele_eq_add_single (w : FinPlace E) {W : Set (𝔸 E)} (hW : W �
     rw [Valuation.map_sub_eq_of_lt_right, h_t]
     rw [h_t, h_t, exp_lt_exp]
     have := hφ (Nat.lt_succ_self k)
+    simp only [Nat.succ_eq_add_one] at this
     omega
   rw [eq_neg_of_add_eq_zero_right h_w, Valuation.map_neg] at h_v
   have h_le := mem_Ô.1 h_int w
@@ -523,14 +528,14 @@ lemma strong_approximation {S : Set (FinPlace E)} (hS : S.Nonempty) :
   obtain ⟨w, hw⟩ := hS
   obtain ⟨R, -, hC, D, hDC, -, -, h_uniq⟩ := exists_hasFundDomain_toAdele (E := E)
   have h_W : ∀ᶠ m : 𝔸 E in 𝓝 0,
-      ∀ c ∈ closedBall (0 : InfinitePlace E → ℂ) R ×ˢ (Ô E : Set (𝔸f E)), x + m * c ∈ O := by
+      ∀ c ∈ closedBall (0 : NumberField.InfinitePlace E → ℂ) R ×ˢ (Ô E : Set (𝔸f E)), x + m * c ∈ O := by
     refine hC.eventually_forall_of_forall_eventually fun c _ ↦ ?_
     have h_cont : Continuous fun p : 𝔸 E × 𝔸 E ↦ x + p.1 * p.2 := by fun_prop
     exact h_cont.continuousAt.preimage_mem_nhds (by simpa using hO)
   obtain ⟨l, m, s, hl, hm, h_eq⟩ := exists_toAdele_eq_add_single w h_W
   -- write `x / l = a - c` with `a ∈ E` and `c` in the box
   obtain ⟨a, ha⟩ := (h_uniq (-(toAdele l⁻¹ * x))).exists
-  obtain ⟨c, hc, h_a⟩ : ∃ c ∈ closedBall (0 : InfinitePlace E → ℂ) R ×ˢ (Ô E : Set (𝔸f E)),
+  obtain ⟨c, hc, h_a⟩ : ∃ c ∈ closedBall (0 : NumberField.InfinitePlace E → ℂ) R ×ˢ (Ô E : Set (𝔸f E)),
       (toAdele a : 𝔸 E) = c + toAdele l⁻¹ * x :=
     ⟨_, hDC ha, (neg_add_cancel_right _ _).symm⟩
   have h_idem : (Exchange.idemAdele S * (0, singleAdele w s) : 𝔸 E) = (0, singleAdele w s) := by
@@ -593,6 +598,7 @@ lemma New.Exchange.denseRange_rat_matrix_add {E m n : Type*} [Field E] [CMType E
       idemAdele S • Matrix.of fun i j ↦ (p i j).2 := rfl
   change _ = x⁻¹.val * f p
   rw [h_split, Matrix.mul_add, Matrix.mul_smul]
+  rfl
 
 /-!
 ## One-sided Poisson summation on the adeles
@@ -619,7 +625,9 @@ lemma IsDualFamily.quotMean_stdAddChar_mul_integral {E : Type*} [Field E] [Numbe
     have h : ((γ + z : 𝔸 E) : 𝔸 E ⧸ ratAdeles E) = z := by
       rw [QuotientAddGroup.mk_add, (QuotientAddGroup.eq_zero_iff γ).2 hγ, zero_add]
     simp only [ψ, h]
-    rw [hψ.2 γ hγ z]
+    have h2 := hψ.2 γ hγ z
+    simp only at h2
+    rw [h2]
   -- translation invariance of the mean, shifting by `x`
   have h_shift (x : 𝔸 E) : (quotMean (ratAdeles E) fun z ↦ ψ z * ofReal (η ↑(z + x))) =
       (quotMean (ratAdeles E) fun z ↦ ψ z * ofReal (η z)) * ψ (-x) := by
@@ -719,7 +727,7 @@ lemma IsDualFamily.mul_le_integral_mul_of_le_sum {E : Type*} [Field E] [NumberFi
   -- the mean of `η` is its integral over the domain
   have h_J : ∫ q : 𝔸 E ⧸ ratAdeles E, η q ∂addHaarMeasure ⊤ = ∫ x in D, η x := by
     have h := average_quotMeasure_eq_quotMean (ratAdeles E) volume (F := fun y ↦ ofReal (η y))
-      ⟨by fun_prop, fun γ hγ x ↦ by rw [h_per γ hγ x]⟩
+      ⟨by fun_prop, fun γ hγ x ↦ by beta_reduce; rw [h_per γ hγ x]⟩
     rw [average_eq_integral, h_eq] at h
     simp only [quotMean, QuotientAddGroup.out_eq', integral_complex_ofReal] at h
     exact (ofReal_inj.1 h).symm
@@ -842,7 +850,8 @@ lemma New.isCompact_selfAdjointCodifferent {M : 𝔸f E} (hM : IsUnit M) :
     isCompact_Ô.image (continuous_const.mul continuous_id)
   have h_sa : IsClosed (selfAdjoint (𝔸f E) : Set (𝔸f E)) := isClosed_eq continuous_star continuous_id
   refine (h_sa.isClosedEmbedding_subtypeVal.isCompact_preimage h_compact).of_isClosed_subset
-    (AddSubgroup.isClosed_of_isOpen _ (isOpen_selfAdjointCodifferent E M)) fun z hz ↦ ?_
+    (AddSubgroup.isClosed_of_isOpen (selfAdjointCodifferent E M)
+      (isOpen_selfAdjointCodifferent E M)) fun z hz ↦ ?_
   have h_dual (u : 𝔸f E) (hu : u ∈ Ô E) : ψf E (u * (M * z)) = 1 := by
     rw [mul_comm]
     exact hz u hu
