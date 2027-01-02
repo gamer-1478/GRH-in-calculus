@@ -40,7 +40,7 @@ def Z1 : Submodule R (G → M) where
     abel⟩
   smul_mem' c f hf := ⟨hf.1.const_smul c, fun g h ↦ by
     show c • f (g * h) = c • f g + ρ g (c • f h)
-    rw [hf.2, smul_add, map_smul]⟩
+    rw [hf.2, _root_.smul_add, map_smul]⟩
 
 /-- The coboundary in degree 0: `m ↦ (g ↦ g · m - m)`. -/
 abbrev coboundaryMap : M →ₗ[R] G → M := LinearMap.pi fun g ↦ ρ g - LinearMap.id
@@ -59,7 +59,7 @@ def Z2 : Submodule R (G × G → M) where
     abel⟩
   smul_mem' c f hf := ⟨hf.1.const_smul c, fun g h k ↦ by
     show c • f (g * h, k) = c • f (g, h * k) - c • f (g, h) + ρ g (c • f (h, k))
-    rw [hf.2, map_smul, smul_add, smul_sub]⟩
+    rw [hf.2, map_smul, _root_.smul_add, smul_sub]⟩
 
 /-- 2-coboundaries: `(g, h) ↦ g · c h - c (g h) + c g` for continuous `c`. -/
 def B2 : Submodule R (G × G → M) where
@@ -78,7 +78,7 @@ def B2 : Submodule R (G × G → M) where
     rintro a f ⟨c, hc, hf⟩
     refine ⟨fun g ↦ a • c g, hc.const_smul a, fun g h ↦ ?_⟩
     show a • f (g, h) = ρ g (a • c h) - a • c (g * h) + a • c g
-    rw [hf, map_smul, smul_add, smul_sub]
+    rw [hf, map_smul, _root_.smul_add, smul_sub]
 
 /-- `H²(G, M)`: continuous 2-cocycles modulo coboundaries. -/
 @[instance_reducible]
@@ -256,12 +256,15 @@ def cyclicClass : QZChar G →+ ρ.invariants →+ H2 ρ :=
         (fun w ↦ Submodule.Quotient.mk
           ⟨fun p ↦ (χ.1 p.1).carry (χ.1 p.2) • (w : M), carry_smul_mem_Z2 ρ χ w⟩)
         (fun w w' ↦ congrArg Submodule.Quotient.mk
-          (Subtype.ext (funext fun p ↦ smul_add _ (w : M) (w' : M)))))
+          (Subtype.ext (funext fun p ↦ _root_.smul_add _ (w : M) (w' : M)))))
     (fun χ ψ ↦ by
       refine AddMonoidHom.ext fun w ↦ (Submodule.Quotient.eq _).mpr ?_
-      refine ⟨fun g ↦ -((χ.1 g).carry (ψ.1 g) • (w : M)),
-        (continuous_of_discreteTopology (f := fun q : QZ × QZ ↦ -(q.1.carry q.2 • (w : M)))).comp
-          (χ.2.1.prodMk ψ.2.1), fun g h ↦ ?_⟩
+      have hc : Continuous fun q : QZ × QZ ↦ -(q.1.carry q.2 • (w : M)) :=
+        continuous_of_discreteTopology
+      have hχψ : Continuous fun g : G ↦ (χ.1 g, ψ.1 g) := χ.2.1.prodMk ψ.2.1
+      have hcont : Continuous fun g : G ↦ -((χ.1 g).carry (ψ.1 g) • (w : M)) := by
+        simpa only [Function.comp_def] using hc.comp hχψ
+      refine ⟨fun g ↦ -((χ.1 g).carry (ψ.1 g) • (w : M)), hcont, fun g h ↦ ?_⟩
       have h_inv : ρ g (w : M) = w := w.2 g
       show (χ.1 g + ψ.1 g).carry (χ.1 h + ψ.1 h) • (w : M) -
           ((χ.1 g).carry (χ.1 h) • (w : M) + (ψ.1 g).carry (ψ.1 h) • (w : M)) =
@@ -675,7 +678,8 @@ lemma Hom.card_eq_card_comap_mul_card_map (hι : Injective ι) (h_exact : Exact 
       (h_exact _).mp (congrFun (congrArg Subtype.val h_zero) x)
     have h_comp : ⇑ι ∘ (fun x ↦ Function.invFun ι ((c : Γ → N) x)) = (c : Γ → N) :=
       funext fun x ↦ Function.invFun_eq (h_range x)
-    exact ⟨⟨_, mem_Z1_of_injective_of_comp_mem_Z1 ι hι _ (h_comp ▸ c.2)⟩, Subtype.ext h_comp⟩
+    exact ⟨⟨fun x ↦ Function.invFun ι ((c : Γ → N) x),
+      mem_Z1_of_injective_of_comp_mem_Z1 ι hι _ (by rw [h_comp]; exact c.2)⟩, Subtype.ext h_comp⟩
   · rintro ⟨a, rfl⟩
     exact Subtype.ext (funext fun x ↦ h_exact.apply_apply_eq_zero ((a : Γ → M) x))
 

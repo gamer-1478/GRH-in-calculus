@@ -170,7 +170,7 @@ lemma IsAppellHumbert.summable_and_analyticAt_tsum {P : Type*} {b : P} [FinCompl
   have h_sum : Summable fun l ↦ ‖term q l‖ :=
     g_summable.of_nonneg_of_le (fun l ↦ norm_nonneg _) hq
   rw [integral_countable (integrable_count_iff.2 h_sum)]
-  exact tsum_congr fun l ↦ by simp [Measure.real]
+  exact tsum_congr fun l ↦ by simp [Measure.real, term]
 
 /-- For data with `Re B(x, x) > 0`, the series `K(x, y) = ∑_{l ∈ L} poincareTerm x y l`: (a)
 converges; (b) is continuous; (c) is a theta function in `y`; (d) has mean `(χ 0)⁻¹` on the
@@ -221,7 +221,9 @@ lemma IsAppellHumbert.poincareSeries_mem_thetaSpace_and_quotMean
     have hD := (isPosRiemann_of_re_pos h_pos).isDualFamily (L := L)
     have coef := hD.tsum_coeff_eq_quotMean
       (fun l : L ↦ (⟨l, hB.le_dualLattice l.prop⟩ : B.dualLattice)) (S := {0}) (c := c)
-      (fun l ↦ by simp [Subtype.ext_iff]) c_summable
+      (fun l ↦ ⟨fun h ↦ Set.mem_singleton_iff.2
+          (Subtype.ext (by have h' := congrArg Subtype.val h; exact h')),
+        fun h ↦ by obtain rfl := Set.mem_singleton_iff.1 h; rfl⟩) c_summable
     have h_series : (fun x : V ↦ hB.poincareSeries x x)
         = fun x : V ↦ ∑' l : L, (𝐞 (B.riemannForm x l) : ℂ) * c l :=
       funext fun x ↦ tsum_congr (h_term x)
@@ -342,7 +344,7 @@ private lemma eq_of_eq_conj_neg {F G : V → ℂ} (hF : Differentiable ℂ F) (h
   have hF1 := (hF a).hasFDerivAt.restrictScalars ℝ
   have hG1 := Complex.conjCLE.hasFDerivAt.comp a
     (((hG (-a)).hasFDerivAt.restrictScalars ℝ).comp a (hasFDerivAt_id (𝕜 := ℝ) a).neg)
-  have h_fun : F = Complex.conjCLE ∘ (G ∘ fun y ↦ -id y) := funext h
+  have h_fun : F = Complex.conjCLE ∘ (G ∘ Neg.neg) := funext h
   rw [← h_fun] at hG1
   have h_eq := hF1.unique hG1
   have h_app (w : V) : fderiv ℂ F a w = conj (fderiv ℂ G (-a) (-w)) :=
@@ -392,8 +394,8 @@ omit hp in
 private lemma differentiable_pairing (f g : B.thetaSpace χ) : Differentiable ℂ (pairing f g) := by
   have h_gauge : Differentiable ℂ fun b : V ↦ exp (shiftForm B b b / 2) := by
     have h := ((differentiable_of_symm (shiftForm B) hB.shiftForm_symm).clm_apply
-      differentiable_id).div_const 2
-    exact h.cexp
+      differentiable_id).mul_const ((2 : ℂ)⁻¹)
+    simpa only [id_eq, div_eq_mul_inv] using h.cexp
   refine h_gauge.mul fun b₀ ↦ ?_
   have h_out (c x : V) : pairFun f g c (QuotientAddGroup.mk x : V ⧸ L.toAddSubgroup).out
       = pairFun f g c x := (isContPeriodic_pairFun f g c).apply_out_mk x
@@ -417,13 +419,13 @@ omit hp in
 private lemma pairing_eq_conj_neg (f g : B.thetaSpace χ) (b : V) :
     pairing f g b = conj (pairing g f (-b)) := by
   have h_gauge : shiftForm B (-b) (-b) = shiftForm B b b := by
-    rw [map_neg, _root_.neg_apply, map_neg, neg_neg]
+    rw [map_neg, map_neg, _root_.neg_apply, neg_neg]
   have h_exp (x : V) :
       conj (-(B x x / 2)) + -(B x b + B x x / 2) + shiftForm B b b / 2 =
         -(B (x + b) (x + b) / 2) + conj (-(B (x + b) (-b) + B (x + b) (x + b) / 2))
           + conj (shiftForm B b b / 2) := by
     apply Complex.ext <;>
-      simp [map_add, map_neg, hB.re_symm b x, hB.shiftForm_self_im] <;> ring
+      simp [map_add, map_neg, map_div₀, map_ofNat, hB.re_symm b x, hB.shiftForm_self_im] <;> ring
   have h_pt (x : V) : exp (shiftForm B b b / 2) * pairFun f g b x
       = conj (exp (shiftForm B (-b) (-b) / 2) * pairFun g f (-b) (x + b)) := by
     have h := congrArg exp (h_exp x)
@@ -436,7 +438,7 @@ private lemma pairing_eq_conj_neg (f g : B.thetaSpace χ) (b : V) :
   have h_conj (F : V → ℂ) : conj (quotMean L.toAddSubgroup F)
       = quotMean L.toAddSubgroup fun x ↦ conj (F x) := by
     unfold quotMean
-    exact integral_conj.symm
+    open scoped New.IsDualFamily in exact integral_conj.symm
   unfold pairing
   rw [← quotMean_translate (isContPeriodic_pairFun g f (-b)) b, h_mean, h_mean, h_conj]
   exact congrArg _ (funext h_pt)
@@ -563,7 +565,8 @@ lemma IsAppellHumbert.finite_thetaSpace : Module.Finite ℂ (B.thetaSpace χ) :=
   have h_indep : LinearIndependent ℂ ![(⟨f, hf⟩ : B.thetaSpace χ)] := by simpa using hf_ne
   obtain ⟨ψ, hψ⟩ := hB.exists_injective_to_dual_quotient h_indep
   have : Module.Finite ℂ (Fin 1 → B.thetaSpace χ) := .of_injective ψ hψ
-  exact Module.Finite.of_surjective (LinearMap.proj (R := ℂ) (0 : Fin 1))
+  exact Module.Finite.of_surjective
+    (LinearMap.proj (R := ℂ) (φ := fun _ : Fin 1 ↦ B.thetaSpace χ) 0)
     (LinearMap.proj_surjective 0)
 
 /-- The space of theta functions has positive dimension. -/
@@ -659,7 +662,7 @@ lemma IsAppellHumbert.relIndex_dualLattice_eq_finrank_end :
   have := hB.finite_thetaSpace
   have h_card : L.toAddSubgroup.relIndex B.dualLattice.toAddSubgroup =
       Fintype.card (B.dualLattice ⧸ (L.submoduleOf B.dualLattice).toAddSubgroup) :=
-    Nat.card_eq_fintype_card
+    Nat.card_eq_fintype_card (α := B.dualLattice ⧸ (L.submoduleOf B.dualLattice).toAddSubgroup)
   rw [h_card]
   refine le_antisymm hB.linearIndependent_thetaShiftEnd_out.fintype_card_le_finrank ?_
   obtain ⟨ψ, hψ⟩ :=
@@ -807,7 +810,7 @@ lemma New.IsAppellHumbert.exists_mem_thetaSpace_nsmul_apply_ne_zero (hB : IsAppe
       (by fun_prop) (funext fun a ↦ ?_) h1)
     by_cases h3 : f (z + a) = 0
     · simp [h3]
-    · simp [h a h3]
+    · simp only [Pi.mul_apply, Pi.zero_apply, h a h3, mul_zero]
   have h_mem := thetaSpace.mul
     (IsAppellHumbert.thetaShift_mem (thetaSpace.pow hf m) a)
     (hB.thetaShift_mem hf (-(m : ℝ) • a))
@@ -939,7 +942,7 @@ lemma IsAppellHumbert.normalizedShift_normalizedShift
     push_cast
     ring
   simp only [normalizedShift, LinearMap.smul_apply, map_smul, smul_smul]
-  rw [h.thetaShift_thetaShift x y, smul_smul, h_mult]
+  rw [h.thetaShift_thetaShift x y, smul_smul, mul_comm (canonicalMultiplier B b y)⁻¹, h_mult]
 
 end New
 

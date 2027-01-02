@@ -415,7 +415,6 @@ instance IsAppellHumbert.mul_riemannPhase (a : V) (C : RealComplexForm V := B) :
     have h : C.riemannPhase (l + m) a = C.riemannPhase l a * C.riemannPhase m a := by
       simp only [RealComplexForm.riemannPhase, map_add, LinearMap.add_apply,
         AddChar.map_add_eq_mul, Circle.coe_mul]
-    dsimp only
     rw [hB.semicharacter l hl m hm, h]
     ring
 
@@ -478,8 +477,9 @@ lemma IsAppellHumbert.exp_mul_mem_thetaSpace (hB' : IsAppellHumbert B' χ')
     simp only [_root_.sub_apply]
     linear_combination h2 - h1
   have h_quad : Differentiable ℂ fun z : V ↦ (B' z z - B z z) / 2 := by
-    have h := ((differentiable_of_symm (B' - B) h_symm).clm_apply differentiable_id).div_const 2
-    simpa only [_root_.sub_apply, id] using h
+    have h := ((differentiable_of_symm (B' - B) h_symm).clm_apply differentiable_id).mul_const
+      ((2 : ℂ)⁻¹)
+    simpa only [_root_.sub_apply, id_eq, div_eq_mul_inv] using h
   refine ⟨h_quad.cexp.mul hf.1, fun l hl z ↦ ?_⟩
   have h_exp : exp ((B' (z + l) (z + l) - B (z + l) (z + l)) / 2) * exp (B l z + B l l / 2) =
       exp (B' l z + B' l l / 2) * exp ((B' z z - B z z) / 2) := by
@@ -489,6 +489,7 @@ lemma IsAppellHumbert.exp_mul_mem_thetaSpace (hB' : IsAppellHumbert B' χ')
     simp only [_root_.sub_apply] at h
     simp only [map_add, _root_.add_apply]
     linear_combination h / 2
+  beta_reduce
   rw [hf.2 l hl z, ← hχ l hl]
   linear_combination (χ l * f z) * h_exp
 
@@ -754,7 +755,8 @@ private lemma riemannForm_dualBasis {ι : Type*} [Finite ι] [DecidableEq ι] (b
     B.riemannForm (B.riemannForm.dualBasis hp.nondegenerate b i) v = b.repr v i := by
   have := Fintype.ofFinite ι
   conv_lhs => rw [← b.sum_repr v]
-  simp [map_sum, map_smul, apply_dualBasis_left]
+  simp only [map_sum, map_smul, apply_dualBasis_left, smul_eq_mul, mul_ite, mul_one, mul_zero,
+    Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_univ, if_true]
 
 /-- The dual lattice is a full lattice: it is the `ℤ`-span of the dual basis. -/
 scoped instance IsAppellHumbert.isFullRankLattice_dualLattice :
@@ -785,10 +787,8 @@ lemma IsPosRiemann.isDualFamily :
     dsimp only
     simp only [map_add, LinearMap.add_apply, AddChar.map_add_eq_mul, h_one, one_mul]
   add_left a a' x := by
-    dsimp only
     rw [Submodule.coe_add, map_add (B.riemannForm x), AddChar.map_add_eq_mul, Circle.coe_mul]
   add_right a x y := by
-    dsimp only
     simp only [map_add, LinearMap.add_apply, AddChar.map_add_eq_mul, Circle.coe_mul]
   norm_eq_one a x := Circle.norm_coe _
   mem_of_forall_eq_one x hx := by
@@ -806,7 +806,7 @@ lemma IsPosRiemann.isDualFamily :
       have h1 : (𝐞 (B.riemannForm x d) : ℂ) = 1 := hx ⟨d, hd⟩
       obtain ⟨n, hn⟩ := fourierChar_eq_one_iff.1 (Circle.coe_eq_one.1 h1)
       refine ⟨-n, ?_⟩
-      rw [riemannForm_swap x d, riemannForm_dualBasis br x i] at hn
+      rw [riemannForm_swap d x, riemannForm_dualBasis br x i] at hn
       push_cast
       linarith
     choose n hn using h_coord
@@ -861,12 +861,11 @@ lemma IsAppellHumbert.apply_smul_of_nonpos (u : V) (h_nonpos : B.riemannForm u (
     have h_lhs : (B (s • u) (s • u)).re = s.re ^ 2 * (B u u).re
         + s.re * s.im * ((B u (I • u)).re + (B (I • u) u).re)
         + s.im ^ 2 * (B (I • u) (I • u)).re := by
-      change reForm B (s • u) (s • u) = _
-      rw [h_split]
-      simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
-      change _ = s.re ^ 2 * reForm B u u
+      change reForm B (s • u) (s • u) = s.re ^ 2 * reForm B u u
         + s.re * s.im * (reForm B u (I • u) + reForm B (I • u) u)
         + s.im ^ 2 * reForm B (I • u) (I • u)
+      rw [h_split]
+      simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
       ring
     have h_rhs : (s * s * B u u).re
         = (s.re ^ 2 - s.im ^ 2) * (B u u).re - 2 * s.re * s.im * (B u u).im := by

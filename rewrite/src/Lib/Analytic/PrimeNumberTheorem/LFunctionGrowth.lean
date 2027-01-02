@@ -14,7 +14,7 @@ and estimating the rest.
 noncomputable section
 
 open Complex Real Set Filter Topology MeasureTheory Metric DirichletCharacter
-open scoped Classical
+open scoped Classical Interval
 
 namespace New
 
@@ -84,7 +84,7 @@ lemma sum_range_char_add (M : ℕ) :
     rw [← ih]
     have h1 := Finset.sum_range_succ (fun n ↦ χ (M + n : ℕ)) N
     have h2 := Finset.sum_range_succ' (fun n ↦ χ (M + n : ℕ)) N
-    have hper : χ (M + N : ℕ) = χ (M + 0 : ℕ) := by simp
+    have hper : χ (M + N : ℕ) = χ (M + 0 : ℕ) := by simp [ZMod.natCast_self]
     have hshift : ∑ n ∈ Finset.range N, χ (M + 1 + n : ℕ) =
         ∑ n ∈ Finset.range N, χ (M + (n + 1) : ℕ) :=
       Finset.sum_congr rfl fun n _ ↦ by rw [add_assoc, add_comm 1 n]
@@ -628,7 +628,8 @@ lemma norm_regularL_le_sq (hl : 10 ^ 10 ≤ l) (hN : N ≤ rexp l) (h_re : 1 - 1
   have hharm : ∑ n ∈ Finset.Icc 1 m, (n : ℝ)⁻¹ ≤ 1 + Real.log m := by
     have h := harmonic_le_one_add_log m
     rw [harmonic_eq_sum_Icc] at h
-    exact_mod_cast h
+    push_cast at h
+    exact h
   have hlog : Real.log m ≤ 2 * l + 2 := by
     have hm0 : (0 : ℝ) < m := by
       exact_mod_cast Nat.ceil_pos.2 (by positivity : (0 : ℝ) < 4 * E ^ 2)

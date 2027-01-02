@@ -83,9 +83,9 @@ theorem intCast_intBernoulli (i : ℕ) : (intBernoulli i : ℚ) = (i + 1)! * _ro
         rw [mul_sum]
         exact congr_arg Neg.neg (sum_congr rfl fun k hk ↦ h_term k (mem_range.mp hk))
     _ = (n + 1 + 1)! * _root_.bernoulli (n + 1) := by
-        rw [← h_top, factorial_succ (n + 1)]
-        push_cast
-        ring
+        rw [factorial_succ (n + 1)]
+        push_cast at h_top ⊢
+        linear_combination (-((n + 1)! : ℚ)) * h_top
 
 /-- For every `i`, the number `(i + 1)! Bᵢ` is an integer. -/
 lemma exists_intCast_eq_factorial_mul_bernoulli (i : ℕ) :
@@ -113,7 +113,7 @@ def stickCoeff (k : ℕ) : ℤ :=
 omit [NeZero N] in
 /-- The integer polynomial `(e + 1)! N ^ (e + 2) (B_{e+2}(X / N) - B_{e+2})`, coefficient by
 coefficient. -/
-def stickPoly : ℤ[X] := ∑ k ∈ range (e + 2), C (stickCoeff N e k) * X ^ (k + 1)
+noncomputable def stickPoly : ℤ[X] := ∑ k ∈ range (e + 2), C (stickCoeff N e k) * X ^ (k + 1)
 
 /-- Read in `ℚ[X]`, `stickPoly` is `(e + 1)! N ^ (e + 2) (B_{e+2}(X / N) - B_{e+2})`. -/
 theorem map_stickPoly : (stickPoly N e).map (Int.castRingHom ℚ) =
@@ -172,7 +172,7 @@ theorem exists_sq_dvd_factorial_mul_sum_pow_sub (a : ℕ) :
   have h_val (t : ℤ) : ((p.eval t : ℤ) : ℚ) = (e + 1)! * N ^ (e + 2) *
       ((Polynomial.bernoulli (e + 2)).eval ((t : ℚ) / N) - _root_.bernoulli (e + 2)) := by
     have h := Polynomial.eval_intCast_map (Int.castRingHom ℚ) p t
-    rw [map_stickPoly] at h
+    rw [map_stickPoly, Int.cast_id] at h
     rw [← eq_intCast (Int.castRingHom ℚ), ← h]
     simp [eval_comp, div_eq_inv_mul]
   -- one step along the progression
@@ -184,7 +184,7 @@ theorem exists_sq_dvd_factorial_mul_sum_pow_sub (a : ℕ) :
       ring
     rw [Int.cast_sub, h_val, h_val, h_arg, bernoulli_eval_one_add]
     push_cast
-    rw [factorial_succ (e + 1), show e + 2 - 1 = e + 1 by omega, div_pow]
+    rw [factorial_succ (e + 1), div_pow]
     push_cast
     field_simp
     ring
@@ -195,11 +195,11 @@ theorem exists_sq_dvd_factorial_mul_sum_pow_sub (a : ℕ) :
     simp only [Nat.cast_zero, zero_mul, add_zero] at h
     rw [← h, mul_sum, mul_sum]
     refine sum_congr rfl fun i _ ↦ ?_
-    rw [Nat.cast_succ, add_one_mul, ← add_assoc, h_step]
+    rw [Nat.cast_succ, _root_.add_one_mul, ← add_assoc, h_step]
   refine ⟨p.derivative.eval (a : ℤ), ?_, fun u ↦ ?_⟩
   · -- `p'(a) = (e + 1)! N ^ (e + 2) · N⁻¹ · (e + 2) B_{e+1}(a / N)`
     have h_der := Polynomial.eval_intCast_map (Int.castRingHom ℚ) p.derivative a
-    rw [← derivative_map, map_stickPoly] at h_der
+    rw [← derivative_map, map_stickPoly, Int.cast_id] at h_der
     rw [← eq_intCast (Int.castRingHom ℚ), ← h_der]
     simp only [derivative_mul, derivative_C, zero_mul, zero_add, derivative_comp, derivative_sub,
       derivative_bernoulli_add_one, sub_zero, derivative_X, mul_one, eval_mul, eval_C, eval_comp,
@@ -211,7 +211,7 @@ theorem exists_sq_dvd_factorial_mul_sum_pow_sub (a : ℕ) :
   · -- Taylor: `p(a + u N) = p(a) + p'(a) u N + k (u N)²`; divide by `N`
     obtain ⟨k, hk⟩ := p.exists_mul_sq_add_linear_part_eq_eval_add (a : ℤ) (u * N)
     refine ⟨k * N, mul_left_cancel₀ (Nat.cast_ne_zero.mpr (ne N) : (N : ℤ) ≠ 0) ?_⟩
-    linear_combination h_tele u - hk
+    linear_combination -(h_tele u) - hk
 
 /-! ## The Stickelberger property -/
 
@@ -262,7 +262,6 @@ theorem sum_mul_bernoulli_eq_neg_mul_LFunction (χ : DirichletCharacter ℂ N) (
     rw [h_β, toAddCircle_apply, HurwitzZeta.hurwitzZeta_neg_nat he h_x, eval_map_algebraMap]
     push_cast
     field_simp
-    ring
   rw [h_L, mul_sum, mul_sum, ← sum_neg_distrib]
   refine sum_congr rfl fun a _ ↦ ?_
   rw [h_one]
@@ -339,7 +338,7 @@ lemma LFunction_neg_nat_eq_zero_iff (χ : DirichletCharacter ℂ N) (he : e ≠ 
         one_mul]
     have h_neg : S = -S := by
       calc S = ∑ a : ZMod N, χ (-a) * β (-a).val :=
-            ((Equiv.neg (ZMod N)).sum_comp (fun a ↦ χ a * (β a.val : ℂ))).symm
+            (Equiv.sum_comp (Equiv.neg (ZMod N)) (fun a ↦ χ a * (β a.val : ℂ))).symm
         _ = ∑ a : ZMod N, -(χ a * β a.val) := by
             refine sum_congr rfl fun a _ ↦ ?_
             rw [int_bernoulli_neg_val N e he β hβ a, neg_eq_neg_one_mul a, map_mul, hχ]
@@ -401,7 +400,7 @@ lemma voronoi_congruence {O : Type*} [CommRing O] (χ : DirichletCharacter O N) 
   set S₂ : O := ∑ t : ZMod f, (↑(c * t.val / f) : O) * (χ t.val * (t.val : O) ^ e) with hS₂
   -- the permuted copy of `S₁`
   have h_perm : S₁ = ∑ t : ZMod f, χ (u * t).val * ((u * t).val : O) ^ (e + 1) :=
-    ((Equiv.mulLeft u).sum_comp (fun t : ZMod f ↦ χ t.val * (t.val : O) ^ (e + 1))).symm
+    (Equiv.sum_comp (Units.mulLeft u) (fun t : ZMod f ↦ χ t.val * (t.val : O) ^ (e + 1))).symm
   have h_term (t : ZMod f) : (f : O) ^ 2 ∣
       χ (u * t).val * ((u * t).val : O) ^ (e + 1) -
         (c ^ (e + 1) * (χ t.val * (t.val : O) ^ (e + 1)) -
@@ -420,7 +419,7 @@ lemma voronoi_congruence {O : Type*} [CommRing O] (χ : DirichletCharacter O N) 
       congr 1
       have h_mod : ((u * t).val : ZMod N) = ((c * t.val : ℕ) : ZMod N) := by
         rw [h_rep, Nat.cast_sub h_le, Nat.cast_mul (f : ℕ) k,
-          (ZMod.natCast_eq_zero_iff_dvd f N).mpr h_Nf, zero_mul, sub_zero]
+          (ZMod.natCast_eq_zero_iff f N).mpr h_Nf, zero_mul, sub_zero]
       rw [h_mod, Nat.cast_mul, h_cN, one_mul]
     have h_binom := sq_dvd_add_pow_sub_sub ((f : O) * -k) ((c : O) * t.val) (e + 1)
     rw [show e + 1 - 1 = e by omega] at h_binom
@@ -477,6 +476,7 @@ theorem voronoi_congruence_bernoulli {O : Type*} [CommRing O] [HasUniqueDiv O]
     have h_eq : β' = β a := Int.cast_injective (α := ℚ) (hβ'.trans (hβ a).symm)
     subst h_eq
     have h_O := map_dvd (Int.castRingHom O) (h_dvd m)
+    simp only [eq_intCast] at h_O
     push_cast at h_O
     exact Dvd.dvd.mul_left h_O _
   obtain ⟨w, hw⟩ : (m : O) ^ 2 ∣ (e + 2)! * ∑ t ∈ range (N * m), χ t * (t : O) ^ (e + 1) -
@@ -501,7 +501,6 @@ theorem voronoi_congruence_bernoulli {O : Type*} [CommRing O] [HasUniqueDiv O]
 
 /-! ## The integer matrix of twisted sums -/
 
-omit [NeZero N] in
 /-- A sum over the units of a function vanishing on the non-units is the sum over all residues. -/
 lemma sum_units_eq_sum {O : Type*} [AddCommMonoid O] (F : ZMod N → O)
     (hF : ∀ x, ¬IsUnit x → F x = 0) : ∑ w : (ZMod N)ˣ, F w.val = ∑ x : ZMod N, F x := by
@@ -519,7 +518,7 @@ lemma mulVec_mulChar_eq_sum_smul (g : ZMod N → ℤ) (O : Type) [CommRing O] (�
   -- Row `s`: substitute `t = s w`, so the entry is `g(w)` and `ψ(s w) = ψ(s) ψ(w)`.
   funext s
   simp only [mulVec, dotProduct, map_apply, of_apply, Pi.smul_apply, smul_eq_mul]
-  rw [← (Equiv.mulLeft s).sum_comp]
+  rw [← Equiv.sum_comp (Equiv.mulLeft s)]
   simp only [Equiv.coe_mulLeft, mul_div_cancel_left, Units.val_mul, map_mul]
   rw [← sum_units_eq_sum N (fun x ↦ ψ x * (g x : O)) fun x hx ↦ by simp [ψ.map_nonunit hx], sum_mul]
   refine sum_congr rfl fun w _ ↦ ?_
@@ -658,6 +657,8 @@ lemma mul_sub_one_mul_le_two_pow_of_le {d : ℕ}
   -- With `y = N + e + 3`: every base is `≤ 2 y` and every exponent `≤ y`, so each of the four
   -- factors is `≤ 2^(2y²)`; `(φ N)! ≤ y^y ≤ 2^(y²)`; `64 M ≤ 2^(3y² + 6)`. The exponents add up to
   -- `3y³ + 9y² + 6y ≤ y⁶`, as `y ≥ 4`.
+  rcases Nat.eq_zero_or_pos N with rfl | hN0
+  · simp
   set y := N + e + 3 with hy
   have hy4 : 4 ≤ y := by omega
   have h_factor {b c : ℕ} (hb : b ≤ 2 * y) (hc : c ≤ y) : b ^ c - 1 ≤ 2 ^ (2 * y * y) :=
@@ -709,8 +710,9 @@ lemma mul_sub_one_mul_le_two_pow_of_le {d : ℕ}
         · exact h_factor (by omega) (by omega)
         · exact h_factor (by omega) (by omega)
     _ = 2 ^ (4 * (2 * y * y) + (y * y + (3 * (y * y) + 6) * y)) := by
-        rw [← pow_add, ← pow_add, ← pow_add, ← pow_add]
-        ring_nf
+        simp only [← pow_add]
+        congr 1
+        ring
     _ ≤ 2 ^ y ^ 6 := Nat.pow_le_pow_right two_pos h_exp
 
 /-! ## The main result -/
@@ -824,6 +826,7 @@ lemma exists_isStickelbergerBound (he : e ≠ 0) :
   · exact exists_modEq_one_coprime_dvd_of_prime N e hl T.det.natAbs
   · -- the eigenvalue `λ = 2 ∑ ψ b` divides `det T` (apply the adjugate to `T ψ = λ ψ`), so `X`
     have h_eigen := mulVec_mulChar_eq_sum_smul N g O ψ
+    change (T.map ((↑) : ℤ → O)) *ᵥ (fun t : (ZMod N)ˣ ↦ ψ t.val) = _ at h_eigen
     have h_adj := congr_arg (fun v ↦ (T.map ((↑) : ℤ → O)).adjugate *ᵥ v) h_eigen
     have h_dvd : ∑ t, ψ t * (g t : O) ∣ (T.det : O) := by
       refine ⟨((T.map ((↑) : ℤ → O)).adjugate *ᵥ fun t : (ZMod N)ˣ ↦ ψ t.val) 1, ?_⟩
@@ -837,13 +840,12 @@ lemma exists_isStickelbergerBound (he : e ≠ 0) :
     obtain ⟨u, hu⟩ : ∑ t, ψ t * (g t : O) ∣ (X : O) := by
       refine h_dvd.trans ?_
       have h_natAbs : (T.det : O) ∣ (T.det.natAbs : O) := by
-        rcases Int.natAbs_eq T.det with h | h
-        · exact ⟨1, by rw [mul_one]; exact_mod_cast h.symm⟩
-        · exact ⟨-1, by rw [mul_neg_one]; exact_mod_cast (neg_eq_iff_eq_neg.mpr h).symm⟩
-      refine h_natAbs.trans ⟨((1 + N) ^ e - 1) * ((1 + N) ^ (e + 1) - 1) *
-        (((1 + N + N) ^ e - 1) * ((1 + N + N) ^ (e + 1) - 1) : ℕ), ?_⟩
+        have h := map_dvd (Int.castRingHom O) (Int.dvd_natAbs.mpr (dvd_refl T.det))
+        rwa [eq_intCast, eq_intCast, Int.cast_natCast] at h
+      refine h_natAbs.trans ⟨((((1 + N) ^ e - 1) * ((1 + N) ^ (e + 1) - 1) *
+        (((1 + N + N) ^ e - 1) * ((1 + N + N) ^ (e + 1) - 1)) : ℕ) : O), ?_⟩
       rw [hX]
-      push_cast
+      simp only [Nat.cast_mul]
       ring
     refine ⟨u * ((e + 2)! * (e + 1) * N * c ^ e), fun m _ hm ↦ ?_⟩
     obtain ⟨v, hv⟩ := voronoi_congruence_bernoulli N e ψ hm hc b hb

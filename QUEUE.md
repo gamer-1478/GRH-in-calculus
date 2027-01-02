@@ -13,22 +13,28 @@ Claim one by marking it [~] and pushing that one-line commit to main. Take the f
 ## [ ] T3: redo the near-copied proofs, one file each, claimed as "T3: <file>" — needs T1
 ## [ ] T4: fill the sorries other files rest on, one file each, claimed as "T4: <file>" (QuadraticTwist, Primes, then Cohomology/Etale/Basic)
 ## [~] T5: fix the files under "Fails on its own errors" in DOES_NOT_COMPILE.md, one file each, claimed as "T5: <file>" (needs Lean)
-## [~] T5: Lib/Analytic/EntireLFunction — running (the Lean chat)
-## [~] T5: Lib/Cyclotomic/Voronoi — running (the Lean chat)
-## [~] T5: Lib/Adelic/QuotientMeasure/MovingTheQuotient — running (the Lean chat)
-## [~] T5: Lib/ClassField/Places/GaloisDefs — running (the Lean chat)
-## [~] T5: Lib/GaloisRep/BaseChange/Defs — running (the Lean chat)
-## [~] T5: Lib/Shimura/ComplexTheta/AppellHumbertData — running (the Lean chat)
-## [~] T5: Lib/Cohomology/Etale/Basic — running (the Lean chat)
-## [~] T5: Lib/Analytic/Landau — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
-## [~] T5: Lib/Analytic/QuadraticTwist — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
-## [~] T5: New/Reduction/Zeros/PrimeError — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
-## [~] T5: Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
-## [~] T5: Lib/Analytic/PrimeNumberTheorem/Tauberian — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
-## [~] T5: Lib/ClassField/GaloisCohomology/ContinuousCocycles — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
-## [~] T5: Lib/GaloisRep/Hilbert90/TameActions — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
-## [~] T5: Lib/General/LinearAlgebra/IdempotentRadical — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
-## [~] T5: Lib/Shimura/ComplexTheta/DimensionFormula — running (the Lean chat; exposed once EntireLFunction and the other fixes compiled)
+## [x] T5: Lib/Analytic/EntireLFunction — done (the Lean chat): compiles
+## [x] T5: Lib/Cyclotomic/Voronoi — done (the Lean chat): compiles
+## [x] T5: Lib/Adelic/QuotientMeasure/MovingTheQuotient — done (the Lean chat): compiles
+## [x] T5: Lib/ClassField/Places/GaloisDefs — done (the Lean chat): compiles
+## [x] T5: Lib/GaloisRep/BaseChange/Defs — done (the Lean chat): compiles
+## [x] T5: Lib/Shimura/ComplexTheta/AppellHumbertData — done (the Lean chat): compiles
+## [x] T5: Lib/Cohomology/Etale/Basic — done (the Lean chat): compiles
+## [x] T5: Lib/Analytic/Landau — done (the Lean chat): compiles
+## [x] T5: Lib/Analytic/QuadraticTwist — done (the Lean chat): compiles
+## [x] T5: New/Reduction/Zeros/PrimeError — done (the Lean chat): compiles
+## [x] T5: Lib/Analytic/PrimeNumberTheorem/LFunctionGrowth — done (the Lean chat): compiles
+## [x] T5: Lib/Analytic/PrimeNumberTheorem/Tauberian — done (the Lean chat): compiles
+## [x] T5: Lib/ClassField/GaloisCohomology/ContinuousCocycles — done (the Lean chat): compiles
+## [x] T5: Lib/GaloisRep/Hilbert90/TameActions — done (the Lean chat): compiles
+## [x] T5: Lib/General/LinearAlgebra/IdempotentRadical — done (the Lean chat): compiles
+## [x] T5: Lib/Shimura/ComplexTheta/DimensionFormula — done (the Lean chat): compiles
+## [ ] T5: Lib/Analytic/PrimeNumberTheorem/ZeroFreeRegion — fails on its own errors, shown once the files it imports compiled
+## [ ] T5: Lib/CM/Sigma/Basic — fails on its own errors, shown once the files it imports compiled
+## [ ] T5: Lib/ClassField/Places/ProfiniteGalois — fails on its own errors, shown once the files it imports compiled
+## [ ] T5: Lib/Cohomology/Etale/BijectiveComparisons — fails on its own errors, shown once the files it imports compiled
+## [ ] T5: Lib/GaloisRep/Hilbert90/UnitaryGroups — fails on its own errors, shown once the files it imports compiled
+## [ ] T5: Lib/General/Groups/ProfiniteCharacters — fails on its own errors, shown once the files it imports compiled
 ## [ ] T6: rewrite the next ready chunk in QUEUE.md (see check_needs.py)
 
 # To do and running

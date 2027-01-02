@@ -78,7 +78,7 @@ lemma iterate_map_smul_semilinear (τ : V →ₛₗ[σ] V) (i : ℕ) (a : R) (v 
   induction i with
   | zero => simp
   | succ i ih =>
-    rw [iterate_succ_apply', iterate_succ_apply', ih, map_smulₛₗ, pow_succ', RingHom.mul_def]
+    rw [iterate_succ_apply', iterate_succ_apply', ih, map_smulₛₗ, _root_.pow_succ', RingHom.mul_def]
     rfl
 
 /-- The average of a vector over an orbit of period `p` is a fixed vector. -/
@@ -144,7 +144,7 @@ lemma isFixedPt_prod_range_pow_apply (hσ : σ ^ p = 1) : IsFixedPt σ (∏ i �
   · change (σ ^ p) x = (σ ^ 0) x
     rw [hσ, pow_zero]
   · change (σ ^ (i + 1)) x = σ ((σ ^ i) x)
-    rw [pow_succ']
+    rw [_root_.pow_succ']
     rfl
 
 /-! ### Profinite rings -/
@@ -482,7 +482,7 @@ lemma IsTameAtLevel.exists_fixed_norm (h_tame : IsTameAtLevel σ p m) {I J : Ide
     induction i with
     | zero => exact ht
     | succ i ih =>
-      rw [pow_succ']
+      rw [_root_.pow_succ']
       exact hI _ ih
   refine ⟨∏ i ∈ range p, (σ ^ i) a, isFixedPt_prod_range_pow_apply h_tame.pow_eq_one,
     (Ideal.mem_span_singleton.1 ha'.1).trans h_dvd, J.mem_of_dvd h_dvd ha'.2, ?_⟩
@@ -504,7 +504,7 @@ lemma IsTameAtLevel.exists_fixed_separating (h_tame : IsTameAtLevel σ p m)
   let I : Ideal R := span (Set.range fun i : ℕ ↦ (σ ^ i) d)
   have hI : I ≤ I.comap σ := Ideal.span_le.2 <| by
     rintro _ ⟨i, rfl⟩
-    exact Ideal.subset_span ⟨i + 1, by simp only [pow_succ']; rfl⟩
+    exact Ideal.subset_span ⟨i + 1, by simp only [_root_.pow_succ']; rfl⟩
   have h_fin : {Q : Ideal R | Q.IsMaximal ∧ d ∉ Q}.Finite :=
     (IsArtinianRing.setOfPred_isMaximal_finite R).subset fun Q hQ ↦ hQ.1
   have h_top : span {m} * h_fin.toFinset.inf id ⊔ I = ⊤ := by
@@ -518,7 +518,7 @@ lemma IsTameAtLevel.exists_fixed_separating (h_tame : IsTameAtLevel σ p m)
     · obtain ⟨Q', hQ', h_le'⟩ := hQ.isPrime.inf_le'.1 h
       rw [h_fin.mem_toFinset] at hQ'
       exact hQ'.2 (hQ'.1.eq_of_le hQ.ne_top h_le' ▸ hdQ)
-  obtain ⟨N, hN, hNm, hNJ, hNI⟩ := h_tame.exists_fixed_norm (fun y hy ↦ hI hy) h_top
+  obtain ⟨N, hN, hNm, hNJ, hNI⟩ := h_tame.exists_fixed_norm (I := I) (fun y hy ↦ hI hy) h_top
   refine ⟨N, hN, hNm, ?_, fun P hP hdP ↦ ?_⟩
   · rw [← map_one (mk M), Ideal.Quotient.eq]
     refine (Ideal.span_le.2 ?_ : I ≤ M) hNI
@@ -555,7 +555,7 @@ lemma IsTameAtLevel.exists_fixed_det_notMem (h_tame : IsTameAtLevel σ p m) {c :
     exact sum_mem fun j _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span
       ⟨A j, apply_sum_range_iterate τ _ (hτ_period _), l, rfl⟩)
   have hs : Submodule.span K s = ⊤ := by
-    rw [eq_top_iff, ← (Pi.basisFun K n).span_eq, Submodule.span_le]
+    rw [_root_.eq_top_iff, ← (Pi.basisFun K n).span_eq, Submodule.span_le]
     rintro _ ⟨l, rfl⟩
     have h_basis : Pi.basisFun K n l = (ι r)⁻¹ • fun i ↦ ι ((r • (1 : Matrix n n R)) i l) := by
       funext i
@@ -678,7 +678,7 @@ lemma IsTameAtLevel.hilbert90_gl_of_isArtinianRing (h_tame : IsTameAtLevel σ p 
   have h_surj (i : ℕ) : Surjective (σ ^ i) := by
     have h1 : Surjective σ := fun y ↦ ⟨(σ ^ (p - 1)) y, by
       change (σ * σ ^ (p - 1)) y = y
-      rw [← pow_succ', Nat.sub_add_cancel h_tame.pos, h_tame.pow_eq_one]
+      rw [← _root_.pow_succ', Nat.sub_add_cancel h_tame.pos, h_tame.pow_eq_one]
       rfl⟩
     rw [RingHom.coe_pow]
     exact h1.iterate i
@@ -716,7 +716,10 @@ lemma IsTameAtLevel.hilbert90_gl_of_isArtinianRing (h_tame : IsTameAtLevel σ p 
             conv_lhs => rw [h_det]
             rw [map_mul, pow_succ]
             rfl
-          rw [← ih_i, h_step, M₀.unit_mul_mem_iff_mem (h_det_c.map _)]
+          have h1 : (σ ^ i) v.det ∈ M₀ ↔ (σ ^ (i + 1)) v.det ∈ M₀ := by
+            rw [h_step]
+            exact M₀.unit_mul_mem_iff_mem (h_det_c.map _)
+          exact h1.symm.trans ih_i
       let Q (i : ℕ) : Ideal R := M₀.comap (σ ^ i)
       have hQ_mod (i : ℕ) : Q i = Q (i % p) := by
         simp only [Q]
@@ -815,8 +818,6 @@ lemma IsTameAtLevel.hilbert90_gl (h_tame : IsTameAtLevel σ p m)
       change π.mapMatrix c.val = _
       rw [hY, map_add, map_one]
       congr 1
-      ext i j
-      simp
     have h_semi (δ : GL n R) : GeneralLinearGroup.map π (GeneralLinearGroup.map σ δ) =
         GeneralLinearGroup.map q (GeneralLinearGroup.map π δ) :=
       GeneralLinearGroup.ext fun _ _ ↦ rfl
@@ -891,7 +892,8 @@ lemma IsTameAtLevel.hilbert90_unit (h_tame : IsTameAtLevel σ p m)
   have hc_norm : twistedNorm (GeneralLinearGroup.map σ) p c = 1 := by
     refine Units.ext ?_
     rw [twistedNorm_diagGL]
-    simp [hx_norm]
+    have hx' : ∏ i ∈ range p, (⇑σ)^[i] x = 1 := by simpa [RingHom.coe_pow] using hx_norm
+    simp [hx']
   obtain ⟨k, W, hk, hW⟩ := h_tame.hilbert90_gl hR c hc_val hc_norm
   have h_det : ((GeneralLinearGroup.det k : Rˣ) : R) = k.val () () := det_unique k.val
   refine ⟨GeneralLinearGroup.det k, ⟨W () (), ?_⟩, ?_⟩
@@ -943,7 +945,7 @@ lemma IsTameAtLevel.exists_norm_of_finite (h_tame : IsTameAtLevel σ p m) [Finit
       ((h_mem _).1 u.2) hu_norm
     refine ⟨⟨g, (h_mem g).2 hg⟩, ?_⟩
     change _ / s 1 _ = u
-    refine div_eq_of_eq_mul (Subtype.ext (Units.ext ?_))
+    refine div_eq_of_eq_mul'' (Subtype.ext (Units.ext ?_))
     change (g : R) = (u.1 : R) * ((s 1 ⟨g, (h_mem g).2 hg⟩).1 : R)
     rw [h_s]
     exact hgu.symm

@@ -71,7 +71,7 @@ lemma twistedNorm_conj (τ : G →* G) (p : ℕ) {y : G} (hy : τ^[p] y = y) (δ
     simp [mul_assoc]
   have h_orbit := h_change.iterate_right p 1
   simp only [iterate_mul_map, mul_one, iterate_map_one, hy] at h_orbit
-  rw [mul_assoc, ← h_orbit, inv_mul_cancel_left]
+  rw [mul_assoc y⁻¹ (twistedNorm τ p δ), ← h_orbit, inv_mul_cancel_left]
 
 /-- A subset closed under `τ` and multiplication contains all transfer matrices of its elements. -/
 lemma twistedNorm_mem {K : Subgroup G} (τ : G → G) (p : ℕ) (hK : ∀ k ∈ K, τ k ∈ K) {δ : G}

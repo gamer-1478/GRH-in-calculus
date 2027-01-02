@@ -37,8 +37,8 @@ noncomputable def expTerm (c σ : ℝ) (k : ℕ) (v : ℝ) : ℝ :=
 
 lemma hasSum_expTerm (v : ℝ) : HasSum (fun k ↦ expTerm c σ k v) (Real.exp (-σ * v)) := by
   have h := (NormedSpace.expSeries_div_hasSum_exp ((c - σ) * v)).mul_right (Real.exp (-c * v))
-  rw [← Real.exp_eq_exp_ℝ, ← Real.exp_add] at h
-  simpa [expTerm, show (c - σ) * v + -c * v = -σ * v by ring] using h
+  rw [← Real.exp_eq_exp_ℝ, ← Real.exp_add, show (c - σ) * v + -c * v = -σ * v by ring] at h
+  simpa [expTerm] using h
 
 lemma expTerm_nonneg (hσ : σ ≤ c) {v : ℝ} (hv : 0 ≤ v) (k : ℕ) : 0 ≤ expTerm c σ k v := by
   have : 0 ≤ (c - σ) * v := mul_nonneg (sub_nonneg.2 hσ) hv
@@ -78,8 +78,8 @@ lemma mem_integrableExpSet_of_summable_moments (hμ : ∀ᵐ v ∂μ, 0 ≤ v) (
   rw [hasFiniteIntegral_iff_ofReal (.of_forall fun v ↦ (Real.exp_pos _).le)]
   have : ∫⁻ v, ENNReal.ofReal (Real.exp (σ * -v)) ∂μ =
       ∑' k, ENNReal.ofReal (∫ v, expTerm c σ k v ∂μ) := by
-    rw [show (fun v : ℝ ↦ Real.exp (σ * -v)) = fun v ↦ Real.exp (-σ * v) by ext; ring_nf,
-      lintegral_exp_neg_eq_tsum hμ hσ]
+    simp_rw [show ∀ v : ℝ, σ * -v = -σ * v from fun v ↦ by ring]
+    rw [lintegral_exp_neg_eq_tsum hμ hσ]
     refine tsum_congr fun k ↦ ?_
     exact (ofReal_integral_eq_lintegral_ofReal (hint k)
       (by filter_upwards [hμ] with v hv using expTerm_nonneg hσ hv k)).symm
@@ -174,9 +174,14 @@ lemma exists_holomorphic_extension {Ψ : ℂ → ℂ} (hΨ : MeromorphicAt Ψ a)
     refine (Asymptotics.isLittleO_iff_tendsto' (eventually_nhdsWithin_of_forall
       fun z (hz : z ≠ (a : ℂ)) h ↦ absurd (inv_eq_zero.1 h) (sub_ne_zero.2 hz))).2 ?_
     have h1 : Tendsto (fun z : ℂ ↦ (z - a) * Ψ a) (𝓝[≠] (a : ℂ)) (𝓝 0) := by
-      simpa using ((tendsto_id.sub_const (a : ℂ)).mul_const (Ψ a)).mono_left nhdsWithin_le_nhds
-    refine (hres.sub h1).congr fun z ↦ ?_
-    simp [div_inv_eq_mul, mul_sub]
+      have h0 : Tendsto (fun z : ℂ ↦ (z - a) * Ψ a) (𝓝 (a : ℂ)) (𝓝 (((a : ℂ) - a) * Ψ a)) :=
+        (tendsto_id.sub_const (a : ℂ)).mul_const (Ψ a)
+      simpa using h0.mono_left nhdsWithin_le_nhds
+    have h2 := hres.sub h1
+    rw [sub_zero] at h2
+    refine h2.congr fun z ↦ ?_
+    simp only [div_inv_eq_mul]
+    ring
   refine ⟨ε, Function.update Ψ (a : ℂ) (limUnder (𝓝[≠] (a : ℂ)) Ψ), hε,
     Complex.differentiableOn_update_limUnder_of_isLittleO (ball_mem_nhds _ hε) hdiff hsmall,
     fun z _ hz ↦ Function.update_of_ne hz _ _⟩
@@ -196,7 +201,7 @@ lemma exists_Ioi_subset_integrableExpSet (hμ : ∀ᵐ v ∂μ, 0 ≤ v)
     ((hasDerivAt_id' a).ofReal_comp.tendsto_nhdsNE one_ne_zero).mono_left (nhdsGT_le_nhdsNE a)
   have hval : ∀ᶠ x : ℝ in 𝓝[>] a, Ψ x = complexMGF (fun v : ℝ ↦ -v) μ x := by
     filter_upwards [hreal.eventually hΨ.eventually_analyticAt, self_mem_nhdsWithin] with x hx hxa
-    have hFx := analyticAt_complexMGF (ha hxa)
+    have hFx := analyticAt_complexMGF (z := (x : ℂ)) (by simpa using ha hxa)
     exact ((hx.frequently_eq_iff_eventually_eq hFx).1 (hΨ_eq x hxa).frequently).self_of_nhds
   have hnn : ∀ᶠ x : ℝ in 𝓝[>] a, 0 ≤ ((x : ℂ) - a) * Ψ x := by
     filter_upwards [hval, self_mem_nhdsWithin] with x hx (hxa : a < x)
@@ -215,7 +220,7 @@ lemma exists_Ioi_subset_integrableExpSet (hμ : ∀ᵐ v ∂μ, 0 ≤ v)
   have hGF : G =ᶠ[𝓝 (x₀ : ℂ)] complexMGF (fun v : ℝ ↦ -v) μ := by
     have hne : (x₀ : ℂ) ≠ a := Complex.ofReal_injective.ne hx₀a.ne'
     have hx₀ball : (x₀ : ℂ) ∈ ball (a : ℂ) δ := hsub (mem_ball_self (by linarith))
-    have hFan := analyticAt_complexMGF (ha hx₀a)
+    have hFan := analyticAt_complexMGF (z := (x₀ : ℂ)) (by simpa using ha hx₀a)
     have hGan : AnalyticAt ℂ G x₀ := hGd.analyticAt (isOpen_ball.mem_nhds hx₀ball)
     -- `G = Ψ` near `x₀`, and `Ψ = F` on the punctured neighbourhood: compare by analyticity
     have hGΨ' : G =ᶠ[𝓝 (x₀ : ℂ)] Ψ := by
@@ -227,7 +232,7 @@ lemma exists_Ioi_subset_integrableExpSet (hμ : ∀ᵐ v ∂μ, 0 ≤ v)
   refine ⟨a - δ / 8, by linarith, fun σ hσ ↦ ?_⟩
   rcases le_or_gt σ x₀ with h | h
   · exact mem_integrableExpSet_of_holomorphic_disc hμ hx₀S (hGd.mono hsub) hGF h
-      (by linarith [show σ > a - δ / 8 from hσ])
+      (by linarith [show σ > a - δ / 8 from hσ, show x₀ = a + δ / 4 from rfl])
   · exact interior_subset (ha (hx₀a.trans h))
 
 end NoPole
@@ -310,7 +315,8 @@ lemma exists_measure_with_transform (hE : Measurable E)
     _ = _ := by
         rw [integral_sub int_exp int_E, integral_const_mul, integral_exp_mul_complex_Ioi hsβ,
           show (β : ℂ) - s = -(s - β) by ring]
-        simp [neg_div_neg_eq, div_eq_mul_inv]
+        simp [div_eq_mul_inv]
+        rw [show (β : ℂ) - s = -(s - β) by ring, inv_neg, mul_neg, neg_neg]
 
 end Density
 

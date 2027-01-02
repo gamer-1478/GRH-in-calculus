@@ -21,7 +21,7 @@ def Ω : Type := ↥(algebraicClosure ℚ ℂ)
   deriving Field, CharZero
 
 instance : IsAlgClosed Ω :=
-  inferInstanceAs (IsAlgClosed (algebraicClosure ℚ ℂ))
+  IsAlgClosure.isAlgClosed (R := ℚ) (K := algebraicClosure ℚ ℂ)
 
 /-- An algebraic number as a complex number. -/
 def Ω.toComplex : Ω →+* ℂ := (algebraicClosure ℚ ℂ).val.toRingHom
@@ -145,7 +145,7 @@ lemma smul_eq_comap : g • A = A.comap (toRingHom Γ Ω g⁻¹) := by
 lemma conj_mem_decompGroup_smul (hσ : σ ∈ decompGroup Γ A) :
     g * σ * g⁻¹ ∈ decompGroup Γ (g • A) := by
   change (g * σ * g⁻¹) • g • A = g • A
-  rw [← mul_smul, inv_mul_cancel_right, mul_smul, show σ • A = A from hσ]
+  rw [← mul_smul, _root_.inv_mul_cancel_right, mul_smul, show σ • A = A from hσ]
 
 lemma isEquiv_comap : (comap A' j).valuation.IsEquiv (A'.valuation.comap j) := by
   rw [Valuation.isEquiv_iff_valuationSubring, ValuationSubring.valuationSubring_valuation]
