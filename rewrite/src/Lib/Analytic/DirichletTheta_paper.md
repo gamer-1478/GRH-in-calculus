@@ -17,7 +17,9 @@ Same definitions and exports (`gaussianMonomial`, `gaussianTheta`, `thetaSeries`
 3. **Term-by-term Mellin transform.** $\int u^{s-1}c(n)w(nu)du=c(n)n^{-s}\Gamma_j(s)$; summing against
    $\sum n^{-\sigma}<\infty$ gives $\Gamma_j(s)L(s,c)$ for $\operatorname{Re}s>1$ (dominated convergence). The term integrals are summable: by $v=nu$ each is $|c(n)|\,n^{-\sigma}J$ with $J=\int_0^\infty v^{\sigma-1}|w(v)|\,dv$, and $\sum n^{-\sigma}<\infty$ for $\sigma>1$.
 4. **Poisson summation.** In each class $a$ mod $q$ the Gaussian/odd-Gaussian Poisson formula
-   $\sum_ne(an)w(n/t)=i^jt\sum_nw((n+a)t)$ (Mathlib's Hurwitz kernel functional equations); combining classes with
+   $\sum_ne(an)w(n/t)=i^jt\sum_nw((n+a)t)$. For $j=0$ this is the one-dimensional case ($A=(t^2)$, shift $a$) of the
+   Gaussian summation theorem in `Lib/General/Analysis/GaussianSummation`; for $j=1$ differentiate that identity in the
+   shift $a$, term by term (`New.GaussianSummation.hasSum_odd`). Combining classes with
    the Fourier coefficients $\mathcal F^{-1}\chi$ gives $t|\sum\chi(n)w(nt)|=|\sum\mathcal F^{-1}\chi(n)\,w(n/(qt))|$.
 5. **Bounds and continuation.** Poisson makes $|\sum\chi(n)w(nt)|\le3qe\,e^{-t}$ for all $t>0$, so the Mellin
    transform is holomorphic on $\operatorname{Re}s>0$ and equals $\Gamma_jL$ there (identity theorem).
@@ -37,6 +39,7 @@ Same definitions and exports (`gaussianMonomial`, `gaussianTheta`, `thetaSeries`
 | Fourier dual sum via one `h_value` identity | weighted combination `hasSum_sum`/`convert` of the dual class sums |
 | $|\theta(1/(qt))|=|\theta(t)|$ by one rewrite chain | explicit constants: $A(1/(qt))=\sqrt q\,t\,A(t)$, then $\sqrt{(qt)^{-1}}\sqrt q\,t=\sqrt t$ |
 | continuation by `eqOn_of_preconnected_of_eventuallyEq` | difference of the two sides vanishes: `eqOn_zero_of_preconnected_of_eventuallyEq_zero` |
+| Poisson summation from Mathlib's Hurwitz kernels `evenKernel`, `oddKernel` | the Gaussian summation theorem over $\mathbb Z^n$ at $n=1$, and its derivative in the shift for the odd weight |
 | fold $(0,r]\to(r,\infty)$ | fold $(r,\infty)\to(0,r)$; `image_inv_const_mul_Ioo` renamed `image_inv_const_mul_Ioi` |
 No sorry left. Checked with Lean 4.35 and the pinned Mathlib on 2027-01-02: the summability of the term
 integrals in `mellin_gaussianTheta` (the scaling $v=nu$ through `integral_comp_mul_left_Ioi`, then comparison
@@ -44,8 +47,9 @@ with $\sum n^{-\sigma}J$), the pointwise `cpow` identity in `mellin_pow_mul_comp
 the sum–integral exchange, and the bookkeeping in `hasSum_mul_gaussianMonomial_of_classes`. The compile check
 also corrected one intermediate step in `norm_gaussianTheta_char_le`: the bound used is $(qt)^{-1}\ge t-1$
 (the earlier text had $1-t$, which fails in general, for example at $q=10$, $t=1/2$); the lemma's statement is unchanged.
-Poisson summation itself is taken from Mathlib's kernels (not re-derived from Fourier inversion).
+Poisson summation now comes from `Lib/General/Analysis/GaussianSummation`, which rests on Mathlib's one-dimensional
+`Complex.tsum_exp_neg_quadratic` (compiled on 2027-01-02).
 
 ## Sources
 Davenport, *Multiplicative Number Theory*, ch. 9; Montgomery–Vaughan, *MNT I*, §10.1 (cited from memory);
-Mathlib `NumberTheory/LSeries/HurwitzZetaEven.lean`, `HurwitzZetaOdd.lean`.
+Mathlib `Analysis/SpecialFunctions/Gaussian/PoissonSummation.lean` (through `GaussianSummation`).
